@@ -21,7 +21,8 @@ paràmetre documentat és suficient.
 - Usa el mateix mecanisme en Blade i en els missatges de validació de la
   `FormRequest`. Si selecciones l’idioma per petició, activa’l abans de
   validar i conserva’l en enviar el formulari i tornar a mostrar l’error.
-- En La Roda, compara el formulari d’alta amb i sense `?lang=es`. El
+- En La Roda, compara el formulari d’alta amb `?lang=ca` i `?lang=es`.
+  Després torna a l’URL habitual i comprova que la sessió recorda la tria. El
   [cas documentat en la branca docent](https://github.com/batoi-dwes-2026/microreptes-c-igomis/blob/r3m7/docs/r3m7.md#alta-dun-servici-en-dos-idiomes)
   enllaça els catàlegs, el middleware i les proves.
 
