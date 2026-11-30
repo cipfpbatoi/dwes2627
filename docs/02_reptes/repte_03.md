@@ -498,6 +498,12 @@ Des d’una còpia neta i amb una BBDD de prova, seguix el README, reconstruïx 
 
 Deixar R3 reproduïble i defensable per una altra persona i preparar una continuïtat concreta cap a R4. El README ha de descriure el projecte real, no el projecte que voldries tindre.
 
+Localitza un flux existent en dos idiomes a elecció. El títol, les etiquetes,
+els botons, almenys un error i la confirmació d’èxit han d’eixir del catàleg
+d’idioma. Guarda una prova executable que comprova l’error i l’estat de la
+BBDD en els dos idiomes. Consulta l’[enunciat d’R3M7](repte_03/r3m7.md) i
+l’[orientació de localització i regressió](../04_materials/repte_03/localitzacio_i_regressio.md).
+
 ### Prova principal de tancament
 
 Imagina una còpia neta del repositori. Amb només el README i els fitxers versionats, una altra persona ha de poder:
@@ -509,7 +515,7 @@ Imagina una còpia neta del repositori. Amb només el README i els fitxers versi
 5. executar el primer flux i el seu error;
 6. executar el segon flux i el seu error;
 7. comprovar login, acció protegida i cas denegat;
-8. executar les proves o la checklist final.
+8. provar el flux localitzat en els dos idiomes i executar la regressió final.
 
 ### Contingut mínim del README final
 
@@ -519,6 +525,7 @@ Imagina una còpia neta del repositori. Amb només el README i els fitxers versi
 - Usuaris demo i credencials didàctiques.
 - Descripció i passos dels dos fluxos.
 - Acció protegida i regla d'autorització.
+- Com activar els dos idiomes i executar la prova del flux localitzat.
 - Ordres de proves i resultats esperats.
 - Decisions tècniques breus.
 - Què s'ha migrat, què s'ha adaptat i què continua pendent.
@@ -526,7 +533,8 @@ Imagina una còpia neta del repositori. Amb només el README i els fitxers versi
 
 ### Demo recomanada
 
-Prepara una demo de 5–7 minuts: reconstrucció, lectura inicial, cas positiu i error d'R3M3, component, actualització i eliminació d'R3M4, canvi d'usuari i denegació d'R3M5, i suite/checklist final.
+Prepara una demo de 5–7 minuts amb reconstrucció, els dos fluxos, canvi
+d’usuari i denegació, resultat de regressió i el flux localitzat en els dos idiomes.
 
 ### Exemple de continuïtat
 

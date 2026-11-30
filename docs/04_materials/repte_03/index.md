@@ -6,6 +6,7 @@
 | preparar el control d’R3 amb Laravel o Django | [Preguntes de pràctica per al control de R3](preguntes_practica_control.md) |
 | entrar directament en un microrepte | [R3M1](../../02_reptes/repte_03/r3m1.md) · [R3M2](../../02_reptes/repte_03/r3m2.md) · [R3M3](../../02_reptes/repte_03/r3m3.md) · [R3M4](../../02_reptes/repte_03/r3m4.md) · [R3M5](../../02_reptes/repte_03/r3m5.md) · [R3M6](../../02_reptes/repte_03/r3m6.md) · [R3M7](../../02_reptes/repte_03/r3m7.md) |
 | preparar l’esdeveniment i provar el correu | [Orientació tècnica d’R3M6](esdeveniments_i_correu.md) |
+| traduir un flux i provar-lo en dos idiomes | [Orientació tècnica d’R3M7](localitzacio_i_regressio.md) |
 | consultar com s'avalua cada microrepte | [Guies d'avaluació de R3](../../03_com_s_avalua/rubriques/index.md#repte-3) |
 | ubicar rutes, controladors, models, BBDD, migracions o proves | [Suport tècnic mínim](suport_tecnic.md) |
 | entendre què és un framework i veure l'arrencada mínima | [Miniapunts de frameworks](mini_apunts_frameworks.md) |
@@ -157,6 +158,7 @@ Usa estes llistes abans de dir que tens `R3` tancat.
 - [ ] Validació mínima.
 - [ ] Tractament bàsic d'errors.
 - [ ] Proves mínimes.
+- [ ] Un flux en dos idiomes a elecció amb prova de l’error i la BBDD.
 - [ ] Documentació curta d'arrencada i ús.
 
 Si alguna casella final no està marcada, `R3` encara no està complet.
