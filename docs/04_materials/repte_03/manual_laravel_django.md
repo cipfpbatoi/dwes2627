@@ -57,6 +57,144 @@ urlpatterns = [path("estat/", estat, name="estat")]
 
 `reverse("estat")` genera la URL a partir del nom. `python manage.py runserver` arranca el servidor de desenvolupament. En una pàgina HTML, el controlador Laravel retornaria `view(...)` i la `view` de Django retornaria `render(request, plantilla, context)`. Això separa la lògica que prepara les dades de la plantilla que les mostra.
 
+### Rutes anomenades
+
+El **patró** indica quines adreces reconeix el framework. El **nom** identifica una ruta des del codi. Si canvies el patró de `/tallers/17` a `/agenda/tallers/17`, els enllaços que es generen a partir del mateix nom s’actualitzen sense haver de modificar les plantilles. Els paràmetres que necessita el patró, com l’identificador del taller, es passen en generar la URL.
+
+**Laravel.** `->name()` assigna un nom únic a la ruta. `route()` genera la URL i `redirect()->route()` construïx una redirecció a eixe destí.
+
+```php
+// routes/web.php, amb Route i TallerController importats
+Route::get('/tallers/{taller}', [TallerController::class, 'show'])
+    ->whereNumber('taller')
+    ->name('tallers.detall');
+```
+
+Ací, `whereNumber('taller')` limita el paràmetre a dígits. En el controlador, `route('tallers.detall', ['taller' => 17])` genera la URL del taller 17. En Blade pots escriure `{{ route('tallers.detall', ['taller' => $taller->id]) }}`. En un grup, `Route::prefix('gestio')` anteposa `gestio/` a l’adreça, mentre que `Route::name('gestio.')` anteposa `gestio.` als noms. Són dos ajustos independents. [Rutes i noms en Laravel](https://laravel.com/php/docs/13.x/routing#named-routes)
+
+**Django.** `name=` assigna el nom local. `app_name = "tallers"` identifica l’espai de noms de l’aplicació i permet referir-se a `tallers:detall` encara que una altra aplicació també tinga una ruta `detall`. El convertidor `<int:pk>` fa arribar `pk` com un enter a la `view`.
+
+```python
+# tallers/urls.py
+from django.urls import path
+from . import views
+
+app_name = "tallers"
+urlpatterns = [path("<int:pk>/", views.detall, name="detall")]
+
+# En el urls.py del projecte, amb path i include importats
+# Afig path("tallers/", include("tallers.urls")) a urlpatterns.
+
+# En el codi que necessita la URL
+from django.urls import reverse
+
+url = reverse("tallers:detall", kwargs={"pk": 17})
+```
+
+El resultat és `/tallers/17/`. En una plantilla, `{% url 'tallers:detall' pk=taller.pk %}` genera el mateix enllaç. `redirect("tallers:detall", pk=taller.pk)` usa el nom per redirigir. [Patrons i espais de noms en Django](https://docs.djangoproject.com/en/5.2/topics/http/urls/#url-namespaces)
+
+### Rutes de recurs i operacions CRUD
+
+Un **recurs** és una entitat accessible per HTTP, com un taller. La col·lecció té una adreça, `/tallers`, i cada taller en té una altra, com `/tallers/17`. CRUD agrupa la creació, lectura, actualització i eliminació. Laravel pot registrar eixes operacions amb una sola declaració i assignar-les a mètodes convencionals d’un controlador de recurs.
+
+```php
+// Configuració alternativa en routes/web.php
+Route::resource('tallers', TallerController::class)
+    ->parameters(['tallers' => 'taller']);
+```
+
+| Petició | Mètode del controlador | Nom generat | Funció |
+| --- | --- | --- | --- |
+| `GET /tallers` | `index` | `tallers.index` | Mostra el llistat. |
+| `GET /tallers/create` | `create` | `tallers.create` | Mostra el formulari d’alta. |
+| `POST /tallers` | `store` | `tallers.store` | Valida i guarda l’alta. |
+| `GET /tallers/{taller}` | `show` | `tallers.show` | Mostra un taller. |
+| `GET /tallers/{taller}/edit` | `edit` | `tallers.edit` | Mostra el formulari d’edició. |
+| `PUT /tallers/{taller}` o `PATCH /tallers/{taller}` | `update` | `tallers.update` | Valida i guarda els canvis. |
+| `DELETE /tallers/{taller}` | `destroy` | `tallers.destroy` | Elimina el taller quan es permet. |
+
+Pots registrar només les accions disponibles amb `->only(['index', 'show'])`. La validació, el permís i la persistència es definixen en el codi de les accions. El següent exemple separa les lectures públiques de les rutes que exigixen identificació. `auth` comprova la sessió i es complementa amb la política d’accés per a cada taller.
+
+```php
+Route::resource('tallers', TallerController::class)
+    ->parameters(['tallers' => 'taller'])
+    ->except(['index', 'show'])
+    ->middleware('auth');
+
+Route::resource('tallers', TallerController::class)
+    ->parameters(['tallers' => 'taller'])
+    ->only(['index', 'show']);
+```
+
+L’ordre importa. `/tallers/create` queda registrat abans de `/tallers/{taller}` perquè el patró de detall no capture la paraula `create` com si fora un identificador.
+
+Si adoptes la convenció de recurs en el projecte de l’exemple, actualitza els noms que usen els enllaços, formularis i proves: `tallers.llista` passa a `tallers.index`, `tallers.nou` a `tallers.create`, `tallers.guarda` a `tallers.store` i `tallers.detall` a `tallers.show`. `php artisan route:list --path=tallers` permet confirmar quins noms i accions estan registrats. [Controladors de recurs en Laravel](https://laravel.com/php/docs/13.x/controllers#resource-controllers)
+
+**Equivalent en Django.** El nucli de Django registra cada patró amb `path()`. Una mateixa `view` pot assumir les dues parts d’una operació web. Per exemple, `GET` a la ruta d’alta mostra el formulari i `POST` a la mateixa ruta el valida i guarda. Les vistes genèriques ofereixen una base per a cada operació.
+
+| Patró dins de `tallers/urls.py` | Vista genèrica | Comportament habitual |
+| --- | --- | --- |
+| `""` | `ListView` | `GET` mostra el llistat. |
+| `"<int:pk>/"` | `DetailView` | `GET` mostra un taller. |
+| `"nou/"` | `CreateView` | `GET` mostra l’alta i `POST` la guarda. |
+| `"<int:pk>/editar/"` | `UpdateView` | `GET` obri l’edició i `POST` guarda els canvis. |
+| `"<int:pk>/eliminar/"` | `DeleteView` | `GET` mostra la confirmació i `POST` elimina. |
+
+Per exemple, `path("<int:pk>/", TallerDetall.as_view(), name="detall")` registra el detall si `TallerDetall` és una classe que hereta de `DetailView`. Configura-hi `model = Taller` i la plantilla corresponent. Les accions de manteniment necessiten els permisos i les regles del recurs, igual que quan la `view` és una funció. [Vistes genèriques d’edició en Django](https://docs.djangoproject.com/en/5.2/topics/class-based-views/generic-editing/)
+
+## Controladors i views
+
+Un controlador coordina una acció HTTP: rep l’entrada, recupera o delega les dades i decidix si retorna HTML, una redirecció o un error. En Laravel, una classe com `TallerController` pot agrupar diverses accions. En Django, una *view* pot ser una funció o una classe. En els dos frameworks, una regla com reservar places amb una transacció pot viure en un servici i reutilitzar-se des de diferents punts d’entrada.
+
+### Paràmetres, consulta i resposta
+
+**Laravel.** En la ruta anomenada `tallers.detall`, el paràmetre `{taller}` i l’argument `Taller $taller` tenen el mateix nom. El *route model binding* recupera la fila i retorna `404` si falta. L’acció prepara la resposta amb el model ja disponible.
+
+```php
+// app/Http/Controllers/TallerController.php
+namespace App\Http\Controllers;
+
+use App\Models\Taller;
+use Illuminate\View\View;
+
+class TallerController extends Controller
+{
+    public function show(Taller $taller): View
+    {
+        return view('tallers.detall', ['taller' => $taller]);
+    }
+}
+```
+
+En una acció d’alta, el framework pot injectar `StoreTallerRequest` per donar accés a les dades validades. Una vegada guardades, el controlador retorna una redirecció. La plantilla rep les dades que necessita per presentar el resultat.
+
+**Django.** En una *view* de funció, el paràmetre `pk` de la URL arriba com a argument. `get_object_or_404()` recupera el registre o genera un `404`. `render()` combina la plantilla i el context en la resposta.
+
+```python
+# tallers/views.py
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.http import require_GET
+from .models import Taller
+
+@require_GET
+def detall(request, pk):
+    taller = get_object_or_404(Taller, pk=pk)
+    return render(request, "tallers/detall.html", {"taller": taller})
+```
+
+El mateix detall es pot declarar amb una classe. `.as_view()` convertix la classe en el manejador que rep la ruta. `DetailView` prepara la consulta amb el `pk` i passa el registre a la plantilla:
+
+```python
+from django.views.generic import DetailView
+
+class TallerDetall(DetailView):
+    model = Taller
+    template_name = "tallers/detall.html"
+    context_object_name = "taller"
+```
+
+La funció fa explícits els passos. La classe genèrica aplica convencions i deixa punts d’adaptació, com `get_queryset()` per limitar quins registres apareixen. En una *view* de formulari, `request.method` permet decidir si cal presentar-lo o processar l’enviament.
+
 ### Exemple de llistat amb HTML
 
 Un llistat de Laravel pot retornar `view('tallers.llista', ['tallers' => $tallers])`. El primer argument apunta a `resources/views/tallers/llista.blade.php`. En Django, `render(request, "tallers/llista.html", {"tallers": tallers})` passa eixa mateixa clau a la plantilla situada, per exemple, en `tallers/templates/tallers/llista.html`. El llistat de variables que rep la plantilla s’anomena **context**.
@@ -88,6 +226,74 @@ def llista(request):
     tallers = Taller.objects.order_by("titol")
     return render(request, "tallers/llista.html", {"tallers": tallers})
 ```
+
+## Artisan i manage.py
+
+**Artisan** és la consola de Laravel. S’executa amb `php artisan` des del directori del projecte. **`manage.py`** és el punt d’entrada a les ordres de gestió de Django. Carrega la configuració del projecte i usa el Python de l’entorn actiu. Els dos permeten fer manteniment des del terminal i carregar les peces del projecte sense una petició HTTP.
+
+| Tasca | Laravel | Django |
+| --- | --- | --- |
+| Veure les ordres disponibles | `php artisan list` | `python manage.py help` |
+| Consultar les opcions d’una ordre | `php artisan help migrate` | `python manage.py help migrate` |
+| Arrancar el servidor de desenvolupament | `php artisan serve` | `python manage.py runserver` |
+| Consultar les rutes | `php artisan route:list --path=tallers` | Des de `python manage.py shell`, `resolve('/tallers/17/')` mostra quina `view` i quin nom corresponen a eixa URL. |
+| Generar l’esquelet d’un controlador o una aplicació | `php artisan make:controller TallerController --resource` | `python manage.py startapp tallers` crea una aplicació amb `views.py`. La `view` concreta s’escriu en eixe fitxer. |
+| Preparar una migració | `php artisan make:migration create_tallers_table` genera un fitxer que després has de definir. | `python manage.py makemigrations tallers` genera canvis a partir dels models. |
+| Aplicar i revisar migracions | `php artisan migrate` i `php artisan migrate:status` | `python manage.py migrate` i `python manage.py showmigrations` |
+| Consultar models de manera interactiva | `php artisan tinker`, si està instal·lat | `python manage.py shell` |
+| Executar proves | `php artisan test` | `python manage.py test` |
+
+Per resoldre una ruta de Django en la consola, importa `resolve` des de `django.urls`. `resolve('/tallers/17/').view_name` indica el nom registrat, com `tallers:detall`. `python manage.py check` revisa la configuració del projecte. Django inclou estes dos eines per inspeccionar i comprovar la configuració. [Consola Artisan](https://laravel.com/php/docs/13.x/artisan) · [Ordres de gestió de Django](https://docs.djangoproject.com/en/5.2/ref/django-admin/)
+
+Amb Docker, l’ordre s’executa en el servici de l’aplicació. Per exemple, `docker compose exec laravel.test php artisan migrate` en un projecte amb eixe servici Laravel, o `docker compose exec web python manage.py migrate` si el servici Django es diu `web`. Abans d’aplicar migracions, comprova a quina BBDD apunta l’entorn on executes l’ordre.
+
+### Exemple d’una ordre pròpia
+
+Una ordre pròpia pot oferir una operació reutilitzable del projecte, com comptar tallers sense obrir una pàgina. En l’exemple, `--pendents` limita el recompte als tallers amb estat `pendent`.
+
+**Laravel.** `php artisan make:command ComptaTallers` crea l’esquelet en `app/Console/Commands/`. La signatura definix el nom i l’opció. `handle()` executa l’ordre.
+
+```php
+// En la classe ComptaTallers, que estén Illuminate\Console\Command
+// Amb App\Models\Taller importat.
+protected $signature = 'tallers:compta {--pendents : Compta només els pendents}';
+
+public function handle(): int
+{
+    $consulta = Taller::query();
+    if ($this->option('pendents')) {
+        $consulta->where('estat', 'pendent');
+    }
+
+    $this->info((string) $consulta->count());
+
+    return self::SUCCESS;
+}
+```
+
+S’executa amb `php artisan tallers:compta --pendents`.
+
+**Django.** En una aplicació instal·lada, crea `tallers/management/commands/compta_tallers.py` i els `__init__.py` dels directoris corresponents. El nom del fitxer és el nom de l’ordre. `add_arguments()` declara les opcions i `handle()` les rep.
+
+```python
+from django.core.management.base import BaseCommand
+from tallers.models import Taller
+
+class Command(BaseCommand):
+    help = "Compta els tallers disponibles en la base de dades"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--pendents", action="store_true")
+
+    def handle(self, *args, **options):
+        consulta = Taller.objects.all()
+        if options["pendents"]:
+            consulta = consulta.filter(estat="pendent")
+
+        self.stdout.write(str(consulta.count()))
+```
+
+S’executa amb `python manage.py compta_tallers --pendents`. [Ordres de gestió pròpies en Django](https://docs.djangoproject.com/en/5.2/howto/custom-management-commands/)
 
 ## Persistència, models i consultes
 

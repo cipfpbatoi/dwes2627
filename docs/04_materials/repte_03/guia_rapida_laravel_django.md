@@ -33,6 +33,10 @@ En un formulari `POST`, Laravel usa `@csrf` i Django usa `{% csrf_token %}`. En 
 El [manual de Laravel i Django](manual_laravel_django.md) desenvolupa cada tema amb explicacions i exemples dels dos frameworks. Pots anar directament a la peça que necessites.
 
 - [Entorn, rutes i respostes](manual_laravel_django.md#entorn-rutes-i-respostes)
+    - [Rutes anomenades](manual_laravel_django.md#rutes-anomenades)
+    - [Rutes de recurs i operacions CRUD](manual_laravel_django.md#rutes-de-recurs-i-operacions-crud)
+- [Controladors i views](manual_laravel_django.md#controladors-i-views)
+- [Artisan i manage.py](manual_laravel_django.md#artisan-i-managepy)
 - [Persistència, models i consultes](manual_laravel_django.md#persistencia-models-i-consultes)
 - [Formularis i validació](manual_laravel_django.md#formularis-i-validacio)
 - [Plantilles, components i manteniment](manual_laravel_django.md#plantilles-components-i-manteniment)
