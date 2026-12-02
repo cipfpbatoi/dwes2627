@@ -4,6 +4,10 @@ Documentació de consulta per a aplicacions web renderitzades al servidor. Els c
 
 Per situar cada peça d’un colp d’ull, consulta la [guia ràpida de Laravel i Django](guia_rapida_laravel_django.md).
 
+Obri qualsevol infografia amb un clic per veure-la a mida completa.
+
+[![Comparativa general de Laravel i Django: estructura del projecte, cicle d’una petició i fitxers principals.](../../imagenes/manual-laravel-django/comparativa-general.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/comparativa-general.png)
+
 ## Entorn, rutes i respostes
 
 ### Framework, configuració i entorn
@@ -22,6 +26,8 @@ En un clon que porta els fitxers de dependències, `composer install` instal·la
 | Rutes i codi de la funcionalitat | `routes/web.php` i classes dins d’`app/`. | `urls.py` del projecte, que pot incloure el `urls.py` de cada aplicació. |
 
 ### De la URL a la resposta
+
+[![Recorregut d’una petició des de la URL fins a la resposta i ús de les rutes anomenades en Laravel i Django.](../../imagenes/manual-laravel-django/rutes-i-respostes.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/rutes-i-respostes.png)
 
 Una **ruta** associa una adreça a un manejador. El **manejador** rep la petició i retorna una resposta amb estat, capçaleres i cos. El cos pot ser text o HTML renderitzat. Una ruta d’estat que retorna `200` confirma que el procés i l’encaminament funcionen. Una ruta que també ha de comprovar la BBDD necessita fer-hi una consulta.
 
@@ -95,6 +101,8 @@ El resultat és `/tallers/17/`. En una plantilla, `{% url 'tallers:detall' pk=ta
 
 ### Rutes de recurs i operacions CRUD
 
+[![Operacions CRUD del recurs tallers: rutes de recurs de Laravel i patrons i vistes genèriques de Django.](../../imagenes/manual-laravel-django/rutes-de-recurs-i-crud.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/rutes-de-recurs-i-crud.png)
+
 Un **recurs** és una entitat accessible per HTTP, com un taller. La col·lecció té una adreça, `/tallers`, i cada taller en té una altra, com `/tallers/17`. CRUD agrupa la creació, lectura, actualització i eliminació. Laravel pot registrar eixes operacions amb una sola declaració i assignar-les a mètodes convencionals d’un controlador de recurs.
 
 ```php
@@ -143,6 +151,8 @@ Si adoptes la convenció de recurs en el projecte de l’exemple, actualitza els
 Per exemple, `path("<int:pk>/", TallerDetall.as_view(), name="detall")` registra el detall si `TallerDetall` és una classe que hereta de `DetailView`. Configura-hi `model = Taller` i la plantilla corresponent. Les accions de manteniment necessiten els permisos i les regles del recurs, igual que quan la `view` és una funció. [Vistes genèriques d’edició en Django](https://docs.djangoproject.com/en/5.2/topics/class-based-views/generic-editing/)
 
 ## Controladors i views
+
+[![Un controlador Laravel i una view de Django recuperen un taller, preparen el context i retornen la resposta.](../../imagenes/manual-laravel-django/controladors-i-views.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/controladors-i-views.png)
 
 Un controlador coordina una acció HTTP: rep l’entrada, recupera o delega les dades i decidix si retorna HTML, una redirecció o un error. En Laravel, una classe com `TallerController` pot agrupar diverses accions. En Django, una *view* pot ser una funció o una classe. En els dos frameworks, una regla com reservar places amb una transacció pot viure en un servici i reutilitzar-se des de diferents punts d’entrada.
 
@@ -297,6 +307,8 @@ S’executa amb `python manage.py compta_tallers --pendents`. [Ordres de gestió
 
 ## Persistència, models i consultes
 
+[![Relació entre tallers i inscripcions, migracions, restriccions i consultes en Eloquent i Django ORM.](../../imagenes/manual-laravel-django/persistencia-models-i-consultes.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/persistencia-models-i-consultes.png)
+
 ### Esquema, models i restriccions
 
 Una **migració** descriu un canvi versionat en l’esquema de la BBDD, com afegir la taula d’inscripcions. Un **model** representa eixa informació en el codi. L’**ORM** transforma les consultes sobre models en operacions sobre la base de dades. Un **seeder** o una **fixture** aporta files inicials per fer proves. Pots tindre l’esquema completament migrat i fer una consulta correcta que retorne zero files.
@@ -373,6 +385,8 @@ inscripcions = Inscripcio.objects.filter(participant_id=participant_id).select_r
 Per a provar el catàleg i els permisos, és útil tindre dos usuaris i tallers en estats diferents. En Laravel, un *seeder* pot crear els usuaris demo i usar `Taller::factory()->create(...)` amb els valors concrets de l’exemple. En Django, una ordre de gestió pròpia pot usar `Taller.objects.get_or_create(...)` amb un identificador estable i valors inicials coneguts. Una *fixture* és una alternativa quan les dades es poden representar com un conjunt fix de registres. En els dos casos, la càrrega necessita l’esquema creat i convé documentar què passa si s’executa una segona vegada.
 
 ## Formularis i validació
+
+[![Flux d’alta d’un taller: GET, POST amb CSRF, validació, persistència i redirecció en Laravel i Django.](../../imagenes/manual-laravel-django/formularis-i-validacio.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/formularis-i-validacio.png)
 
 ### Formulari, validació i regla de negoci
 
@@ -498,6 +512,8 @@ El patró **POST → redirecció → GET** separa l’escriptura de la pàgina d
 
 ## Plantilles, components i manteniment
 
+[![Components Blade i parcials Django per compartir camps de formulari i editar un registre existent.](../../imagenes/manual-laravel-django/plantilles-components-i-manteniment.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/plantilles-components-i-manteniment.png)
+
 ### Compartir presentació i mantindre la identitat del registre
 
 Un **component** o **parcial** és un fragment reutilitzable de presentació. El formulari compartit pot rebre els seus camps, els errors i el valor inicial o l’acció d’enviament. En una edició, el valor introduït en l’última petició fallida té prioritat sobre el valor guardat. Això permet corregir el formulari sense perdre els canvis intentats.
@@ -605,6 +621,8 @@ Amb una plaça, una alta vàlida deixa zero places i una inscripció. Un intent 
 
 ## Autenticació i autorització
 
+[![Identitat per sessió, política de propietat i resultats segons qui intenta editar un taller.](../../imagenes/manual-laravel-django/autenticacio-i-autoritzacio.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/autenticacio-i-autoritzacio.png)
+
 ### Identitat per sessió i permís sobre un registre
 
 L’**autenticació** comprova qui és la persona. Després d’un login correcte, l’aplicació registra la identitat en una sessió. El navegador envia la seua cookie de sessió en les peticions següents. La contrasenya es comprova amb les eines del framework i un hash guardat. El logout elimina l’autenticació de la sessió.
@@ -656,6 +674,8 @@ El fragment mostra la protecció de la pantalla. L’acció que guarda en `POST`
 Un `404` té un altre significat: l’aplicació no ha trobat el recurs o decidix no exposar-ne l’existència. En l’exemple de Laravel, `Taller $taller` permet resoldre el registre de la ruta. En el de Django, eixa faena correspon a `get_object_or_404(...)`.
 
 ## Esdeveniments i correu
+
+[![Confirmació de la transacció, emissió de l’esdeveniment i enviament de l’avís en els dos frameworks.](../../imagenes/manual-laravel-django/esdeveniments-i-correu.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/esdeveniments-i-correu.png)
 
 ### Emissió, recepció i enviament
 
@@ -736,6 +756,8 @@ Un entorn de prova pot capturar els correus sense enviar-los a internet. En Lara
 
 ## Localització
 
+[![Localització de formularis i missatges amb catàlegs i selecció de l’idioma en Laravel i Django.](../../imagenes/manual-laravel-django/localitzacio.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/localitzacio.png)
+
 ### Localització d’un flux
 
 La **localització** adapta a un idioma els textos que mostra l’aplicació. El formulari, el botó, l’error i la confirmació pertanyen a la presentació. L’estat guardat `pendent` i la regla que exigix una plaça o més pertanyen al domini. La interfície pot mostrar «Pendent» o «Pendiente» a partir del mateix valor guardat.
@@ -773,6 +795,8 @@ msgstr "El taller debe tener al menos %(limit_value)s plaza."
 En `TallerForm`, el camp de places pot usar `error_messages={"min_value": gettext_lazy("El taller ha de tindre almenys %(limit_value)s plaça.")}`. `min_value` és el codi de l’error i `%(limit_value)s` és el marcador que el validador reemplaça pel límit. En la `view`, `messages.success(request, gettext("Taller creat"))` genera la confirmació en l’idioma actiu. [Traducció de plantilles i catàlegs en Django](https://docs.djangoproject.com/en/5.2/topics/i18n/translation/)
 
 ## Proves i reproduïbilitat
+
+[![Proves unitàries, funcionals i de regressió, i passos per reproduir-les des d’una còpia neta.](../../imagenes/manual-laravel-django/proves-i-reproduibilitat.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/proves-i-reproduibilitat.png)
 
 ### Regressió i reproduïbilitat
 
