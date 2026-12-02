@@ -1,12 +1,9 @@
 # Miniapunts: què aporta un framework?
 
-Estos apunts presenten idees comunes a Laravel, Symfony, Django i NestJS. La
-demostració guiada usa Laravel; NestJS apareix com a exemple de l'opció Node.js.
-No cal que tots els frameworks tinguen les mateixes carpetes ni que anomenen
-igual les seues peces.
-
-Per a localitzar estes responsabilitats en el projecte i revisar persistència,
-proves i altres requisits de `R3`, consulta el [suport tècnic mínim](suport_tecnic.md).
+Estos apunts expliquen què aporta un framework i com arrancar una primera
+demostració amb Laravel, Django o NestJS. Per seguir un formulari complet i
+localitzar cada peça en Laravel i Django, obri la
+[guia ràpida de Laravel i Django](guia_rapida_laravel_django.md).
 
 ## 1. Què és un framework?
 
@@ -25,39 +22,10 @@ rutes, plantilles i altres peces integrades.
 
 ## 2. El recorregut d'una petició
 
-En una aplicació web, el recorregut habitual és:
-
-```text
-navegador
-   ↓ petició HTTP
-ruta
-   ↓
-controlador o funció manejadora
-   ↓
-servei o lògica del domini (si cal)
-   ↓
-model o capa de dades (quan cal consultar o guardar)
-   ↓
-vista HTML o resposta
-   ↓
-navegador
-```
-
-En un primer exercici, una ruta pot retornar directament un text. En una
-funcionalitat real, convé separar les responsabilitats perquè siguen més fàcils
-d'entendre, provar i modificar.
-
-| Responsabilitat | Pregunta que respon |
-|---|---|
-| Ruta | Quina URL i quin mètode HTTP activen l'acció? |
-| Controlador o manejador | Qui coordina la petició i prepara la resposta? |
-| Servei o cas d'ús | Quina regla del projecte s'ha d'aplicar? |
-| Model o capa de dades | Quines dades del domini es consulten o es guarden? |
-| Vista o resposta | Què rep el navegador o el client? |
-
-Els noms i l'estructura depenen del framework. En NestJS, per exemple, els
-mòduls, controladors i serveis ajuden a organitzar el codi, però l'equip ha de
-decidir com aplicar-los al seu domini.
+En les demostracions següents, una ruta retorna un text per comprovar que el
+servidor respon. Quan el cas d’ús necessite una regla de negoci, dades o una
+plantilla, consulta el [recorregut d’una petició de R3](suport_tecnic.md#recorregut-duna-peticio)
+per decidir on posar cada responsabilitat.
 
 ## 3. Demostració curta amb Laravel
 
@@ -374,17 +342,10 @@ en serveis.
 
 ## 6. Què tenen en comú i què canvia?
 
-| Idea | Laravel | Symfony | Django | NestJS |
-|---|---|---|---|---|
-| Entorn principal | PHP | PHP | Python | Node.js |
-| Definir una ruta | Fitxers de rutes | Configuració o atributs | URLconf (`urls.py`) | Decorador en un controlador |
-| Organització | Convencions de Laravel | Components i serveis | Aplicacions, URLconf, views i models | Mòduls, controladors i serveis |
-| Resposta HTML | Blade | Twig | Plantilles Django | Cal configurar una vista o alternativa |
-| Instal·lació habitual | Composer | Composer | pip i Django | npm i CLI de NestJS |
-
-No compares només noms de carpetes. Compara com resol cada opció les mateixes
-necessitats del projecte: arrencada, rutes, separació de responsabilitats,
-resposta HTML, dades, proves i facilitat per a l'equip.
+Usa la [taula d’equivalències del Repte 3](../../02_reptes/repte_03.md#stacks-base)
+per comparar Laravel, Symfony, Django i NestJS. En la teua comparació, explica
+com resol cada opció les necessitats del projecte, com ara l’arrancada, les rutes,
+la resposta HTML, les dades i les proves.
 
 ## 7. Procés general per instal·lar i arrancar
 

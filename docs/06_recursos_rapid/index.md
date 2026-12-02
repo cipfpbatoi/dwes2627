@@ -28,5 +28,6 @@ Esta pàgina és només un accés directe. Si necessites explicació, usa [Com f
 
 ## Enllaços de R3
 
+- [Guia ràpida de Laravel i Django](../04_materials/repte_03/guia_rapida_laravel_django.md)
 - [Suport tècnic de R3](../04_materials/repte_03/suport_tecnic.md)
 - [Checklist de R3](../04_materials/repte_03/index.md#checklist-de-r3)

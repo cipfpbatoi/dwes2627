@@ -111,6 +111,7 @@ Guies d'avaluació:
 
 Suport ràpid:
 
+- [Guia ràpida de Laravel i Django](../04_materials/repte_03/guia_rapida_laravel_django.md)
 - [Miniapunts de frameworks](../04_materials/repte_03/mini_apunts_frameworks.md)
 - [Suport tècnic mínim](../04_materials/repte_03/suport_tecnic.md)
 - [Checklist de R3](../04_materials/repte_03/index.md#checklist-de-r3)
