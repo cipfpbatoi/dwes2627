@@ -1,6 +1,6 @@
 # Guia ràpida de Laravel i Django per a R3
 
-Seguix una mateixa acció en els dos frameworks: publicar un servici en un catàleg. Usa la guia amb el teu projecte obert per localitzar qui rep la petició, qui valida les dades, qui les guarda i què veu la persona usuària.
+Una mateixa acció, com crear un taller, permet veure com s’organitza una petició en els dos frameworks. La guia comença amb un esquema general i continua amb la teoria de cada microrepte.
 
 ## Una mateixa petició en els dos frameworks
 
@@ -26,79 +26,300 @@ En Laravel, el **controlador** coordina la petició i una **vista Blade** genera
 | Com prepare una BBDD nova? | Migracions per a l’esquema i *seeders* per a les dades demo | Migracions per a l’esquema i *fixtures* o ordres pròpies per a les dades demo |
 | Com es protegix una acció? | El middleware `auth` comprova l’autenticació i una `Policy` pot decidir el permís sobre el recurs | `login_required` comprova l’autenticació i la `view` o una funció d’autorització pot comprovar el permís sobre el recurs |
 
-En un formulari `POST`, Laravel usa `@csrf` i Django usa `{% csrf_token %}`. En l’exemple del catàleg, el servidor calcula el cost a partir de la duració validada i assigna l’autoria a partir de la persona que ha iniciat sessió.
+En un formulari `POST`, Laravel usa `@csrf` i Django usa `{% csrf_token %}`. En donar d’alta un taller, el servidor valida els camps que ha enviat la persona, pot assignar l’estat inicial i pot obtindre l’autoria de la sessió.
 
 ## Materials per ampliar
 
-Els set miniapunts seguixen el mateix exemple. En un banc del temps, Aina publica servicis i sol·licita un intercanvi de Biel. Cada microrepte afig una peça al projecte i mostra com saber si funciona.
+Minimanual de Laravel i Django, de R3M1 a R3M7. Els exemples usen tallers i inscripcions per explicar les peces de cada framework. S’indica on encaixa cada fragment perquè es puga llegir i entendre per separat.
 
 ### R3M1. Arrencada del nou projecte
 
-En R2, un mateix fitxer PHP podia llegir la petició, consultar dades i generar HTML. En R3, la **ruta** associa una URL a una acció, el **controlador o la view** coordina la petició, el **model** treballa amb les dades, la **regla de domini** decidix el comportament del projecte i la **plantilla** presenta el resultat. Una ruta mínima et permet comprovar l’arrancada abans d’afegir la resta de peces.
+#### Framework, configuració i entorn
 
-- **Laravel.** En `routes/web.php`, importa `Illuminate\Support\Facades\Route` i registra `Route::get('/estat', fn () => 'Aplicació en marxa');`. Amb PHP i les dependències preparades, `php artisan serve` arranca el servidor de desenvolupament.
-- **Django.** En `views.py`, definix `estat(request)` i retorna `HttpResponse("Aplicació en marxa")`, importat de `django.http`. En `urls.py`, registra `path("estat/", views.estat)` amb `path` importat de `django.urls`. `python manage.py runserver` arranca el servidor de desenvolupament.
+El **framework** rep les peticions HTTP i proporciona mecanismes per encaminar-les, carregar la configuració i construir respostes. Laravel executa codi PHP i usa Composer per gestionar dependències. Django executa codi Python i sol instal·lar les dependències en un entorn virtual. En Django, el **projecte** reunix els ajustos globals i les **aplicacions** agrupen àrees funcionals com `tallers`.
 
-Amb Docker o l’entorn equivalent del projecte, deixa en el README el directori, les dependències, les variables d’exemple sense secrets, l’ordre exacta d’arrancada i la URL de prova. En l’exemple, un `GET /estat` en Laravel o `GET /estat/` en Django retorna `200` i el text esperat. Això demostra que la ruta arriba al framework. La connexió a dades es comprovarà en R3M2.
+L’arxiu de dependències descriu els paquets que necessita el projecte. La configuració de cada entorn decidix valors com el port, el mode de depuració o l’adreça de la BBDD. Laravel sol llegir-los de `.env` a través dels fitxers `config/`. En Django, `settings.py` pot llegir variables amb `os.environ`. La configuració d’exemple enumera els noms necessaris amb valors ficticis. Docker proporciona l’entorn d’execució i permet arrancar els processos de l’aplicació i, si cal, de la BBDD.
 
-**Decisió del projecte.** Laravel integra Blade i Eloquent en un entorn PHP on es pot reaprofitar part de la lògica d’R2. Django oferix plantilles i ORM en Python, amb el codi agrupat en aplicacions. Justifica la tria amb una necessitat concreta. Acota dos fluxos, per exemple reconstruir l’alta de servicis d’R2 amb HTML renderitzat en servidor i gestionar un intercanvi.
+En un clon que porta els fitxers de dependències, `composer install` instal·la els paquets de Laravel a partir de `composer.lock`, i `python -m pip install -r requirements.txt` instal·la els paquets declarats d’un projecte Django que use eixe format. En un projecte amb `compose.yaml`, `docker compose up -d` arranca els servicis definits. Els ports publicats en Compose determinen des de quina URL els pot obrir el navegador de l’ordinador.
+
+#### De la URL a la resposta
+
+Una **ruta** associa una adreça a un manejador. El **manejador** rep la petició i retorna una resposta amb estat, capçaleres i cos. El cos pot ser text o HTML renderitzat. Una ruta d’estat que retorna `200` confirma que el procés i l’encaminament funcionen. Una ruta que també ha de comprovar la BBDD necessita fer-hi una consulta.
+
+**Laravel.** En `routes/web.php` es declara el mètode HTTP amb `Route::get()` o `Route::post()`. Una ruta pot rebre una funció directament o apuntar a un controlador, com `[TallerController::class, 'index']`.
+
+```php
+// routes/web.php
+use Illuminate\Support\Facades\Route;
+
+Route::get('/estat', fn () => response('En marxa', 200))
+    ->name('estat');
+```
+
+El nom permet generar la URL amb `route('estat')`. `php artisan route:list` mostra el mètode, la URL i l’acció registrats. `php artisan serve` arranca un servidor de desenvolupament amb les dependències instal·lades.
+
+**Django.** `path()` associa un patró de URL amb una `view`. Si la mateixa `view` rep diversos mètodes, els pot distingir amb `request.method` o limitar-los amb un decorador com `@require_GET`.
+
+```python
+# tallers/views.py
+from django.http import HttpResponse
+from django.views.decorators.http import require_GET
+
+@require_GET
+def estat(request):
+    return HttpResponse("En marxa")
+
+# urls.py del projecte
+from django.urls import path
+from tallers.views import estat
+
+urlpatterns = [path("estat/", estat, name="estat")]
+```
+
+`reverse("estat")` genera la URL a partir del nom. `python manage.py runserver` arranca el servidor de desenvolupament. En una pàgina HTML, el controlador Laravel retornaria `view(...)` i la `view` de Django retornaria `render(request, plantilla, context)`. Això separa la lògica que prepara les dades de la plantilla que les mostra.
 
 ### R3M2. Persistència mínima amb migracions i dades reproduïbles
 
-El catàleg necessita `Usuari`, `Servici` i, per al segon flux, `Intercanvi`. Cada servici té un oferent. La **clau forana** assegura que l’identificador de l’oferent correspon a un usuari existent. Una restricció d’**unicitat** sobre la parella servici–sol·licitant pot impedir sol·licituds duplicades. El **model** descriu com el codi treballa amb les dades, la **migració** prepara l’esquema i les **dades demo** omplin les taules amb registres que permeten provar els fluxos.
+#### Esquema, models i restriccions
 
-- **Laravel.** Configura la connexió del projecte amb variables d’entorn. Declara la relació `belongsTo` en el model `Servei` i la clau forana en la migració. En una base buida, `php artisan migrate --seed` aplica les migracions i executa els *seeders*. Una consulta com `Servei::query()->with('oferent')->where('actiu', true)->get()` recupera els servicis actius amb el seu oferent.
-- **Django.** Configura `DATABASES` amb les variables de l’entorn. Declara una `ForeignKey` al model `Servei`. En desenvolupament, `python manage.py makemigrations` genera la migració que versionaràs. En una base buida, `python manage.py migrate` aplica les migracions versionades. Si has preparat `demo.json` com a *fixture*, `python manage.py loaddata demo` la carrega. `Servei.objects.filter(actiu=True).select_related("oferent")` recupera les mateixes dades.
+Una **migració** descriu un canvi versionat en l’esquema de la BBDD, com afegir la taula d’inscripcions. Un **model** representa eixa informació en el codi. L’**ORM** transforma les consultes sobre models en operacions sobre la base de dades. Un **seeder** o una **fixture** aporta files inicials per fer proves. Pots tindre l’esquema completament migrat i fer una consulta correcta que retorne zero files.
 
-**Com es comprova.** Si la consulta falla perquè falta la taula, revisa `php artisan migrate:status` o `python manage.py showmigrations`. Si les taules existixen i encara no has carregat les dades demo, el catàleg està buit. Després de la càrrega, la ruta mostra «Conversa en anglés» i el nom de Biel. Canvia el títol en la base de prova i torna a obrir el catàleg. Si el títol visible canvia, la resposta està llegint dades reals.
+Un taller pot tindre moltes inscripcions. Cada inscripció pertany a un únic taller. La clau forana `taller_id` referència la clau primària d’un taller. Una restricció única sobre `taller_id` i `participant_id` impedeix que s’inserisquen dues inscripcions amb la mateixa parella, fins i tot si arriben quasi alhora. Una validació de formulari ajuda a donar un missatge clar. La restricció de BBDD manté la integritat per a qualsevol via d’entrada.
+
+#### Relacions i lectures amb l’ORM
+
+**Laravel.** La relació `belongsTo` es declara en el model que conté la clau forana. La inversa, `hasMany`, es declara en `Taller`. La migració crea la columna, la clau forana i, si escau, l’índex únic.
+
+```php
+// Dins de la migració, en el bloc Schema::create(...)
+$table->foreignId('taller_id')->constrained('tallers')->restrictOnDelete();
+
+// Inscripcio.php, dins de la classe del model
+public function taller(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+{
+    return $this->belongsTo(Taller::class);
+}
+
+// Lectura des d’un controlador
+$inscripcions = Inscripcio::query()->with('taller')->get();
+```
+
+`with('taller')` carrega les relacions per avançat. Així, imprimir el títol del taller de cada fila pot evitar una consulta addicional per inscripció. `php artisan migrate` aplica les migracions pendents i `php artisan db:seed` executa els seeders configurats. `migrate:status` informa de l’estat de les migracions.
+
+**Django.** `ForeignKey` declara la relació en el model. `on_delete=models.PROTECT` impedix eliminar un taller que encara té inscripcions. `models.CASCADE` faria que Django eliminara també les inscripcions durant l’eliminació del taller. És una decisió del domini, perquè determina què passa amb l’historial.
+
+```python
+# models.py, després de la definició de Taller
+from django.db import models
+
+class Inscripcio(models.Model):
+    taller = models.ForeignKey(Taller, on_delete=models.PROTECT)
+
+# Lectura des de views.py
+inscripcions = Inscripcio.objects.select_related("taller").all()
+```
+
+`select_related("taller")` incorpora el taller en la mateixa consulta mitjançant una unió. `makemigrations` genera els fitxers que es versionen i `migrate` els aplica. `loaddata demo` pot carregar una fixture preparada amb el nom `demo`. `showmigrations` diu quines migracions consten com a aplicades. Una vegada aplicades, una llista buida pot indicar que falten les dades demo o que el filtre exclou totes les files.
 
 ### R3M3. Primer cas d’ús complet
 
-Reconstruïx l’alta de servicis. El `GET` mostra un formulari amb títol i duració. El `POST` envia les dades amb protecció CSRF. El servidor comprova que el títol té contingut i que la duració és un enter entre 15 i 240, en múltiples de 15. Esta és **validació de l’entrada**. El càlcul del cost és una **regla de domini**: fins a 60 minuts, un token. Fins a 120, dos. Per damunt, tres. Guarda el cost calculat amb les dades validades. L’oferent ix de la identitat que usa el servidor en eixa fase del projecte. R3M5 la vincularà a la sessió real.
+#### Formulari, validació i regla de negoci
 
-- **Laravel.** El formulari Blade porta `@csrf`. El `FormRequest` valida els camps i el controlador usa `$request->validated()` o `$request->safe()` per obtindre les dades acceptades. En cas d’error, mostra el missatge del camp amb `@error` i recupera els valors amb `old()`. Si l’alta és vàlida, guarda amb Eloquent i redirigix al catàleg, amb un missatge de sessió per a la confirmació.
-- **Django.** La plantilla porta `{% csrf_token %}`. En `GET`, la `view` passa un `ModelForm` buit a la plantilla. En `POST`, valida el formulari vinculat a `request.POST`. Si falla, renderitza el mateix formulari amb els valors enviats i els errors. Si és vàlid, `form.save(commit=False)` dona una instància a la qual pots assignar oferent i cost abans de cridar `save()`. Després, `redirect(...)` torna al catàleg.
+En una pàgina renderitzada al servidor, `GET` demana el formulari i `POST` envia els camps. La **validació** determina si les dades són aptes per a l’acció. La **regla de domini** decidix què cal fer amb elles. Per exemple, un taller té un aforament enter d’almenys una plaça. Crear-lo amb estat `pendent` és una decisió del domini que pren el servidor. L’HTML pot orientar la persona amb `required` o `min`. La comprovació de servidor s’aplica també quan la petició arriba sense passar pel formulari del navegador.
 
-**Com es comprova.** Amb 120 minuts, es crea un servici de dos tokens i el `GET` després de la redirecció el mostra des de la BBDD. Refrescar eixa pàgina repetix la lectura. Amb 241 minuts, una prova que envia el `POST` al servidor comprova l’error i el mateix recompte de servicis. L’atribut `max` del navegador és una ajuda addicional.
+**CSRF** protegix les operacions amb sessió de peticions forjades des d’un altre lloc. `@csrf` en Blade i `{% csrf_token %}` en Django generen el camp del token. El framework comprova la petició abans de processar-la. Un token vàlid permet continuar el flux. Els camps encara s’han de validar i l’acció, quan estiga protegida, s’ha d’autoritzar.
+
+#### Obtindre dades vàlides i construir la resposta
+
+**Laravel.** Un `FormRequest` agrupa les regles d’un formulari. Laravel valida abans d’executar el mètode del controlador. En una petició web habitual, si falla, redirigix al formulari amb els errors i les dades anteriors en sessió. En Blade, `old('places')` recupera el valor enviat i `@error('places')` permet mostrar el missatge del camp.
+
+```php
+// Dins de StoreTallerRequest
+public function rules(): array
+{
+    return [
+        'titol' => ['required', 'string', 'max:80'],
+        'places' => ['required', 'integer', 'min:1'],
+    ];
+}
+```
+
+El controlador obté els camps de `$request->validated()`, assigna l’estat inicial, guarda amb el model i retorna una redirecció. L’estat i el propietari són camps controlats pel servidor. Un camp afegit a la petició queda fora de les dades validades si l’aplicació no el declara com a entrada. [Validació de formularis en Laravel](https://laravel.com/docs/13.x/validation#form-request-validation)
+
+```php
+// Dins de store(StoreTallerRequest $request)
+$dades = $request->validated();
+$taller = new Taller;
+$taller->titol = $dades['titol'];
+$taller->places = $dades['places'];
+$taller->estat = 'pendent';
+$taller->save();
+
+return redirect()->route('tallers.llista');
+```
+
+**Django.** Un `Form` definix camps i validació. Un `ModelForm` es vincula a un model i pot construir o actualitzar-ne una instància. `clean_places()` revisaria un camp concret i `clean()` pot comparar més d’un camp, per exemple les hores d’inici i fi.
+
+```python
+# forms.py
+from django import forms
+from .models import Taller
+
+class TallerForm(forms.ModelForm):
+    places = forms.IntegerField(min_value=1)
+
+    class Meta:
+        model = Taller
+        fields = ["titol", "places"]
+```
+
+En `GET`, `TallerForm()` crea un formulari sense dades enviades. En `POST`, `TallerForm(request.POST)` vincula les dades. Si `form.is_valid()` retorna fals, renderitza eixe formulari vinculat perquè mostre errors i valors. Si retorna cert, `cleaned_data` conté els valors validats. `form.save(commit=False)` obté una instància que encara es pot completar amb l’estat o el propietari abans de `save()`.
+
+```python
+# Dins de la view de creació, limitada a GET i POST
+if request.method == "POST":
+    form = TallerForm(request.POST)
+    if form.is_valid():
+        taller = form.save(commit=False)
+        taller.estat = "pendent"
+        taller.save()
+        return redirect("tallers:llista")
+else:
+    form = TallerForm()
+
+return render(request, "tallers/formulari.html", {"form": form})
+```
+
+En este exemple, `estat` és un camp de `Taller` i `tallers:llista` és el nom registrat per a la ruta del llistat. Els camps que ha d’omplir la persona continuen declarats en el formulari.
+
+El patró **POST → redirecció → GET** separa l’escriptura de la pàgina de resultat. Si es refresca eixa pàgina, el navegador torna a fer la lectura. Amb `places=-1`, la resposta mostra un error i no es crea cap taller. Amb `places=12`, el llistat de destinació mostra el taller després de tornar a llegir la BBDD.
 
 ### R3M4. Components de vista i manteniment d’un recurs
 
-L’alta i l’edició poden compartir la mateixa peça de formulari. L’alta rep camps buits i una acció de creació. L’edició rep el servici existent, els valors guardats i una acció d’actualització. Reutilitza els camps i la presentació dels errors en els dos contextos. En tornar d’una validació fallida, els valors que s’acaben d’enviar tenen prioritat sobre els que hi havia guardats.
+#### Compartir presentació i mantindre la identitat del registre
 
-- **Laravel.** Crea un component Blade amb propietats com `action`, `method` i `servei`. Usa `@method('PUT')` per a una actualització completa dels camps editables, o `@method('PATCH')` si només en canvies alguns. Per a eliminar, usa `@method('DELETE')`. El formulari HTML envia `POST` amb `@csrf` i el mètode efectiu. Amb el *route model binding*, Laravel pot resoldre el servici de la ruta i retornar `404` quan no existix.
-- **Django.** Comparteix un parcial amb `{% include "serveis/_camps.html" with form=form only %}`. Usa `get_object_or_404()` per recuperar el registre i associa el `ModelForm` a la instància existent amb `instance=servei`, també en processar el `POST`. En HTML pots usar un `POST` específic per a editar i un altre per a confirmar l’eliminació, amb CSRF i una correspondència documentada amb les accions.
+Un **component** o **parcial** és un fragment reutilitzable de presentació. El formulari compartit pot rebre els seus camps, els errors i el valor inicial o l’acció d’enviament. En una edició, el valor introduït en l’última petició fallida té prioritat sobre el valor guardat. Això permet corregir el formulari sense perdre els canvis intentats.
 
-**Regla d’eliminació.** Un servici sense intercanvis es pot eliminar. Si ja té historial, la regla conserva el servici i mostra un error. En una operació que modifica registres relacionats, usa `DB::transaction()` en Laravel o `transaction.atomic()` en Django. Per exemple, si en completar un intercanvi falla el canvi d’estat després de modificar els saldos, la transacció desfà també els canvis de saldo.
+**Laravel.** Un component en `resources/views/components/camps-taller.blade.php` es pot invocar amb `<x-camps-taller :taller="$taller" />`. Una ruta com `Route::put('/tallers/{taller}', [TallerController::class, 'update'])` pot resoldre el registre automàticament si l’acció rep `Taller $taller`. És el *route model binding*. Si l’identificador no existix, la resposta habitual és `404`. El camp `value="{{ old('titol', $taller?->titol) }}"` fa prevaldre el valor de l’últim enviament.
 
-**Com es comprova.** Edita un títol i torna a consultar el registre. Envia una edició invàlida i comprova que conserva el valor anterior. Prova eliminar un servici sense intercanvis, un amb historial i un identificador inexistent. Verifica respectivament que desapareix, que es conserva amb un error i que obtens un `404`. Torna a provar l’alta d’R3M3.
+**Django.** `{% include "tallers/_camps.html" with form=form only %}` passa el formulari al parcial. En l’edició, `get_object_or_404(Taller, pk=pk)` obté el taller o retorna `404`. `TallerForm(request.POST, instance=taller)` vincula el `POST` amb eixa instància. Si s’omet `instance=taller` en el `POST`, el formulari es pot comportar com una alta.
+
+#### Mètodes HTTP, regles i transaccions
+
+| Operació | Semàntica | Formulari HTML |
+| --- | --- | --- |
+| Consultar o obrir l’edició | `GET` llig o presenta informació. | Enllaç o formulari `GET`. |
+| Guardar una edició | `PUT` substituïx els camps editables del recurs. `PATCH` n’actualitza una part. | En Laravel, `POST` amb `@method('PUT')` o `@method('PATCH')`. En Django, és habitual un `POST` en la ruta d’edició. |
+| Eliminar | `DELETE` elimina el recurs quan la regla ho permet. | En Laravel, `POST` amb `@method('DELETE')`. En Django, un `POST` de confirmació en una ruta d’eliminació. |
+
+Les escriptures del formulari porten CSRF. Una regla com «un taller amb inscripcions es conserva» s’aplica al servidor. Un identificador inexistent dona `404`. Un taller existent que no es pot eliminar per la regla conserva les dades i dona un missatge de domini.
+
+Una **transacció** agrupa escriptures relacionades en la mateixa BBDD. Si guardar una inscripció i reduir una plaça formen una sola operació, les dues han de quedar confirmades juntes. Si la segona falla i l’excepció ix del bloc, el *rollback* desfà també la primera. En Laravel es delimita amb `DB::transaction(function () { ... })`, i en Django amb `with transaction.atomic():`. Si dues peticions competixen per l’última plaça, cal a més una comprovació segura davant accessos simultanis, per exemple una actualització condicionada a `places_disponibles > 0`.
 
 ### R3M5. Autenticació, autorització i middleware
 
-L’**autenticació** identifica la persona que entra. L’**autorització** decidix si eixa persona pot fer una acció sobre un registre concret. Per exemple, Aina i Biel poden iniciar sessió, però només Biel pot completar un intercanvi d’un servici que ell oferix. Crea almenys dos comptes demo reproduïbles i pren la identitat de la sessió. Les dades enviades en un formulari no decidixen l’autoria.
+#### Identitat per sessió i permís sobre un registre
 
-- **Laravel.** Usa l’autenticació de sessió del framework i protegix les rutes amb `auth`. Una `IntercanviPolicy` comprova si `$user->id` coincidix amb l’identificador de l’oferent. El controlador aplica la regla amb `Gate::authorize('complete', $intercanvi)` abans de continuar. `@can` permet mostrar el botó quan correspon.
-- **Django.** Usa el sistema `django.contrib.auth` i `@login_required` en la `view` protegida. Pren la persona autenticada de `request.user`. Abans de canviar l’estat, compara `request.user.pk` amb l’identificador de l’oferent del servici i llança `PermissionDenied` quan no coincidisquen.
+L’**autenticació** comprova qui és la persona. Després d’un login correcte, l’aplicació registra la identitat en una sessió. El navegador envia la seua cookie de sessió en les peticions següents. La contrasenya es comprova amb les eines del framework i un hash guardat. El logout elimina l’autenticació de la sessió.
 
-**Com es comprova.** El login correcte crea sessió, el login incorrecte mostra un error i el logout tanca la sessió. Una persona convidada que envia la petició protegida va al login. Aina, amb sessió, rep un `403` i conserva l’intercanvi i els saldos. Biel pot completar-lo i el canvi queda guardat. Prova les peticions en servidor, inclús si el botó no apareix per a algun compte.
+L’**autorització** aplica una regla a una persona, una acció i un recurs. Per exemple, el fet d’haver iniciat sessió permet accedir al sistema. La regla «només l’organitzador pot editar el taller» decidix si es pot editar el taller concret. Mostrar o ocultar el botó ajuda a orientar la persona. El servidor aplica la mateixa regla encara que la petició arribe directament.
+
+**Laravel.** El middleware `auth` protegix la ruta i `$request->user()` recupera la identitat. Les eines d’autenticació del framework gestionen el login i el logout. Una *policy* agrupa regles d’accés per a un model.
+
+```php
+// Dins de TallerPolicy
+public function update(User $user, Taller $taller): bool
+{
+    return $user->id === $taller->organitzador_id;
+}
+
+// En el controlador, abans de guardar
+Gate::authorize('update', $taller);
+```
+
+El controlador importa `Illuminate\Support\Facades\Gate`. El `Gate` consulta la *policy* associada i denega l’acció quan la regla retorna fals. Blade pot consultar la mateixa autorització amb `@can('update', $taller)`.
+
+**Django.** El sistema `django.contrib.auth` proporciona les eines de login i logout. `@login_required` redirigix les persones no autenticades al login. La identitat prové de `request.user`. L’autorització sobre un registre es pot fer en la `view` o en una funció pròpia.
+
+```python
+# views.py
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, render
+from .models import Taller
+
+@login_required
+def editar_taller(request, pk):
+    taller = get_object_or_404(Taller, pk=pk)
+    if request.user.pk != taller.organitzador_id:
+        raise PermissionDenied
+    return render(request, "tallers/editar.html", {"taller": taller})
+```
+
+El fragment mostra la protecció de la pantalla. L’acció que guarda en `POST` ha d’aplicar també la regla. En els dos frameworks, una persona convidada que intenta obrir una pantalla web protegida va al login. Una persona autenticada sense permís rep `403` si s’aplica esta regla. L’organitzador pot continuar. En una prova d’escriptura denegada, també cal comprovar que el taller conserva les dades.
 
 ### R3M6. Esdeveniments i correu
 
-Quan Biel completa l’intercanvi, el servici canvia l’estat i transferix els tokens dins d’una transacció. L’**esdeveniment de domini** anuncia que l’intercanvi s’ha completat. El **listener** o receptor reacciona al fet, obté el correu demo d’Aina a partir de l’intercanvi i prepara l’avís. El correu ha d’eixir després que es confirme la transacció perquè l’avís descriga un canvi real.
+#### Emissió, recepció i enviament
 
-- **Laravel.** L’esdeveniment `IntercanviCompletat` porta les dades de l’intercanvi. Si s’emet dins de la transacció, implementa `ShouldDispatchAfterCommit`. El *listener* fa `Mail::to($destinatari)->send($avis)` amb un `Mailable` que definix l’assumpte i la plantilla. En una prova, activa `Mail::fake()` abans de la petició i comprova el recompte amb `Mail::assertSentCount(1)` i el destinatari amb `Mail::assertSent(AvisIntercanviCompletat::class, $destinatari)`. Per als casos negatius, usa `Mail::assertNothingSent()`.
-- **Django.** Definix un senyal de domini, per exemple `intercanvi_completat`, i connecta-li un receptor. Dins d’`atomic()`, registra amb `transaction.on_commit(...)` una funció que emeta el senyal. El receptor pot usar `send_mail(...)` amb l’adreça demo. Amb el transport de prova en memòria i `from django.core import mail`, `len(mail.outbox)` dona el recompte i `mail.outbox[0].to` els destinataris del primer missatge. Si la prova necessita comprovar un *commit* real, usa `TransactionTestCase`.
+Un **esdeveniment de domini** descriu un fet que ha passat, com `InscripcioConfirmada`. L’operació d’inscripció valida el domini i guarda el canvi. El **listener** o **receptor** fa una tasca associada al fet. Per exemple, obté l’adreça de la persona inscrita i prepara la confirmació. Separar estes peces manté les regles d’inscripció independents de la construcció del missatge.
 
-**Com es comprova.** En l’èxit, l’estat és `completat`, els saldos reflectixen la transferència i apareix un únic avís per a Aina. Amb saldo insuficient, es conserva l’intercanvi pendent i no ix cap avís. Si Aina intenta completar-lo, el servidor denega l’acció i tampoc envia cap avís. Si la transacció es desfà després de programar l’esdeveniment, l’avís queda descartat.
+El *commit* confirma les escriptures. Si es genera un avís abans d’eixe moment, podria anunciar una inscripció que després desapareix amb el *rollback*. Publicar l’esdeveniment després del *commit* alinea el missatge amb l’estat guardat. Si el transport de correu falla després del *commit*, la inscripció ja està confirmada.
+
+**Laravel.** L’esdeveniment pot contindre l’identificador de la inscripció i implementar `Illuminate\Contracts\Events\ShouldDispatchAfterCommit`. Quan es crida `event(...)` dins d’una transacció, el framework espera la confirmació abans de despatxar-lo. El *listener* rep l’esdeveniment amb `handle(...)` i envia un `Mailable` amb `Mail::to($destinatari)->send($avis)`. El `Mailable` definix l’assumpte i la plantilla del missatge. [Esdeveniments després del commit en Laravel](https://laravel.com/docs/13.x/events#dispatching-events-after-database-transactions)
+
+```php
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+
+class InscripcioConfirmada implements ShouldDispatchAfterCommit
+{
+    public function __construct(public readonly int $inscripcioId) {}
+}
+```
+
+El servici crida `event(new InscripcioConfirmada($inscripcio->id))` després de guardar, encara dins de la transacció. La interfície de l’esdeveniment és la que fa que l’emissió espere el *commit*.
+
+**Django.** Un `Signal` de l’aplicació descriu el mateix fet. Es pot connectar un receptor amb `@receiver`. El fragment pressuposa que el senyal i el receptor estan registrats i mostra on es programa l’emissió.
+
+```python
+from django.db import transaction
+
+with transaction.atomic():
+    inscripcio = confirmar_inscripcio(taller, participant)
+    transaction.on_commit(
+        lambda: inscripcio_confirmada.send(
+            sender=Inscripcio, inscripcio_id=inscripcio.pk
+        )
+    )
+```
+
+`confirmar_inscripcio(...)` representa la funció de domini que guarda la inscripció. Si es confirma la transacció exterior, s’executa la funció registrada. Si es desfà, es descarta. El receptor pot usar `send_mail(...)` per enviar l’avís. [Funcions després del commit en Django](https://docs.djangoproject.com/en/5.2/topics/db/transactions/#performing-actions-after-commit)
+
+#### Com es prova un efecte extern
+
+Un entorn de prova pot capturar els correus sense enviar-los a internet. En Laravel, `Mail::fake()` permet provar el listener i comprovar el missatge amb `Mail::assertSentCount(1)` i `Mail::assertSent(...)`. En Django, el transport en memòria exposa `mail.outbox`. El recompte esperat és un avís al destinatari del registre en el cas confirmat, i zero avisos en un error de domini o en una denegació. Si la prova de Django necessita un *commit* real, `TransactionTestCase` permet fer-lo on un `TestCase` acostuma a mantindre una transacció de prova oberta.
 
 ### R3M7. Estabilització i tancament tècnic
 
-La **regressió** comprova que el codi que ja funcionava continua funcionant després dels canvis. En un clon net, seguix el README com si fores una persona que veu el projecte per primera vegada. Prepara la configuració d’exemple, instal·la les dependències, arranca els servicis, aplica les migracions i carrega dades demo en una base de prova. Executa els dos fluxos, inclosos els errors d’alta i manteniment, la denegació d’accés i el correu. Guarda el commit comprovat, les ordres i els resultats de la suite o checklist.
+#### Localització d’un flux
 
-**Localitza un flux en dos idiomes.** En l’alta de servicis, porta el títol, les etiquetes, el botó, almenys un error i la confirmació a catàlegs d’idioma. La duració, el cost i els codis de categoria continuen tenint el mateix significat. Documenta com se selecciona l’idioma i com es conserva en enviar el formulari.
+La **localització** adapta a un idioma els textos que mostra l’aplicació. El formulari, el botó, l’error i la confirmació pertanyen a la presentació. L’estat guardat `pendent` i la regla que exigix una plaça o més pertanyen al domini. La interfície pot mostrar «Pendent» o «Pendiente» a partir del mateix valor guardat.
 
-- **Laravel.** Usa les mateixes claus en catàlegs com `lang/ca/serveis.php` i `lang/es/serveis.php`. Resol-les amb `__()` en Blade i en els missatges de `FormRequest`. Si l’idioma es tria per petició o sessió, activa’l abans de validar i mantín-lo en la resposta que mostra el missatge. Executa la suite amb `php artisan test`.
-- **Django.** Configura els idiomes i `LocaleMiddleware`. En plantilles, carrega `i18n` i usa `{% translate %}`. Usa `gettext_lazy` en els missatges declarats al formulari i `gettext` en els missatges de confirmació. Amb GNU gettext instal·lat, genera els catàlegs amb `python manage.py makemessages -l ca -l es`, completa els textos dels fitxers `.po` i executa `python manage.py compilemessages`. Executa la suite amb `python manage.py test` o l’ordre que use el projecte.
+**Laravel.** Cada idioma pot tindre un fitxer `lang/<idioma>/tallers.php` amb les mateixes claus. En el fitxer de valencià, `return ['creat' => 'Taller creat'];` associa el text a la clau. En castellà, la clau `creat` manté el nom i el valor és `'Taller creado'`. `__('tallers.creat')` resol el text en l’idioma actiu. Si la sessió guarda l’idioma, el middleware ha de seleccionar-lo abans de validar i també en la petició posterior a la redirecció. [Catàlegs i idioma actiu en Laravel](https://laravel.com/docs/13.x/localization)
 
-**Com es comprova.** Una prova executable envia 241 minuts en els dos idiomes, comprova el missatge concret de cada llengua i verifica que no es crea cap fila. Envia després 120 minuts i mostra la confirmació traduïda en la prova o en la demo. En els dos idiomes s’obté el mateix resultat de negoci per a eixa alta.
+**Django.** `LocaleMiddleware` selecciona l’idioma segons la configuració i les preferències de la petició. `{% load i18n %}` i `{% translate "Taller creat" %}` marquen el text de la plantilla. `gettext_lazy` permet declarar missatges de formulari que es traduiran quan s’usen. Amb les eines de GNU gettext, `python manage.py makemessages -l es` extrau les cadenes i `python manage.py compilemessages` prepara els fitxers traduïts per a l’aplicació. Si el text original és en valencià, el catàleg castellà pot contindre:
 
-**Què queda documentat.** El README inclou requisits, configuració d’exemple, arrencada i parada, migracions i dades demo, comptes de prova, recorreguts i errors, autorització, selecció d’idioma i ordres de prova. Afig les decisions tècniques i separa què ve d’R2, què has adaptat i què queda pendent. Prepara la demo de tancament i proposa un primer candidat per a R4, com una lectura del catàleg en JSON.
+```po
+msgid "Taller creat"
+msgstr "Taller creado"
+```
+
+Els dos idiomes han de poder seleccionar-se amb el mecanisme previst en el projecte. [Traducció de plantilles i catàlegs en Django](https://docs.djangoproject.com/en/5.2/topics/i18n/translation/)
+
+#### Regressió i reproduïbilitat
+
+Una **prova de regressió** fixa un comportament que ha de continuar funcionant quan es modifica el codi. Una prova **unitària** pot comprovar en aïllament el càlcul d’una regla. Una prova **funcional** envia una petició i comprova la resposta i la persistència. Per exemple, amb `places=-1`, els dos idiomes han de mostrar el seu missatge i conservar el recompte de tallers. Amb `places=12`, els dos han de guardar el mateix tipus de registre i mostrar la confirmació traduïda.
+
+En Laravel, el test HTTP pot comprovar l’error amb `assertSessionHasErrors(...)` i la BBDD amb `assertDatabaseCount(...)` o `assertDatabaseHas(...)`. En Django, el client de prova envia el `POST`, `assertContains(...)` pot comprovar el missatge si la resposta mostra el formulari i l’ORM permet verificar les files guardades. `php artisan test` i `python manage.py test` són les ordres habituals, segons el projecte.
+
+Una **còpia neta reproduïble** ix d’un commit concret, unes dependències declarades, configuració d’exemple i una BBDD inicialitzada amb migracions i dades demo. El README descriu l’ordre real d’eixos passos, els dos fluxos i les proves. Això permet detectar passos que només funcionaven per configuració local acumulada. El tancament distingix allò que s’ha migrat d’R2, què s’ha adaptat en R3 i què queda pendent, inclòs el primer candidat per a l’API de R4.
