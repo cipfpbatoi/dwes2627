@@ -4,6 +4,7 @@
 |---|---|
 | veure l'enunciat | [Repte 3](../../02_reptes/repte_03.md) |
 | seguir una mateixa petició en Laravel i Django | [Guia ràpida de Laravel i Django](guia_rapida_laravel_django.md) |
+| consultar un concepte amb exemples dels dos frameworks | [Manual de Laravel i Django](manual_laravel_django.md) |
 | preparar el control d’R3 amb Laravel o Django | [Preguntes de pràctica per al control de R3](preguntes_practica_control.md) |
 | entrar directament en un microrepte | [R3M1](../../02_reptes/repte_03/r3m1.md) · [R3M2](../../02_reptes/repte_03/r3m2.md) · [R3M3](../../02_reptes/repte_03/r3m3.md) · [R3M4](../../02_reptes/repte_03/r3m4.md) · [R3M5](../../02_reptes/repte_03/r3m5.md) · [R3M6](../../02_reptes/repte_03/r3m6.md) · [R3M7](../../02_reptes/repte_03/r3m7.md) |
 | preparar l’esdeveniment i provar el correu | [Orientació tècnica d’R3M6](esdeveniments_i_correu.md) |

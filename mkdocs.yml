@@ -86,6 +86,7 @@ nav:
       - "3️⃣ Suport Repte 3":
           - "👀 Visió general": "04_materials/repte_03/index.md"
           - "Guia ràpida de Laravel i Django": "04_materials/repte_03/guia_rapida_laravel_django.md"
+          - "Manual de Laravel i Django": "04_materials/repte_03/manual_laravel_django.md"
           - "Preguntes de pràctica per al control de R3": "04_materials/repte_03/preguntes_practica_control.md"
           - "📘 Miniapunts de frameworks": "04_materials/repte_03/mini_apunts_frameworks.md"
           - "🧩 Teoria R3M4. Components i manteniment": "04_materials/repte_03/manteniment_components.md"
