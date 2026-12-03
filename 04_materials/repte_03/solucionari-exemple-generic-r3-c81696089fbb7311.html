@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ca-valencia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solucionari docent de l’exemple genèric del control de R3</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 76ch;
+      margin: 2rem auto 4rem;
+      padding-inline: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    h1, h2 {
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin-top: 2rem;
+    }
+
+    ol {
+      padding-inline-start: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 1.25rem;
+    }
+
+    code {
+      font-family: ui-monospace, monospace;
+      font-size: .95em;
+    }
+
+    @media print {
+      main {
+        margin: 0;
+        max-width: none;
+      }
+
+      h2 {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+<h1 id="solucionari-docent-de-lexemple-generic-del-control-de-r3">Solucionari docent de l’exemple genèric del control de R3</h1>
+<p>Respostes orientatives per a les onze preguntes de Laravel i les onze de Django. En corregir, demana que l’alumnat relacione cada resposta amb una peça del seu projecte. Els noms dels fitxers i les ordres d’arrancada poden variar segons el repositori.</p>
+<h2 id="laravel">Laravel</h2>
+<ol>
+<li>
+<p><strong>Ruta, controlador i vista.</strong></p>
+<p><strong>Enunciat.</strong> En un catàleg d’exposicions vols canviar l’adreça d’una pàgina i el títol que s’hi mostra. En quin fitxer faries cada canvi? Quina faena fa el controlador entre els dos?</p>
+<p><strong>Resposta orientativa.</strong> Canviaria l’adreça de la pàgina en <code>routes/web.php</code>. Si la ruta té nom, els enllaços que usen <code>route(...)</code> poden continuar usant el mateix nom. Canviaria el títol en la plantilla Blade de <code>resources/views/</code> si és text fix, o en la font de la dada si la plantilla el rep com a variable. El controlador rep la petició, obté les dades necessàries i les passa a la vista que renderitza l’HTML.</p>
+</li>
+<li>
+<p><strong>Arrancada i dades inicials.</strong></p>
+<p><strong>Enunciat.</strong> En una còpia nova, el servidor respon però el catàleg està buit. Què comprovaries en la configuració de la base de dades? Com distingiries si falten les taules o només les dades de prova?</p>
+<p><strong>Resposta orientativa.</strong> Comprovaria el motor i la base de dades que usa Laravel, incloent-hi el fitxer de SQLite o els paràmetres de connexió del <code>.env</code>. Amb <code>php artisan migrate:status</code> revisaria si falten migracions. Si la taula del catàleg existix, miraria si té files i si la consulta les filtra. Les migracions creen o modifiquen l’esquema i <code>php artisan db:seed</code> carrega les dades de prova definides pel projecte.</p>
+</li>
+<li>
+<p><strong>Relacions.</strong></p>
+<p><strong>Enunciat.</strong> Cada instrument pertany a una família. Què et permet consultar la relació en Eloquent? Què garantix la clau forana a la base de dades?</p>
+<p><strong>Resposta orientativa.</strong> <code>Instrument::familia()</code> seria una relació <code>belongsTo</code> que permet consultar la família d’un instrument, per exemple amb <code>$instrument-&gt;familia</code>. La inversa <code>Familia::instruments()</code> permet consultar els instruments de la família. La clau forana garantix que un <code>familia_id</code> no nul apunte a una família existent. Si l’associació és obligatòria, la columna també ha de ser no nul·la.</p>
+</li>
+<li>
+<p><strong>HTTP i formularis.</strong></p>
+<p><strong>Enunciat.</strong> Una fitxa permet consultar un instrument, corregir-ne el nom i eliminar-lo. Quin mètode HTTP correspon a cada acció? Per a què servixen <code>@method</code> i <code>@csrf</code> als formularis Blade?</p>
+<p><strong>Resposta orientativa.</strong> <code>GET</code> consulta la fitxa. <code>PATCH</code> és adequat per corregir només el nom, i <code>PUT</code> encaixa si la ruta espera una actualització completa dels camps editables. <code>DELETE</code> elimina el recurs. En un formulari HTML amb <code>method="post"</code>, <code>@method('PATCH')</code> o <code>@method('DELETE')</code> genera el camp ocult amb què Laravel identifica el mètode efectiu. <code>@csrf</code> genera el token que el servidor valida per protegir la petició contra enviaments forjats des d’un altre lloc.</p>
+</li>
+<li>
+<p><strong>Validació i resposta.</strong></p>
+<p><strong>Enunciat.</strong> Un formulari rep un aforament negatiu. On el validaries i què hauria de veure l’usuari? Si l’alta és correcta, per què sol interessar redirigir abans de mostrar la confirmació?</p>
+<p><strong>Resposta orientativa.</strong> Validaria l’aforament al servidor amb un <code>FormRequest</code> o amb el mecanisme de validació del controlador. Per exemple, <code>integer|min:0</code> exigix un enter no negatiu. En cas d’error, mostraria un missatge al costat del camp, recuperaria els valors enviats i comprovaria que no s’ha creat cap registre. Després d’una alta vàlida, redirigiria a una pàgina de confirmació o al llistat. En refrescar-la, el navegador repetix el <code>GET</code> de destinació i evita tornar a enviar l’alta.</p>
+</li>
+<li>
+<p><strong>Components.</strong></p>
+<p><strong>Enunciat.</strong> Tres pàgines mostren la mateixa targeta d’exposició. Quina part extrauries a un component Blade i quines dades li passaries?</p>
+<p><strong>Resposta orientativa.</strong> Extrauria l’HTML de la targeta i el seu format compartit a un component Blade. Li passaria l’exposició o les dades que necessita, com el títol, la data, la sala i l’enllaç al detall. Cada pàgina mantindria el seu llistat i reutilitzaria el mateix component per a cada exposició.</p>
+</li>
+<li>
+<p><strong>Autenticació i permisos.</strong></p>
+<p><strong>Enunciat.</strong> Tota la plantilla pot entrar a la intranet, però només manteniment pot donar de baixa un equip. Quina decisió correspon al middleware i quina a una <code>Policy</code>?</p>
+<p><strong>Resposta orientativa.</strong> El middleware <code>auth</code> comprova si la persona ha iniciat sessió per accedir a les rutes protegides. La <code>Policy</code> decidix si eixa persona pot donar de baixa eixe equip segons la seua pertinença a manteniment i les regles del recurs. La ruta o el controlador han d’aplicar l’autorització al servidor. En una ruta web típica, una persona visitant es redirigix al login i una persona autenticada sense permís rep un <code>403</code>.</p>
+</li>
+<li>
+<p><strong>Transaccions.</strong></p>
+<p><strong>Enunciat.</strong> Traslladar un instrument implica canviar-li l’aula i registrar el trasllat. Si falla la segona escriptura, què hauria de passar amb la primera? Com ho comprovaries?</p>
+<p><strong>Resposta orientativa.</strong> Posaria el canvi d’aula i el registre del trasllat dins de la mateixa <code>DB::transaction()</code>. Si falla la segona escriptura i l’excepció ix del bloc, Laravel desfà també el canvi d’aula. En una prova provocaria la fallada de la segona escriptura, tornaria a llegir l’instrument de la base de dades i comprovaria que encara té l’aula original i que no hi ha cap registre nou de trasllat.</p>
+</li>
+<li>
+<p><strong>Esdeveniments i correu.</strong></p>
+<p><strong>Enunciat.</strong> Quan es publica una exposició, s’avisa l’equip de premsa. Explica què fan l’esdeveniment, el <em>listener</em> i el <em>mailable</em>. En quin moment hauria d’eixir el correu si la publicació es guarda dins d’una transacció?</p>
+<p><strong>Resposta orientativa.</strong> L’esdeveniment informa que s’ha publicat una exposició i aporta les dades per identificar-la. El <em>listener</em> reacciona, tria la destinació i encarrega l’enviament. El <em>mailable</em> definix l’assumpte i el contingut del missatge. El correu ha d’eixir després que es confirme la transacció. Si l’esdeveniment s’emet dins de la transacció, pot implementar <code>ShouldDispatchAfterCommit</code> perquè es descarte en cas de <em>rollback</em>.</p>
+</li>
+<li>
+<p><strong>Proves.</strong></p>
+<p><strong>Enunciat.</strong> La prova d’edició passa perquè la pàgina respon, però el títol continua igual. Què afegiries a la prova per detectar el problema?</p>
+<p><strong>Resposta orientativa.</strong> Enviaria l’edició amb un títol diferent i comprovaria el títol guardat per a l’identificador concret, per exemple amb <code>assertDatabaseHas(...)</code> o tornant a carregar el model. Si la pàgina de destinació ha de mostrar el canvi, seguiria la redirecció i comprovaria que es veu el títol nou en la fitxa editada.</p>
+</li>
+<li>
+<p><strong>R3M7. Clon net i regressió.</strong></p>
+<p><strong>Enunciat.</strong> Una altra persona clona el repositori i ha de poder repetir la teua demostració seguint el README. Quins passos hi documentaries? Quines comprovacions guardaries com a evidència que els dos fluxos funcionen, que es manté la protecció i que el correu ix quan toca?</p>
+<p><strong>Resposta orientativa.</strong> Documentaria el commit o branca, el directori de treball, els requisits, <code>composer install</code>, la configuració del <code>.env</code>, la generació de la clau si cal, la preparació d’una BBDD de prova, les migracions amb les dades demo i l’ordre d’arrancada. Guardaria l’eixida de <code>php artisan test</code> o d’una comprovació manual reproduïble. L’evidència hauria d’incloure el resultat visible i la persistència dels dos fluxos, una petició sense sessió i una sense permís, i un avís al destinatari correcte quan es confirma l’acció. També comprovaria que l’acció denegada o desfeta conserva les dades i no genera cap avís.</p>
+</li>
+</ol>
+<h2 id="django">Django</h2>
+<ol>
+<li>
+<p><strong>URL, vista i plantilla.</strong></p>
+<p><strong>Enunciat.</strong> En una web de tallers vols canviar l’adreça del calendari i el text que es mostra. En quins fitxers ho faries? Quines dades podria passar la vista a la plantilla?</p>
+<p><strong>Resposta orientativa.</strong> Canviaria l’adreça a l’<code>urls.py</code> que registra el calendari i el text fix a la plantilla HTML corresponent. Si el títol es genera amb dades, revisaria el context que la vista passa a <code>render(...)</code>. La vista pot enviar, per exemple, la llista de tallers, la data seleccionada i el títol del calendari.</p>
+</li>
+<li>
+<p><strong>Arrancada i dades inicials.</strong></p>
+<p><strong>Enunciat.</strong> En una còpia nova, Django arranca però el llistat falla o apareix buit. Com comprovaries si el problema és la connexió, les migracions o la càrrega de dades de prova?</p>
+<p><strong>Resposta orientativa.</strong> Revisaria <code>DATABASES</code> i les variables d’entorn per confirmar a quina base de dades es connecta Django. Consultaria <code>python manage.py showmigrations</code> i aplicaria les pendents amb <code>python manage.py migrate</code>. Si la taula existix, faria una consulta amb l’ORM per veure si hi ha files i si complixen el filtre del llistat. Si falten les dades demo, usaria el mecanisme documentat pel projecte, com <code>loaddata</code> amb una <em>fixture</em> o una ordre pròpia de càrrega.</p>
+</li>
+<li>
+<p><strong>Relacions.</strong></p>
+<p><strong>Enunciat.</strong> Cada activitat d’un museu pertany a una sala. Què representa la <code>ForeignKey</code>? Quina diferència hi ha entre impedir que s’elimine una sala amb activitats i eliminar també les activitats associades?</p>
+<p><strong>Resposta orientativa.</strong> <code>ForeignKey</code> associa cada activitat amb una sala i permet consultar la sala des de l’activitat i les activitats des de la sala. Amb <code>on_delete=models.PROTECT</code>, Django impedix eliminar una sala que té activitats relacionades. Amb <code>on_delete=models.CASCADE</code>, quan Django elimina la sala, elimina també les activitats associades.</p>
+</li>
+<li>
+<p><strong>HTTP i formularis.</strong></p>
+<p><strong>Enunciat.</strong> Una vista d’edició rep <code>GET</code> i <code>POST</code>. Què ha de fer en cada cas? Per a què servix <code>{% csrf_token %}</code>?</p>
+<p><strong>Resposta orientativa.</strong> En <code>GET</code>, la vista mostra un formulari carregat amb les dades de l’objecte. En <code>POST</code>, vincula les dades enviades al formulari i a la mateixa instància, valida i guarda si són correctes. Si hi ha errors, renderitza el formulari vinculat perquè es vegen. <code>{% csrf_token %}</code> posa dins del formulari el token que Django valida per protegir el <code>POST</code> contra enviaments forjats.</p>
+</li>
+<li>
+<p><strong>Validació i resposta.</strong></p>
+<p><strong>Enunciat.</strong> Un formulari rep una hora de fi anterior a la d’inici. On comprovaries els dos camps i què mostraries si falla? Després d’un guardat correcte, què aporta redirigir?</p>
+<p><strong>Resposta orientativa.</strong> Comprovaria la relació entre les dues hores en <code>Form.clean()</code>, a partir dels valors de <code>cleaned_data</code> que s’han validat. Si l’hora de fi és anterior a la d’inici, afegiria un error al camp d’hora de fi o un error general i tornaria a mostrar el formulari amb les dades enviades. Després de guardar correctament, redirigiria perquè refrescar la pàgina repetisca el <code>GET</code> i no cree una altra alta.</p>
+</li>
+<li>
+<p><strong>Plantilles reutilitzables.</strong></p>
+<p><strong>Enunciat.</strong> La fitxa d’una activitat apareix al calendari i a la portada. Què extrauries a una plantilla parcial i quines dades li passaries amb <code>{% include %}</code>?</p>
+<p><strong>Resposta orientativa.</strong> Extrauria el marcatge de la targeta a una plantilla parcial, amb el títol, l’hora, la sala i l’enllaç al detall. El calendari i la portada podrien usar <code>{% include "activitats/_targeta.html" with activitat=activitat only %}</code>. El paràmetre explícit indica quina activitat es renderitza i <code>only</code> limita el context que rep el fragment.</p>
+</li>
+<li>
+<p><strong>Autenticació i permisos.</strong></p>
+<p><strong>Enunciat.</strong> Una persona ha iniciat sessió, però només el seu departament pot validar la sol·licitud. Què resol <code>login_required</code> i on comprovaries el departament?</p>
+<p><strong>Resposta orientativa.</strong> <code>login_required</code> exigix una sessió i, si falta, redirigix al login. La vista o una funció d’autorització que esta invoque ha de comparar el departament de <code>request.user</code> amb el de la sol·licitud abans de validar-la. Si una persona autenticada no té permís, es pot retornar un <code>403</code> amb <code>PermissionDenied</code>. Una prova de la petició directa ha de comprovar també que la sol·licitud manté l’estat anterior.</p>
+</li>
+<li>
+<p><strong>Transaccions.</strong></p>
+<p><strong>Enunciat.</strong> En inscriure algú en un taller es crea la inscripció i es reduïxen les places lliures. Què passaria si una escriptura falla? Què garantix <code>transaction.atomic()</code>?</p>
+<p><strong>Resposta orientativa.</strong> Crearia la inscripció i reduiria les places dins del mateix bloc <code>transaction.atomic()</code>. Si una escriptura falla i l’excepció ix del bloc, l’operació es desfà i la base de dades conserva les places anteriors sense una inscripció nova. Si dos usuaris poden demanar l’última plaça alhora, cal una comprovació segura sota concurrència, com una actualització condicionada a la disponibilitat.</p>
+</li>
+<li>
+<p><strong>Correu després del guardat.</strong></p>
+<p><strong>Enunciat.</strong> En aprovar una activitat, s’avisa la persona responsable. Quina diferència hi ha entre enviar el correu durant el guardat i programar-lo amb <code>transaction.on_commit()</code>?</p>
+<p><strong>Resposta orientativa.</strong> Si s’envia el correu durant la transacció, la persona responsable podria rebre’l encara que després es desfera l’aprovació. <code>transaction.on_commit()</code> registra una funció perquè s’execute quan es confirme la transacció exterior i la descarta si es desfà. Fora d’una transacció, amb l’autocommit habitual, la funció s’executa immediatament.</p>
+</li>
+<li>
+<p><strong>Proves.</strong></p>
+<p><strong>Enunciat.</strong> Una prova comprova que el formulari invàlid mostra un error. Què afegiries per detectar si, malgrat l’error, s’ha creat una fila?</p>
+<p><strong>Resposta orientativa.</strong> Prepararia un identificador o una combinació de camps pròpia de l’alta que es vol provar. Després d’enviar el formulari invàlid, comprovaria que es mostra l’error i que <code>Model.objects.filter(...).exists()</code> és fals per a eixa alta. També es pot comprovar que el recompte de files és el mateix que abans de la petició.</p>
+</li>
+<li>
+<p><strong>R3M7. Clon net i regressió.</strong></p>
+<p><strong>Enunciat.</strong> El projecte funciona al teu ordinador, però vols demostrar que una altra persona el pot executar amb les instruccions del README. Quins passos seguiries amb una base de dades nova? Quins resultats guardaries per demostrar que es mantenen els dos fluxos, les denegacions i el correu?</p>
+<p><strong>Resposta orientativa.</strong> Seguiria el README des del commit d’entrega amb un entorn virtual nou i una BBDD de prova. Instal·laria les dependències, configuraria les variables, aplicaria les migracions, carregaria les dades demo i executaria les ordres d’arrancada i de prova del projecte. Guardaria l’eixida de la suite o una fitxa amb els passos i resultats observats en els dos fluxos. Inclouria les denegacions amb les dades conservades, i el recompte i destinatari del correu després d’una operació confirmada. Una operació denegada o desfeta ha de deixar la bústia de prova sense avisos nous.</p>
+</li>
+</ol>
+</main>
+</body>
+</html>
