@@ -1017,7 +1017,7 @@ En els dos fragments, el servici rep l’identificador del taller i la identitat
 **Laravel.** `decrement()` aplica la resta a la BBDD. La funció retorna la inscripció confirmada o propaga una excepció. `SensePlaces` representa una excepció del domini definida pel projecte.
 
 ```php
-// Dins del servici d’inscripcions, amb DB i els models importats
+// Dins de reservarPlaca($tallerId, $participantId), amb DB i els models importats
 return DB::transaction(function () use ($tallerId, $participantId) {
     $files = Taller::query()
         ->whereKey($tallerId)
@@ -1278,41 +1278,310 @@ En `TallerForm`, el camp de places pot usar `error_messages={"min_value": gettex
 
 [![Proves unitàries, funcionals i de regressió, i passos per reproduir-les des d’una còpia neta.](../../imagenes/manual-laravel-django/proves-i-reproduibilitat.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/proves-i-reproduibilitat.png)
 
-### Regressió i reproduïbilitat
+### Què comprova cada tipus de prova?
 
-Una **prova de regressió** fixa un comportament que ha de continuar funcionant quan es modifica el codi. Una prova **unitària** pot comprovar en aïllament el càlcul d’una regla. Una prova **funcional** envia una petició i comprova la resposta i la persistència. Per exemple, amb `places=-1`, els dos idiomes han de mostrar el seu missatge i conservar el recompte de tallers. Amb `places=12`, els dos han de guardar el mateix tipus de registre i mostrar la confirmació traduïda.
+Una **prova unitària** aïlla un càlcul o una regla. Una **prova funcional** executa un recorregut del framework, com ara enviar un formulari i comprovar la resposta i la BBDD. Una prova és **de regressió** quan fixa un comportament que ha de continuar funcionant. Una regressió pot comprovar-se amb qualsevol dels dos tipus de prova.
 
-### Exemple de prova funcional d’una alta invàlida
+| Vull comprovar… | Tipus de prova | Què observe? |
+| --- | --- | --- |
+| El càlcul de places disponibles | Unitària, amb valors d’entrada controlats. | El resultat del càlcul en un cas normal i en el límit. |
+| L’alta d’un taller | Funcional, amb una petició `POST`. | La redirecció o l’error i les files guardades. |
+| L’accés a l’edició | Funcional, amb sessions diferents. | El permís de cada compte i l’estat del taller després de la petició. |
+| La reserva de l’última plaça | Del servici, amb BBDD de prova. | El recompte final de places i inscripcions, inclòs el cas que desfà la transacció. |
+| El correu d’inscripció | Del flux, amb una bústia de prova. | Quants avisos s’han generat, per a qui i en quin moment. |
 
-Els fragments pressuposen una BBDD de proves i un organitzador creat al principi del test. Les dues proves envien un `POST` sense passar per les restriccions HTML del navegador i comproven el mateix comportament de negoci.
+Una prova llegible seguix tres passos. **Prepara** les dades i la sessió. **Actua** amb una sola operació que es puga identificar. **Comprova** el resultat amb assercions. Per exemple, prepara un taller amb el títol «Ceràmica», intenta editar-lo amb un compte diferent i comprova el `403` i el títol que es conserva. Un `200` o una redirecció, per si sols, diuen poc sobre les dades.
+
+### Entorn i dades de proves
+
+- **Laravel.** Les proves funcionals van habitualment en `tests/Feature/` i les unitàries en `tests/Unit/`. Els exemples usen PHPUnit. Configura una connexió de proves en `phpunit.xml` o en `.env.testing`, segons el projecte. `RefreshDatabase` prepara l’esquema i aïlla els canvis entre proves. Les *factories* preparen els registres de cada cas. [Proves de BBDD en Laravel](https://laravel.com/php/docs/13.x/database-testing#resetting-the-database-after-each-test)
+- **Django.** `python manage.py test` crea una BBDD de proves separada. `TestCase` permet treballar amb eixa BBDD i manté els casos aïllats. `setUpTestData()` és útil per a dades comunes d’una classe. Les proves de transaccions reals poden usar `TransactionTestCase`. [Execució i base de dades de proves en Django](https://docs.djangoproject.com/en/5.2/topics/testing/overview/#the-test-database)
+
+En els dos frameworks, fixa el valor que es prova. Si vols comprovar una franja concreta, partix d’una data controlada i una franja que saps que està lliure. La BBDD de proves i la bústia simulada permeten repetir el cas sense dependre de dades manuals. Per a restriccions, bloquejos o concurrència que depenen del motor, comprova el comportament també amb el motor del projecte.
+
+### Prova unitària d’una regla de places
+
+Imagina una pantalla que calcula quantes places lliures té un taller a partir de l’aforament i el nombre d’inscripcions. Mostra zero si la diferència és negativa. Este càlcul es pot provar sense preparar usuaris, rutes ni una base de dades.
+
+**Laravel.** Un servici pot exposar el mètode `disponibles()` i una prova de PHPUnit pot cridar-lo directament.
 
 ```php
-// Dins d’una prova HTTP de Laravel, amb Taller importat
-$abans = Taller::count();
+// app/Services/CalculaPlaces.php
+namespace App\Services;
 
-$resposta = $this->actingAs($organitzador)
-    ->from(route('tallers.nou'))
-    ->post(route('tallers.guarda'), ['titol' => 'Ceràmica', 'places' => -1]);
+class CalculaPlaces
+{
+    public function disponibles(int $aforament, int $inscrits): int
+    {
+        return max(0, $aforament - $inscrits);
+    }
+}
+```
 
-$resposta->assertRedirect(route('tallers.nou'));
-$resposta->assertSessionHasErrors('places');
-$this->assertDatabaseCount('tallers', $abans);
+```php
+// tests/Unit/CalculaPlacesTest.php
+namespace Tests\Unit;
+
+use App\Services\CalculaPlaces;
+use PHPUnit\Framework\TestCase;
+
+class CalculaPlacesTest extends TestCase
+{
+    public function test_el_recompte_no_pot_ser_negatiu(): void
+    {
+        $calculadora = new CalculaPlaces;
+
+        $this->assertSame(1, $calculadora->disponibles(5, 4));
+        $this->assertSame(0, $calculadora->disponibles(5, 5));
+        $this->assertSame(0, $calculadora->disponibles(5, 6));
+    }
+}
+```
+
+**Django.** Una funció de domini permet provar la mateixa regla amb `SimpleTestCase`.
+
+```python
+# tallers/regles.py
+def places_disponibles(aforament, inscrits):
+    return max(0, aforament - inscrits)
 ```
 
 ```python
-# Dins d’un mètode de django.test.TestCase, amb reverse i Taller importats
-abans = Taller.objects.count()
-self.client.force_login(organitzador)
+# tallers/tests/test_regles.py
+from django.test import SimpleTestCase
+from tallers.regles import places_disponibles
 
-resposta = self.client.post(reverse("tallers:nou"), {"titol": "Ceràmica", "places": -1})
-
-self.assertEqual(resposta.status_code, 200)
-self.assertIn("places", resposta.context["form"].errors)
-self.assertEqual(Taller.objects.count(), abans)
+class PlacesDisponiblesTests(SimpleTestCase):
+    def test_el_recompte_no_pot_ser_negatiu(self):
+        self.assertEqual(places_disponibles(5, 4), 1)
+        self.assertEqual(places_disponibles(5, 5), 0)
+        self.assertEqual(places_disponibles(5, 6), 0)
 ```
 
-Laravel redirigix al formulari amb l’error en sessió. La `view` de Django de l’exemple torna a renderitzar el formulari vinculat en la mateixa resposta. El comportament que es vol conservar és l’error del camp i la BBDD intacta. Per provar un idioma, comprova també el text esperat. En la prova d’èxit, seguix la redirecció i comprova que apareix la confirmació i que el taller s’ha guardat amb l’organitzador de la sessió. `php artisan test` i `python manage.py test` són les ordres habituals. [Proves HTTP en Laravel](https://laravel.com/docs/13.x/http-tests)
+Estos tres casos fixen què passa abans, just en el límit i després d’arribar a l’aforament. El càlcul és independent de l’operació d’inscriure una persona, que es comprova amb les proves de transacció.
 
-Una **còpia neta reproduïble** ix d’un commit concret, unes dependències declarades, configuració d’exemple i una BBDD inicialitzada amb migracions i dades demo. El README descriu l’ordre real d’eixos passos, les operacions i les proves. Això permet detectar passos que només funcionaven per configuració local acumulada. Si la còpia funciona, el resultat queda associat al commit, a les ordres d’arrancada i a les proves executades.
+### Proves HTTP d’alta i autorització
 
-Una suite de regressió combina comprovacions complementàries. Per al mateix exemple de tallers, la prova unitària pot aïllar una regla de negoci. La prova d’alta cobrix validació i persistència. La d’edició cobrix el permís i el canvi de títol. La d’inscripció cobrix l’última plaça, el *rollback* i el correu. Repetir-les en una còpia neta comprova també que els passos documentats preparen l’entorn correcte.
+Els dos exemples cobrixen tres situacions. L’organitzadora pot crear un taller amb dades vàlides. Amb zero places es mostra l’error i no es crea la fila. Un compte diferent no pot editar el taller. Cada prova prepara les seues dades i verifica tant la resposta com el resultat guardat.
+
+**Laravel.** La prova usa els noms de ruta `tallers.nou`, `tallers.guarda` i `tallers.llista` del formulari d’alta. En este exemple, la ruta `PATCH /tallers/{taller}` té el nom `tallers.actualitza`. L’edició aplica la política `update` explicada al manual.
+
+```php
+// tests/Feature/TallerHttpTest.php
+namespace Tests\Feature;
+
+use App\Models\Taller;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class TallerHttpTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_lalta_valida_guarda_el_taller_amb_la_seua_organitzadora(): void
+    {
+        $aina = User::factory()->create();
+
+        $resposta = $this->actingAs($aina)->post(route('tallers.guarda'), [
+            'titol' => 'Ceràmica',
+            'places' => 3,
+        ]);
+
+        $resposta->assertRedirect(route('tallers.llista'));
+        $resposta->assertSessionHas('status');
+        $this->assertDatabaseHas('tallers', [
+            'titol' => 'Ceràmica',
+            'places' => 3,
+            'estat' => 'pendent',
+            'organitzador_id' => $aina->id,
+        ]);
+    }
+
+    public function test_lalta_invalida_mostra_lerror_i_no_crea_cap_fila(): void
+    {
+        $aina = User::factory()->create();
+
+        $resposta = $this->actingAs($aina)
+            ->from(route('tallers.nou'))
+            ->post(route('tallers.guarda'), ['titol' => 'Ceràmica', 'places' => 0]);
+
+        $resposta->assertRedirect(route('tallers.nou'));
+        $resposta->assertSessionHasErrors([
+            'places' => 'El taller ha de tindre almenys 1 plaça.',
+        ]);
+        $this->assertDatabaseMissing('tallers', [
+            'titol' => 'Ceràmica',
+            'organitzador_id' => $aina->id,
+        ]);
+    }
+
+    public function test_un_altre_compte_no_pot_editar_el_taller(): void
+    {
+        $aina = User::factory()->create();
+        $biel = User::factory()->create();
+        $taller = Taller::factory()->for($aina, 'organitzador')
+            ->create(['titol' => 'Ceràmica']);
+
+        $resposta = $this->actingAs($biel)->patch(
+            route('tallers.actualitza', ['taller' => $taller->id]),
+            ['titol' => 'Gravat'],
+        );
+
+        $resposta->assertForbidden();
+        $this->assertSame('Ceràmica', $taller->fresh()->titol);
+    }
+}
+```
+
+`assertDatabaseHas()` i `assertDatabaseMissing()` comproven files a partir dels camps donats. Si el formulari pot retornar errors en sessió o en JSON, `assertInvalid(['places'])` permet comprovar el camp en els dos formats. Quan l’idioma o el text siga part del comportament, fixa també el missatge esperat en la prova. [Assercions HTTP en Laravel](https://laravel.com/php/docs/13.x/http-tests)
+
+**Django.** `tallers:nou` és la ruta d’alta i `tallers:llista` és el destí de la redirecció. Registra el patró `"<int:pk>/editar/"` amb el nom `editar` en l’aplicació `tallers` per a l’exemple de permisos. La `view` d’edició comprova la propietat abans de processar `POST`.
+
+```python
+# tallers/tests/test_tallers.py
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from tallers.models import Taller
+
+class TallerHttpTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        usuari = get_user_model()
+        cls.aina = usuari.objects.create_user(username="aina_prova")
+        cls.biel = usuari.objects.create_user(username="biel_prova")
+
+    def test_alta_valida_guarda_el_taller_amb_lorganitzadora(self):
+        self.client.force_login(self.aina)
+        resposta = self.client.post(reverse("tallers:nou"), {
+            "titol": "Ceràmica",
+            "places": 3,
+        })
+
+        self.assertRedirects(resposta, reverse("tallers:llista"))
+        self.assertTrue(Taller.objects.filter(
+            titol="Ceràmica", places=3, estat="pendent", organitzador=self.aina
+        ).exists())
+
+    def test_alta_invalida_mostra_lerror_i_no_crea_cap_fila(self):
+        self.client.force_login(self.aina)
+        resposta = self.client.post(reverse("tallers:nou"), {
+            "titol": "Ceràmica",
+            "places": 0,
+        })
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertFormError(
+            resposta.context["form"], "places", "El taller ha de tindre almenys 1 plaça."
+        )
+        self.assertFalse(Taller.objects.filter(
+            titol="Ceràmica", organitzador=self.aina
+        ).exists())
+
+    def test_un_altre_compte_no_pot_editar_el_taller(self):
+        taller = Taller.objects.create(
+            titol="Ceràmica", places=3, organitzador=self.aina
+        )
+        self.client.force_login(self.biel)
+        resposta = self.client.post(
+            reverse("tallers:editar", kwargs={"pk": taller.pk}),
+            {"titol": "Gravat"},
+        )
+
+        self.assertEqual(resposta.status_code, 403)
+        taller.refresh_from_db()
+        self.assertEqual(taller.titol, "Ceràmica")
+```
+
+La prova d’entrada invàlida espera respostes diferents perquè els fluxos d’exemple gestionen els errors de manera diferent. Laravel redirigix al formulari amb l’error en sessió. Django torna a renderitzar el formulari vinculat en la mateixa resposta. En tots dos casos, l’error ha d’identificar `places` i la fila no s’ha de crear.
+
+`actingAs()` i `force_login()` preparen la identitat per provar una acció protegida. Per provar el **login mateix**, envia el formulari amb credencials de prova vàlides i invàlides, i comprova després una ruta protegida. Per provar el **logout**, ha de canviar el resultat d’eixa ruta quan la sessió es tanca.
+
+### Provar transaccions i notificacions
+
+En una inscripció hi ha dos efectes persistents: es reserva una plaça i es crea la inscripció. El correu ha d’arribar després de confirmar-los. Si la prova només comprova el missatge, pot passar per alt una plaça mal restada. Si només comprova la BBDD, pot passar per alt un avís duplicat.
+
+| Escenari | Què es llig de la BBDD? | Què es comprova del correu? |
+| --- | --- | --- |
+| Inscripció correcta amb una plaça disponible | Una inscripció i zero places. | Un avís i l’adreça de la persona inscrita. |
+| Taller complet abans d’intentar la inscripció | Zero places i cap inscripció nova. | Cap avís nou. |
+| Fallada després d’una escriptura de la transacció | El recompte de places i d’inscripcions torna a l’estat inicial. | Cap avís nou. |
+
+Per comprovar el *rollback*, pots provocar la violació d’una restricció de prova. En l’exemple del manual, prepara una inscripció existent i deixa una plaça lliure. Si es torna a intentar inscriure la mateixa persona, la restricció única impedeix el duplicat. Recupera el taller des de la BBDD i comprova que encara té una plaça. L’assercció sobre la plaça detecta si el servici va descomptar-la sense revertir-la. Captura l’error fora del bloc que ha de revertir els canvis.
+
+**Laravel.** Amb `$servei` preparat per cridar [`reservarPlaca()`](#exemple-dinscripcio-amb-lultima-placa), `assertThrows()` comprova que l’excepció ha eixit de l’operació. Després, torna a consultar les places del taller i el recompte d’inscripcions.
+
+```php
+// Cas duplicat. Importa Illuminate\Database\UniqueConstraintViolationException.
+$this->assertThrows(
+    fn () => $servei->reservarPlaca($taller->id, $participant->id),
+    UniqueConstraintViolationException::class,
+);
+
+$this->assertSame(1, $taller->fresh()->places);
+$this->assertSame(1, $taller->inscripcions()->count());
+```
+
+**Django.** El servici `reservar_placa()` delimita l’operació amb `transaction.atomic()`. En capturar `IntegrityError` fora de l’operació es pot consultar la BBDD després que s’haja revertit el bloc.
+
+```python
+# Cas duplicat. Importa IntegrityError des de django.db.
+with self.assertRaises(IntegrityError):
+    reservar_placa(taller.pk, participant.pk)
+
+taller.refresh_from_db()
+self.assertEqual(taller.places, 1)
+self.assertEqual(taller.inscripcions.count(), 1)
+```
+
+#### Comprovar el correu després del guardat
+
+**Laravel.** Activa `Mail::fake()` abans d’executar la inscripció. Quan l’esdeveniment i el *listener* formen part del resultat que vols comprovar, mantín-los actius. En este cas de prova, el taller comença amb una plaça i la persona encara no hi està inscrita. El servici emet `InscripcioConfirmada` amb el mecanisme descrit en [esdeveniments i correu](#esdeveniments-i-correu).
+
+```php
+// Dins d’una prova del flux, amb Mail i AvisInscripcio importats
+Mail::fake();
+
+$servei->reservarPlaca($taller->id, $participant->id);
+
+$this->assertSame(0, $taller->fresh()->places);
+$this->assertDatabaseHas('inscripcions', [
+    'taller_id' => $taller->id,
+    'participant_id' => $participant->id,
+]);
+Mail::assertSentCount(1);
+Mail::assertSent(AvisInscripcio::class, $participant->email);
+```
+
+En cada cas rebutjat, `Mail::assertNothingSent()` comprova que la bústia simulada queda buida. Si l’avís està programat per al *commit* exterior, comprova que l’entorn de prova permet arribar al punt en què s’executa el callback. [Provar l’enviament de correus en Laravel](https://laravel.com/php/docs/13.x/mail#testing)
+
+**Django.** En `TestCase`, `captureOnCommitCallbacks(execute=True)` registra i executa els callbacks nous en eixir del bloc. És útil per comprovar què enviaria una operació confirmada. Amb el client de prova, envia la petició a la ruta d’inscripció amb la sessió del participant. Per comprovar el comportament davant d’un *commit* o un *rollback* real, usa `TransactionTestCase`.
+
+```python
+# Dins de TestCase, amb django.core.mail importat com a mail
+with self.captureOnCommitCallbacks(execute=True) as callbacks:
+    resposta = self.client.post(url_inscripcio)
+
+self.assertEqual(len(callbacks), 1)
+self.assertEqual(len(mail.outbox), 1)
+self.assertEqual(mail.outbox[0].to, [participant.email])
+```
+
+La resposta i el registre d’inscripció també es comproven dins del mateix cas de prova. En el cas denegat, el recompte de callbacks i de correus ha de quedar a zero. [Capturar callbacks després del commit en Django](https://docs.djangoproject.com/en/5.2/topics/testing/tools/#django.test.TestCase.captureOnCommitCallbacks)
+
+### Executar proves i llegir una fallada
+
+| Abast | Laravel | Django |
+| --- | --- | --- |
+| Tota la suite | `php artisan test` | `python manage.py test` |
+| Un fitxer o mòdul | `php artisan test tests/Feature/TallerHttpTest.php` | `python manage.py test tallers.tests.test_tallers` |
+| Un cas concret | `php artisan test --filter=test_un_altre_compte_no_pot_editar_el_taller` | `python manage.py test tallers.tests.test_tallers.TallerHttpTests.test_un_altre_compte_no_pot_editar_el_taller` |
+
+Llig primer el nom del test i l’assercció que falla. Si esperaves un `403` i reps una redirecció al login, revisa quin compte has autenticat. Si reps un `404`, revisa la ruta i que s’haja creat el registre que li passes. Si la resposta coincidix però la BBDD conté un altre valor, revisa quina fila has identificat i torna-la a llegir amb `fresh()` en Laravel o `refresh_from_db()` en Django.
+
+### Regressió i reproduïbilitat
+
+Una prova de regressió sol nàixer d’un comportament que cal conservar. Per exemple, si un canvi permet a Biel editar per error el taller d’Aina, fixa una prova que espere `403` i el títol original. En la localització, envia la mateixa dada invàlida amb cada idioma i comprova el text concret i que el taller no s’ha creat. Eixes assercions detecten errors de traducció i d’escriptura en la mateixa operació.
+
+Una **còpia neta reproduïble** ix d’un commit concret, unes dependències declarades, configuració d’exemple i una BBDD inicialitzada amb les migracions i les dades que necessiten les proves. El README descriu quines ordres cal executar. Quan reculles evidències, guarda el commit, l’ordre i el resultat real de les proves. Així una altra persona pot tornar a executar-les en el mateix punt del projecte.

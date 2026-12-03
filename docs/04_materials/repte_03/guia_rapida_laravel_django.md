@@ -51,3 +51,7 @@ El [manual de Laravel i Django](manual_laravel_django.md) desenvolupa cada tema 
 - [Esdeveniments i correu](manual_laravel_django.md#esdeveniments-i-correu)
 - [Localització](manual_laravel_django.md#localitzacio)
 - [Proves i reproduïbilitat](manual_laravel_django.md#proves-i-reproduibilitat)
+    - [Prova unitària d’una regla de places](manual_laravel_django.md#prova-unitaria-duna-regla-de-places)
+    - [Proves HTTP d’alta i autorització](manual_laravel_django.md#proves-http-dalta-i-autoritzacio)
+    - [Provar transaccions i notificacions](manual_laravel_django.md#provar-transaccions-i-notificacions)
+    - [Executar proves i llegir una fallada](manual_laravel_django.md#executar-proves-i-llegir-una-fallada)
