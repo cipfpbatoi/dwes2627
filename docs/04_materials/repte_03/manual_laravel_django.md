@@ -1585,3 +1585,113 @@ Llig primer el nom del test i l’assercció que falla. Si esperaves un `403` i 
 Una prova de regressió sol nàixer d’un comportament que cal conservar. Per exemple, si un canvi permet a Biel editar per error el taller d’Aina, fixa una prova que espere `403` i el títol original. En la localització, envia la mateixa dada invàlida amb cada idioma i comprova el text concret i que el taller no s’ha creat. Eixes assercions detecten errors de traducció i d’escriptura en la mateixa operació.
 
 Una **còpia neta reproduïble** ix d’un commit concret, unes dependències declarades, configuració d’exemple i una BBDD inicialitzada amb les migracions i les dades que necessiten les proves. El README descriu quines ordres cal executar. Quan reculles evidències, guarda el commit, l’ordre i el resultat real de les proves. Així una altra persona pot tornar a executar-les en el mateix punt del projecte.
+
+## Logs i diagnòstic
+
+Un **log** registra què ha passat durant l’execució de l’aplicació. La resposta HTTP diu què ha rebut el navegador, les assercions comproven el resultat esperat i el log ajuda a explicar com s’hi ha arribat. Per exemple, si una inscripció es rebutja, el navegador pot mostrar «El taller està complet» i el servidor pot registrar l’identificador del taller per trobar el cas després.
+
+| Nivell | Quan és útil | Exemple |
+| --- | --- | --- |
+| `DEBUG` | Per seguir una dada durant el desenvolupament. | El recompte de places abans d’intentar una inscripció. |
+| `INFO` | Per registrar una operació completada que interessa seguir. | Una inscripció confirmada amb el seu identificador. |
+| `WARNING` | Per deixar rastre d’una situació que cal seguir encara que l’aplicació puga continuar. | Inscripció denegada per falta de places, si volem comptar eixos intents. |
+| `ERROR` | Quan una errada tècnica impedix completar l’operació. | La connexió a la BBDD ha fallat durant el guardat. |
+
+El context ha de ser suficient per trobar el cas. Sol ser útil anotar l’acció, l’identificador del recurs i l’hora. Deixa fora contrasenyes, cookies de sessió, tokens i el cos complet dels formularis. La persona usuària ha de rebre un missatge que puga entendre i actuar en conseqüència.
+
+### Escriure un log en Laravel i Django
+
+**Laravel.** `Log::warning()` rep el missatge i un array amb les dades de context. En este exemple, el controlador tracta la falta de places com un cas previst del [servici d’inscripcions](#transaccions-i-consistencia).
+
+```php
+// Dins del controlador, amb Log i l’excepció SensePlaces importats
+try {
+    $servei->reservarPlaca($taller->id, $request->user()->id);
+} catch (SensePlaces) {
+    Log::warning('Inscripció denegada per falta de places', [
+        'taller_id' => $taller->id,
+    ]);
+
+    return back()->withErrors(['inscripcio' => 'El taller està complet.']);
+}
+```
+
+`Log` s’importa de `Illuminate\Support\Facades\Log`. `config/logging.php` definix els canals i el nivell mínim. En la configuració habitual, `LOG_CHANNEL=single` escriu en `storage/logs/laravel.log` i `LOG_LEVEL=info` registra `INFO` i nivells superiors. Si captures una excepció tècnica inesperada i dones una resposta controlada, `report($error)` la deriva al mecanisme de registre d’excepcions. [Canals, nivells i context en Laravel](https://laravel.com/php/docs/13.x/logging#writing-log-messages)
+
+**Django.** `logging.getLogger(__name__)` usa el nom del mòdul, com `tallers.views`. Configura’l amb `LOGGING` en `settings.py`. La `view` pot registrar la denegació i mostrar el missatge amb el sistema de missatges.
+
+```python
+# tallers/views.py
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Dins de la view d’inscripció, amb messages, redirect i el servici importats
+try:
+    reservar_placa(taller.pk, request.user.pk)
+except SensePlaces:
+    logger.warning("Inscripció denegada per falta de places taller_id=%s", taller.pk)
+    messages.error(request, "El taller està complet.")
+    return redirect("tallers:detall", pk=taller.pk)
+```
+
+Per a l’entorn de desenvolupament en Docker, per exemple, un *handler* de consola pot mostrar els registres de l’aplicació `tallers`:
+
+```python
+# settings.py
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "breu": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {
+        "consola": {"class": "logging.StreamHandler", "formatter": "breu"},
+    },
+    "loggers": {
+        "tallers": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+    },
+}
+```
+
+Amb nivell `INFO`, es registren `INFO` i nivells superiors. Dins d’un `except` que captura una errada tècnica, `logger.exception(...)` registra també la traça de l’excepció. [Configurar els logs de Django](https://docs.djangoproject.com/en/5.2/howto/logging/)
+
+### Consultar els logs mentre reproduïxes un error
+
+| On escriu l’aplicació? | Com es consulta? |
+| --- | --- |
+| Laravel escriu en el fitxer del canal `single`. | `tail -n 80 -f storage/logs/laravel.log` des de l’arrel del projecte. |
+| Laravel en Docker escriu al fitxer dins del contenidor. | `docker compose exec laravel.test tail -n 80 -f storage/logs/laravel.log`, si `laravel.test` és el nom del servici. |
+| Django usa el *handler* de consola, o Laravel té `LOG_CHANNEL=stderr`. | `docker compose logs -f --tail=80 web`, si el servici es diu `web`. |
+
+`docker compose ps` ajuda a identificar el nom del servici. `docker compose logs` mostra l’eixida que el contenidor escriu a la consola. Si l’aplicació escriu en un fitxer, consulta eixe fitxer. [Consultar l’eixida dels servicis de Docker Compose](https://docs.docker.com/reference/cli/docker/compose/logs/)
+
+Per investigar una inscripció que falla, deixa el log obert i repetix una sola petició amb dades de prova. Anota el codi HTTP i busca l’entrada del mateix moment i taller. Si el log diu que el taller està complet, confirma el recompte de places. Si mostra una excepció, llig el tipus d’error i la primera línia de la traça que apunta al codi del projecte.
+
+### Comprovar un log en una prova
+
+Si una entrada de log forma part del resultat esperat, es pot comprovar. Per exemple, prepara un taller sense places i envia la petició amb una persona autenticada. En Laravel, `Log::spy()` permet observar les crides al logger:
+
+```php
+// Dins d’una prova HTTP amb Illuminate\Support\Facades\Log importat
+Log::spy();
+$this->actingAs($participant)->post($urlInscripcio);
+
+Log::shouldHaveReceived('warning')->with(
+    'Inscripció denegada per falta de places',
+    ['taller_id' => $taller->id],
+)->once();
+```
+
+En Django, `assertLogs()` captura les entrades del logger indicat durant l’acció:
+
+```python
+self.client.force_login(participant)
+with self.assertLogs("tallers.views", level="WARNING") as registre:
+    self.client.post(url_inscripcio)
+
+self.assertEqual(len(registre.records), 1)
+self.assertIn(f"taller_id={taller.pk}", registre.records[0].getMessage())
+```
+
+La mateixa prova ha de comprovar també l’error que rep la persona i que no s’ha creat cap inscripció. El log documenta la causa del rebuig i les assercions de BBDD comproven el resultat.

@@ -55,3 +55,4 @@ El [manual de Laravel i Django](manual_laravel_django.md) desenvolupa cada tema 
     - [Proves HTTP d’alta i autorització](manual_laravel_django.md#proves-http-dalta-i-autoritzacio)
     - [Provar transaccions i notificacions](manual_laravel_django.md#provar-transaccions-i-notificacions)
     - [Executar proves i llegir una fallada](manual_laravel_django.md#executar-proves-i-llegir-una-fallada)
+- [Logs i diagnòstic](manual_laravel_django.md#logs-i-diagnostic)
