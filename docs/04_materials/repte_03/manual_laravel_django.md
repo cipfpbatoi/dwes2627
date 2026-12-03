@@ -317,9 +317,13 @@ Un taller pot tindre moltes inscripcions. Cada inscripció pertany a un únic ta
 
 En els exemples, `Taller` té `titol`, `places` (places disponibles), `estat` i `organitzador`. `Inscripcio` té `taller` i `participant`. El model d’usuari del framework representa tant l’organitzador com el participant. El codi d’aplicació pot treballar amb la relació entre la inscripció i el taller mentre la BBDD conserva l’identificador.
 
-### Relacions i lectures amb l’ORM
+### Eloquent en Laravel
 
-**Laravel.** La relació `belongsTo` es declara en el model que conté la clau forana. La inversa, `hasMany`, es declara en `Taller`. La migració crea la columna, la clau forana i, si escau, l’índex únic.
+Una instància de `Taller` representa una fila. Amb un model existent pots llegir atributs com `$taller->titol` i persistir canvis amb `save()`. `Taller::query()` retorna un **constructor de consultes**. En eixe punt pots afegir condicions i ordenació, i Eloquent executarà la consulta quan crides una operació com `get()`, `first()` o `count()`.
+
+#### El model i la taula
+
+`php artisan make:model Taller` crea la classe en `app/Models/`. Per convenció, Eloquent usa la taula `tallers`, la clau primària `id` i les columnes de dates `created_at` i `updated_at`. Pots indicar una taula explícita amb `protected $table`, com farà el model `Inscripcio` per usar `inscripcions`. La migració és la peça que crea les taules i les restriccions.
 
 ```php
 // Dins de la migració de tallers, en el bloc Schema::create(...)
@@ -336,13 +340,100 @@ $table->foreignId('taller_id')->constrained('tallers')->restrictOnDelete();
 $table->foreignId('participant_id')->constrained('users')->restrictOnDelete();
 $table->unique(['taller_id', 'participant_id']);
 $table->timestamps();
+```
 
-// Inscripcio.php, dins de la classe del model
-public function taller(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+El model següent afig els tipus i les relacions. La llista `Fillable` es desenvolupa més avall en [assignació massiva](#assignacio-massiva-amb-fillable-i-camps-del-formulari).
+
+```php
+// app/Models/Taller.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['titol', 'places'])]
+class Taller extends Model
 {
-    return $this->belongsTo(Taller::class);
-}
+    use HasFactory;
 
+    protected function casts(): array
+    {
+        return ['places' => 'integer'];
+    }
+
+    public function organitzador(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'organitzador_id');
+    }
+
+    public function inscripcions(): HasMany
+    {
+        return $this->hasMany(Inscripcio::class);
+    }
+}
+```
+
+`casts()` fa que el codi treballe amb el tipus PHP esperat quan llig un atribut. Per exemple, `places` es llig com un enter. Si afiges un camp de data com `comenca_at`, el *cast* `datetime` permet llegir-lo com un objecte de data. La migració determina el tipus de columna i el formulari continua encarregant-se de validar l’entrada.
+
+#### Consultar un registre o un conjunt
+
+| Què busque? | Exemple | Resultat |
+| --- | --- | --- |
+| El taller amb un identificador concret | `Taller::find($id)` | Un `Taller` o `null`. |
+| Un detall que ha de donar `404` quan falta | `Taller::findOrFail($id)` | Un `Taller`. Si falta, l’excepció es transforma normalment en `404` en una petició web. |
+| El primer resultat d’una cerca | `Taller::query()->where('estat', 'pendent')->orderBy('id')->first()` | El primer model segons l’orde indicat, o `null`. |
+| Tots els resultats d’una cerca | `Taller::query()->where('places', '>', 0)->get()` | Una col·lecció de models que pot estar buida. |
+| Saber si hi ha resultats o quants n’hi ha | `->exists()` o `->count()` | Un booleà o un recompte calculat en la BBDD. |
+
+Fixa’t en l’orde de les crides. En `Taller::query()->where('places', '>', 0)->get()`, el filtre s’envia a la BBDD. Si crides `get()` primer, els models ja estan en memòria i un `filter()` posterior treballa sobre la col·lecció carregada.
+
+Una pantalla amb molts resultats pot usar `paginate(15)` al final de la consulta i `{{ $tallers->links() }}` en Blade. Si repetixes el filtre de places en més d’una acció, pots donar-li un nom amb un àmbit de consulta local (*scope*):
+
+```php
+// Dins de Taller, amb Illuminate\Database\Eloquent\Attributes\Scope
+// i Illuminate\Database\Eloquent\Builder importats.
+#[Scope]
+protected function ambPlaces(Builder $consulta): void
+{
+    $consulta->where('places', '>', 0);
+}
+```
+
+En el controlador, `Taller::query()->ambPlaces()->orderBy('titol')->paginate(15)` combina el filtre amb l’ordenació i la paginació. El *scope* modifica la consulta abans d’executar-la. L’accessor `te_places`, que es mostra més avall, s’aplica quan ja es té un taller en memòria. [Consultes i scopes en Eloquent](https://laravel.com/php/docs/13.x/eloquent#local-scopes)
+
+#### Relacions i càrrega anticipada
+
+`belongsTo` va en el model que té la clau forana. `Inscripcio` pertany a un `Taller` via `taller_id`. `Taller` té moltes inscripcions, tal com declara `hasMany` en el model de dalt.
+
+```php
+// app/Models/Inscripcio.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Inscripcio extends Model
+{
+    protected $table = 'inscripcions';
+
+    public function taller(): BelongsTo
+    {
+        return $this->belongsTo(Taller::class);
+    }
+
+    public function participant(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+```
+
+Llig `$inscripcio->taller` per obtindre el model relacionat. Si vols fer una consulta sobre les inscripcions, usa `$taller->inscripcions()`. Per exemple, `$taller->inscripcions()->exists()` comprova si n’hi ha alguna, i `$taller->inscripcions()->where('participant_id', $participantId)->exists()` comprova si eixa persona ja està inscrita.
+
+```php
 // Lectura de les inscripcions d’una persona des del controlador
 $inscripcions = Inscripcio::query()
     ->where('participant_id', $participantId)
@@ -350,9 +441,17 @@ $inscripcions = Inscripcio::query()
     ->get();
 ```
 
-Si la taula es diu `inscripcions`, el model `Inscripcio` pot declarar `protected $table = 'inscripcions';` per usar eixe nom explícitament. `where(...)` selecciona les files i `get()` executa la consulta. `with('taller')` carrega les relacions per avançat i evita haver de buscar cada taller per separat en la plantilla. `php artisan migrate` aplica les migracions pendents i `php artisan db:seed` executa els seeders configurats. `migrate:status` informa de l’estat de les migracions. [Relacions d’Eloquent](https://laravel.com/docs/13.x/eloquent-relationships)
+`with('taller')` carrega els tallers associats per avançat. Això evita el problema **N+1**: una consulta per al llistat i consultes addicionals en accedir al taller de cada fila. Si la pantalla només vol mostrar el nombre d’inscripcions, `Taller::query()->withCount('inscripcions')->get()` afig `inscripcions_count` a cada taller sense carregar tots els objectes d’inscripció. [Relacions d’Eloquent](https://laravel.com/php/docs/13.x/eloquent-relationships#querying-relations)
 
-**Django.** `ForeignKey` declara la relació en el model. `on_delete=models.PROTECT` impedix eliminar un taller que encara té inscripcions. `models.CASCADE` faria que Django eliminara també les inscripcions durant l’eliminació del taller. És una decisió del domini, perquè determina què passa amb l’historial.
+#### Canvis en una instància i en una consulta
+
+`new Taller` crea una instància en memòria. `save()` inserix la fila la primera vegada i guarda els canvis en un model que ja existix. Per editar el títol després de l’autorització i la validació, el controlador pot assignar `$taller->titol = $titolValidat` i cridar `save()`. `refresh()` torna a carregar la mateixa instància des de la BBDD i és útil per comprovar què ha quedat guardat. Per a l’eliminació d’un taller concret, recupera el registre, aplica el permís i la regla de reserves, i crida `$taller->delete()` quan corresponga.
+
+`$taller->update(['titol' => $titolValidat])` ompli i guarda un model concret, d’acord amb la llista `fillable`. `Taller::query()->where(...)->update([...])` actualitza totes les files que complixen les condicions sense carregar els models. Eixa operació no dispara els esdeveniments d’actualització d’Eloquent per a cada registre. Si tens una regla d’autorització, una comprovació per registre o un avís que depén del flux d’edició, conserva eixa lògica en l’operació d’aplicació. [Actualitzacions massives en Eloquent](https://laravel.com/php/docs/13.x/eloquent#mass-updates)
+
+### Models i consultes en Django ORM
+
+`ForeignKey` declara la relació en el model. `on_delete=models.PROTECT` impedix eliminar un taller que encara té inscripcions. `models.CASCADE` faria que Django eliminara també les inscripcions durant l’eliminació del taller. És una decisió del domini, perquè determina què passa amb l’historial.
 
 ```python
 # tallers/models.py
@@ -379,6 +478,88 @@ inscripcions = Inscripcio.objects.filter(participant_id=participant_id).select_r
 ```
 
 `select_related("taller")` incorpora el taller en la mateixa consulta mitjançant una unió. `makemigrations` genera els fitxers que es versionen i `migrate` els aplica. `loaddata demo` pot carregar una fixture preparada amb el nom `demo`. `showmigrations` diu quines migracions consten com a aplicades. Una vegada aplicades, una llista buida pot indicar que falten les dades demo o que el filtre exclou totes les files.
+
+### Accessors i propietats calculades
+
+Un **accessor** transforma un valor quan el codi el llig del model. També pot exposar un valor que es calcula a partir d’altres camps. Per exemple, `te_places` respon si queden places disponibles a partir del nombre guardat en `places`. Això permet reutilitzar el mateix càlcul en un llistat i en una fitxa de detall.
+
+**Laravel.** Un mètode protegit que retorna `Attribute` definix com s’accedix a l’atribut. Ací, `titol()` transforma la lectura de la columna `titol`. `tePlaces()` exposa l’atribut calculat `te_places`.
+
+```php
+// app/Models/Taller.php, dins de la classe Taller
+// Importa Illuminate\Database\Eloquent\Casts\Attribute al principi del fitxer.
+protected function titol(): Attribute
+{
+    return Attribute::make(
+        get: fn (string $valor): string => trim($valor),
+    );
+}
+
+protected function tePlaces(): Attribute
+{
+    return Attribute::make(
+        get: fn (): bool => $this->places > 0,
+    );
+}
+```
+
+En el codi, `$taller->titol` retorna el text sense espais als extrems i `$taller->te_places` retorna un booleà. En Blade pots escriure `@if ($taller->te_places)` per mostrar que hi ha places. Si la fila té `titol = '  Ceràmica  '`, la lectura amb l’accessor dona `Ceràmica`. El valor original carregat continua sent accessible amb `$taller->getRawOriginal('titol')`. Un *mutator* amb `set:` intervindria en assignar el valor. Un *cast*, com `'places' => 'integer'`, servix per aplicar una conversió de tipus. [Accessors, mutators i casts en Eloquent](https://laravel.com/php/docs/13.x/eloquent-mutators#defining-an-accessor)
+
+**Django.** Una propietat de Python amb `@property` permet exposar un valor calculat en una instància. En l’exemple, `titol_net` és una propietat addicional i el camp `titol` continua donant accés al valor del model.
+
+```python
+# tallers/models.py, dins de la classe Taller
+@property
+def titol_net(self):
+    return self.titol.strip()
+
+@property
+def te_places(self):
+    return self.places > 0
+```
+
+En Python es llig amb `taller.te_places` i en una plantilla amb `{% if taller.te_places %}`. Dona `True` amb `places = 3` i `False` amb `places = 0`. Afegir la propietat al model no requerix cap migració. [Mètodes i propietats dels models de Django](https://docs.djangoproject.com/en/5.2/topics/db/models/#model-methods)
+
+Quan el filtre ha d’executar-se a la BBDD, usa el camp emmagatzemat. En Laravel, `Taller::query()->where('places', '>', 0)->get()` i, en Django, `Taller.objects.filter(places__gt=0)` recuperen els tallers amb places disponibles. `te_places` es calcula sobre una instància del model. La reserva de l’última plaça continua depenent de la [comprovació transaccional](#transaccions-i-consistencia).
+
+### Assignació massiva amb fillable i camps del formulari
+
+L’**assignació massiva** ompli diversos atributs del model a partir d’un array. En Eloquent, `$fillable` indica quins atributs pot omplir eixe mecanisme, per exemple en `fill(...)`, `create(...)` o `$taller->update(...)`. La validació respon si les dades són correctes i l’autorització decidix si la persona pot fer l’acció. `$fillable` només decidix quins atributs accepta el model en l’assignació massiva.
+
+**Laravel.** Per a l’alta d’un taller, el model admet l’assignació de `titol` i `places`. En Laravel 13 pots declarar la llista amb `#[Fillable(['titol', 'places'])]` damunt de la classe, important `Illuminate\Database\Eloquent\Attributes\Fillable`. També trobaràs la declaració amb la propietat protegida:
+
+```php
+// app/Models/Taller.php, dins de la classe Taller
+protected $fillable = ['titol', 'places'];
+```
+
+```php
+// Dins de store(StoreTallerRequest $request), en una ruta amb auth
+$taller = new Taller;
+$taller->fill($request->validated());
+$taller->estat = 'pendent';
+$taller->organitzador_id = $request->user()->id;
+$taller->save();
+```
+
+`fill()` prepara els camps en memòria i `save()` els persistix. El servidor assigna `estat` i `organitzador_id` directament perquè són decisions de l’aplicació. L’assignació directa a un atribut i un `update()` sobre el constructor de consultes queden fora de la llista `$fillable`. En una edició que només permet canviar el títol, limita també les dades acceptades per eixa petició. [Assignació massiva en Eloquent](https://laravel.com/php/docs/13.x/eloquent#mass-assignment)
+
+**Django.** `Meta.fields` del `ModelForm` fa una faena semblant en el formulari. Delimita quins camps es vinculen a partir de les dades d’entrada d’eixe formulari. El model pot tindre altres camps que la `view` assigna explícitament.
+
+```python
+# En TallerForm, amb Taller importat
+class Meta:
+    model = Taller
+    fields = ["titol", "places"]
+
+# Dins de la view d’alta, després de form.is_valid()
+taller = form.save(commit=False)
+taller.estat = "pendent"
+taller.organitzador = request.user
+taller.save()
+```
+
+La llista afecta eixe formulari. Si guardes directament amb l’ORM, tria explícitament els camps que li passes. En els dos frameworks, si una petició envia camps addicionals com `estat` o un identificador d’organitzador, el taller d’este exemple conserva l’estat inicial `pendent` i queda vinculat a la persona autenticada. [Camps explícits de ModelForm](https://docs.djangoproject.com/en/5.2/topics/forms/modelforms/#selecting-the-fields-to-use)
 
 ### Exemple de dades inicials
 
@@ -425,10 +606,8 @@ Route::middleware('auth')->group(function () {
 
 ```php
 // Dins de store(StoreTallerRequest $request)
-$dades = $request->validated();
 $taller = new Taller;
-$taller->titol = $dades['titol'];
-$taller->places = $dades['places'];
+$taller->fill($request->validated());
 $taller->estat = 'pendent';
 $taller->organitzador_id = $request->user()->id;
 $taller->save();
