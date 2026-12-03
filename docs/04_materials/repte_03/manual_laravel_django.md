@@ -561,9 +561,192 @@ taller.save()
 
 La llista afecta eixe formulari. Si guardes directament amb l’ORM, tria explícitament els camps que li passes. En els dos frameworks, si una petició envia camps addicionals com `estat` o un identificador d’organitzador, el taller d’este exemple conserva l’estat inicial `pendent` i queda vinculat a la persona autenticada. [Camps explícits de ModelForm](https://docs.djangoproject.com/en/5.2/topics/forms/modelforms/#selecting-the-fields-to-use)
 
-### Exemple de dades inicials
+### Seeders, factories i dades de prova
 
-Per a provar el catàleg i els permisos, és útil tindre dos usuaris i tallers en estats diferents. En Laravel, un *seeder* pot crear els usuaris demo i usar `Taller::factory()->create(...)` amb els valors concrets de l’exemple. En Django, una ordre de gestió pròpia pot usar `Taller.objects.get_or_create(...)` amb un identificador estable i valors inicials coneguts. Una *fixture* és una alternativa quan les dades es poden representar com un conjunt fix de registres. En els dos casos, la càrrega necessita l’esquema creat i convé documentar què passa si s’executa una segona vegada.
+| Peça | Què prepara | Exemple del catàleg |
+| --- | --- | --- |
+| Migració | Les taules i les seues restriccions. | `tallers` i `inscripcions` amb les claus foranes. |
+| Seeder, ordre de càrrega o fixture | Un conjunt de registres conegut i reproduïble. | Aina organitza «Ceràmica», Biel hi està inscrit i queden tres places. |
+| Factory o funció auxiliar de prova | Registres adaptats a cada cas, amb valors per defecte que es poden substituir. | Un taller sense places per provar el filtre de disponibilitat. |
+
+Les dades demo fan possible repetir una demostració amb el mateix punt de partida. En una prova, fixa els valors que determinen el resultat i deixa que la *factory* complete els camps accessoris. Un *seeder* també pot usar *factories*, sobretot quan necessita preparar un conjunt més gran.
+
+#### Laravel: preparar una demo amb un seeder
+
+`php artisan make:seeder TallerDemoSeeder` crea una classe en `database/seeders/`. En `run()` es carreguen primer els usuaris, després el taller i finalment la inscripció. Així existixen els registres referenciats quan es creen les files dependents.
+
+```php
+// database/seeders/TallerDemoSeeder.php
+namespace Database\Seeders;
+
+use App\Models\Inscripcio;
+use App\Models\Taller;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class TallerDemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $aina = User::firstOrCreate(
+            ['email' => 'aina@example.test'],
+            ['name' => 'Aina Demo', 'password' => Hash::make('contrasenya-demo')],
+        );
+        $biel = User::firstOrCreate(
+            ['email' => 'biel@example.test'],
+            ['name' => 'Biel Demo', 'password' => Hash::make('contrasenya-demo')],
+        );
+
+        $taller = Taller::firstOrCreate(
+            ['organitzador_id' => $aina->id, 'titol' => 'Ceràmica'],
+            ['places' => 3, 'estat' => 'pendent'],
+        );
+
+        Inscripcio::firstOrCreate([
+            'taller_id' => $taller->id,
+            'participant_id' => $biel->id,
+        ]);
+    }
+}
+```
+
+En `DatabaseSeeder::run()`, incorpora `$this->call(TallerDemoSeeder::class);`. Una vegada connectada la BBDD de desenvolupament o de prova, pots executar:
+
+```bash
+# Aplica migracions i carrega la demo.
+php artisan migrate --seed
+# Executa només este seeder quan les taules ja estan preparades.
+php artisan db:seed --class=TallerDemoSeeder
+```
+
+La primera ordre aplica les migracions pendents i executa `DatabaseSeeder`. La segona executa només el *seeder* de tallers si les taules ja estan preparades. `firstOrCreate` busca pels camps del primer array i usa els valors del segon quan crea el registre. Una segona execució reutilitza les mateixes files mentre les dades de cerca es mantenen. Per exemple, si després edites el títol de «Ceràmica», el *seeder* tornarà a crear un taller amb el títol original. Si necessites reiniciar tota la demo, `migrate:fresh --seed` elimina les taules de la connexió activa i les torna a crear. Reserva eixa ordre per a una BBDD descartable. [Seeders en Laravel](https://laravel.com/php/docs/13.x/seeding)
+
+#### Laravel: crear variants amb una factory
+
+`php artisan make:factory TallerFactory --model=Taller` genera la classe en `database/factories/`. El model `Taller` usa `HasFactory`. `definition()` prepara un taller vàlid per defecte i `sensePlaces()` definix una variant reutilitzable.
+
+```php
+// database/factories/TallerFactory.php
+namespace Database\Factories;
+
+use App\Models\Taller;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class TallerFactory extends Factory
+{
+    protected $model = Taller::class;
+
+    public function definition(): array
+    {
+        return [
+            'titol' => fake()->words(3, true),
+            'places' => 3,
+            'estat' => 'pendent',
+            'organitzador_id' => User::factory(),
+        ];
+    }
+
+    public function sensePlaces(): static
+    {
+        return $this->state(['places' => 0]);
+    }
+}
+```
+
+En el test següent els dos tallers compartixen organitzadora. `for($organitzadora, 'organitzador')` usa la relació `organitzador()` del model i reutilitza eixe compte. `create()` guarda la fila. `make()` retorna el taller en memòria. En este cas, si uses `for()` amb un compte existent i crides `make()`, tampoc es crea un compte addicional. [Factories i relacions en Eloquent](https://laravel.com/php/docs/13.x/eloquent-factories#belongs-to-relationships)
+
+```php
+// Dins d’una prova de Laravel amb RefreshDatabase i els models importats
+$organitzadora = User::factory()->create();
+$disponible = Taller::factory()->for($organitzadora, 'organitzador')
+    ->create(['titol' => 'Ceràmica', 'places' => 3]);
+$complet = Taller::factory()->for($organitzadora, 'organitzador')
+    ->sensePlaces()->create(['titol' => 'Gravat']);
+
+$idsAmbPlaces = Taller::query()->ambPlaces()->pluck('id');
+$this->assertTrue($idsAmbPlaces->contains($disponible->id));
+$this->assertFalse($idsAmbPlaces->contains($complet->id));
+```
+
+Amb `count(5)->create()` pots preparar cinc tallers per a una prova de llistat. En una prova de disponibilitat, fixa `places` i l’organitzador perquè el resultat siga sempre el mateix. Laravel desactiva la protecció d’assignació massiva durant la càrrega amb *seeders* i quan les *factories* construïxen models. Els arrays d’estos exemples contenen valors decidits pel codi de prova. En una petició HTTP, continua usant les [dades validades i els camps permesos](#assignacio-massiva-amb-fillable-i-camps-del-formulari).
+
+#### Django: carregar dades amb una fixture o una ordre pròpia
+
+Una *fixture* és un fitxer amb files serialitzades. Per exemple, el JSON següent es pot guardar en `tallers/fixtures/tallers_demo.json`. El compte amb `pk = 1` ha d’existir en la BBDD de prova o estar inclòs en una càrrega de dades preparada junt amb el taller.
+
+```json
+[
+  {
+    "model": "tallers.taller",
+    "pk": 17,
+    "fields": {"titol": "Ceràmica", "places": 3, "estat": "pendent", "organitzador": 1}
+  }
+]
+```
+
+`python manage.py loaddata tallers_demo` carrega el fitxer després d’aplicar les migracions. En tornar-lo a carregar, les files identificades per les mateixes claus primàries prenen els valors de la *fixture*. Usa una BBDD preparada per a la demo. [Fixtures en Django](https://docs.djangoproject.com/en/5.2/topics/db/fixtures/)
+
+Si vols preparar usuaris i les seues relacions sense fixar els identificadors, una **ordre de gestió** pot crear-los i reaprofitar les instàncies. Este exemple usa el model d’usuari habitual de Django, amb `username`.
+
+```python
+# tallers/management/commands/carrega_demo.py
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from tallers.models import Inscripcio, Taller
+
+class Command(BaseCommand):
+    help = "Prepara un taller demo amb una inscripció"
+
+    @transaction.atomic
+    def handle(self, *args, **options):
+        usuari = get_user_model()
+        aina, _ = usuari.objects.get_or_create(username="aina_demo", defaults={
+            "email": "aina@example.test", "password": make_password("contrasenya-demo"),
+        })
+        biel, _ = usuari.objects.get_or_create(username="biel_demo", defaults={
+            "email": "biel@example.test", "password": make_password("contrasenya-demo"),
+        })
+        taller, _ = Taller.objects.get_or_create(
+            titol="Ceràmica", organitzador=aina, defaults={"places": 3, "estat": "pendent"}
+        )
+        Inscripcio.objects.get_or_create(taller=taller, participant=biel)
+```
+
+Executa `python manage.py carrega_demo` després de `python manage.py migrate`. `get_or_create()` torna l’objecte i un booleà que indica si l’ha creat. `defaults` proporciona els valors inicials de les files noves. [Ordres de gestió en Django](https://docs.djangoproject.com/en/5.2/howto/custom-management-commands/)
+
+#### Django: generar només les dades que necessita una prova
+
+Amb Django pots crear les dades comunes en `setUpTestData()` i usar una funció auxiliar per generar variants. En este exemple, el filtre ha d’incloure el taller amb places i excloure el taller complet.
+
+```python
+# tallers/tests/test_consultes.py
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from tallers.models import Taller
+
+def crea_taller(organitzadora, **canvis):
+    dades = {"titol": "Taller de prova", "places": 3, "estat": "pendent"}
+    dades.update(canvis)
+    return Taller.objects.create(organitzador=organitzadora, **dades)
+
+class TallersAmbPlacesTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        organitzadora = get_user_model().objects.create_user(username="aina_prova")
+        cls.disponible = crea_taller(organitzadora, titol="Ceràmica", places=3)
+        cls.complet = crea_taller(organitzadora, titol="Gravat", places=0)
+
+    def test_el_filtre_exclou_el_taller_complet(self):
+        ids_amb_places = list(Taller.objects.filter(places__gt=0).values_list("pk", flat=True))
+        self.assertIn(self.disponible.pk, ids_amb_places)
+        self.assertNotIn(self.complet.pk, ids_amb_places)
+```
+
+Si diverses proves volen partir d’un conjunt fix de files, `TestCase` també permet declarar `fixtures = ["tallers_demo"]`, amb els usuaris referenciats preparats en la mateixa càrrega. La funció auxiliar és útil quan cada test necessita una variant pròpia. [Dades compartides amb setUpTestData en Django](https://docs.djangoproject.com/en/5.2/topics/testing/tools/#django.test.TestCase.setUpTestData)
 
 ## Formularis i validació
 
@@ -575,20 +758,49 @@ En una pàgina renderitzada al servidor, `GET` demana el formulari i `POST` envi
 
 **CSRF** protegix les operacions amb sessió de peticions forjades des d’un altre lloc. `@csrf` en Blade i `{% csrf_token %}` en Django generen el camp del token. El framework comprova la petició abans de processar-la. Un token vàlid permet continuar el flux. Els camps encara s’han de validar i l’acció, quan estiga protegida, s’ha d’autoritzar.
 
-### Obtindre dades vàlides i construir la resposta
+### Laravel: FormRequest, missatges i permisos
 
-**Laravel.** Un `FormRequest` agrupa les regles d’un formulari. Laravel valida abans d’executar el mètode del controlador. En una petició web habitual, si falla, redirigix al formulari amb els errors i les dades anteriors en sessió. En Blade, `old('places')` recupera el valor enviat i `@error('places')` permet mostrar el missatge del camp.
+Un `FormRequest` agrupa l’autorització i la validació d’una acció. `php artisan make:request StoreTallerRequest` crea la classe en `app/Http/Requests/`. Quan el controlador la declara com a paràmetre, Laravel comprova `authorize()` i després aplica les `rules()` abans d’executar l’acció. `messages()` personalitza el text de cada error i `attributes()` dona un nom entenedor a cada camp.
 
 ```php
-// Dins de StoreTallerRequest
-public function rules(): array
+// app/Http/Requests/StoreTallerRequest.php
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreTallerRequest extends FormRequest
 {
-    return [
-        'titol' => ['required', 'string', 'max:80'],
-        'places' => ['required', 'integer', 'min:1'],
-    ];
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'titol' => ['required', 'string', 'max:80'],
+            'places' => ['required', 'integer', 'min:1'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'titol.required' => 'Indica el :attribute del taller.',
+            'titol.max' => 'El :attribute pot tindre com a màxim :max caràcters.',
+            'places.integer' => 'El camp :attribute ha de ser un nombre enter.',
+            'places.min' => 'El taller ha de tindre almenys :min plaça.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return ['titol' => 'títol', 'places' => 'places disponibles'];
+    }
 }
 ```
+
+Les claus de `messages()` seguixen el patró `camp.regla`. Amb `places = 0`, falla `min:1` i el missatge diu «El taller ha de tindre almenys 1 plaça». `:min`, `:max` i `:attribute` es reemplacen quan es genera el missatge. Les altres regles usen els missatges generals del marc d’aplicació. Per traduir els missatges, consulta l’[exemple amb catàlegs d’idioma](#localitzacio). [Missatges i noms de camps en Laravel](https://laravel.com/php/docs/13.x/validation#customizing-the-error-messages)
 
 El controlador obté els camps de `$request->validated()`, assigna l’estat inicial, guarda amb el model i retorna una redirecció. L’estat i el propietari són camps controlats pel servidor. Un camp afegit a la petició queda fora de les dades validades si l’aplicació no el declara com a entrada. [Validació de formularis en Laravel](https://laravel.com/docs/13.x/validation#form-request-validation)
 
@@ -615,7 +827,7 @@ $taller->save();
 return redirect()->route('tallers.llista')->with('status', 'Taller creat');
 ```
 
-El `FormRequest` ha de permetre l’alta en `authorize()` si esta comprovació s’hi definix. En este cas, pot comprovar que hi ha una persona autenticada. El camp ocult `_token` es genera dins del formulari. El missatge de validació es mostra al costat del camp que cal corregir.
+Quan falla la validació d’un formulari web, Laravel torna al formulari amb els errors i les dades enviades en sessió. `old('places')` recupera el valor i `@error('places')` exposa el missatge en `$message`. Pots mostrar els errors al costat de cada camp o resumir-los amb `$errors->all()`. El camp ocult `_token` es genera amb `@csrf`.
 
 ```blade
 {{-- resources/views/tallers/formulari.blade.php --}}
@@ -631,7 +843,53 @@ El `FormRequest` ha de permetre l’alta en `authorize()` si esta comprovació s
 </form>
 ```
 
-**Django.** Un `Form` definix camps i validació. Un `ModelForm` es vincula a un model i pot construir o actualitzar-ne una instància. `clean_places()` revisaria un camp concret i `clean()` pot comparar més d’un camp, per exemple les hores d’inici i fi.
+#### Permís d’edició sobre un taller concret
+
+En l’alta de l’exemple pot continuar qualsevol persona autenticada. En editar, cal comprovar el permís sobre el taller de la ruta. Si `PATCH /tallers/{taller}` està protegit per `auth` i usa *route model binding*, el `FormRequest` pot recuperar el model amb `$this->route('taller')` i delegar la decisió en [`TallerPolicy`](#identitat-per-sessio-i-permis-sobre-un-registre).
+
+```php
+// app/Http/Requests/UpdateTallerRequest.php
+namespace App\Http\Requests;
+
+use App\Models\Taller;
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateTallerRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $taller = $this->route('taller');
+
+        return $taller instanceof Taller
+            && $this->user()?->can('update', $taller) === true;
+    }
+
+    public function rules(): array
+    {
+        return ['titol' => ['required', 'string', 'max:80']];
+    }
+
+    public function messages(): array
+    {
+        return ['titol.required' => 'Indica el títol nou del taller.'];
+    }
+}
+```
+
+Amb `update(UpdateTallerRequest $request, Taller $taller)`, el controlador pot guardar amb `$taller->update($request->validated())`. La comprovació de la política es pot fer des d’`authorize()` o amb `Gate::authorize(...)` en el controlador. Mantín un punt d’autorització clar per a l’acció. [Autorització en Form Requests](https://laravel.com/php/docs/13.x/validation#authorizing-form-requests)
+
+La taula pressuposa un token CSRF vàlid en les peticions d’escriptura del formulari web.
+
+| Petició d’edició | Resposta habitual |
+| --- | --- |
+| Una persona sense sessió obri o envia el formulari en la ruta web amb `auth`. | Redirecció al login. |
+| Un compte autenticat intenta editar un taller alié. | `403`, perquè `authorize()` denega l’acció abans de validar els camps. |
+| L’organitzadora envia el títol buit. | Redirecció al formulari web amb l’error de `titol` en sessió. Si la petició espera JSON, `422` amb `errors.titol`. |
+| Una persona amb sessió envia un identificador inexistent. | `404` quan el framework intenta recuperar el model de la ruta. |
+
+### Django: formularis, missatges i permisos
+
+Un `Form` definix camps i validació. Un `ModelForm` es vincula a un model i pot construir o actualitzar-ne una instància. `error_messages` permet personalitzar el text del camp. `clean_places()` revisaria un camp concret i `clean()` pot comparar més d’un camp, per exemple les hores d’inici i fi.
 
 ```python
 # forms.py
@@ -639,14 +897,17 @@ from django import forms
 from .models import Taller
 
 class TallerForm(forms.ModelForm):
-    places = forms.IntegerField(min_value=1)
+    places = forms.IntegerField(
+        min_value=1,
+        error_messages={"min_value": "El taller ha de tindre almenys %(limit_value)s plaça."},
+    )
 
     class Meta:
         model = Taller
         fields = ["titol", "places"]
 ```
 
-En `GET`, `TallerForm()` crea un formulari sense dades enviades. En `POST`, `TallerForm(request.POST)` vincula les dades. Si `form.is_valid()` retorna fals, renderitza eixe formulari vinculat perquè mostre errors i valors. Si retorna cert, `cleaned_data` conté els valors validats. `form.save(commit=False)` obté una instància que encara es pot completar amb l’estat o el propietari abans de `save()`.
+En `GET`, `TallerForm()` crea un formulari sense dades enviades. En `POST`, `TallerForm(request.POST)` vincula les dades. Si `form.is_valid()` retorna fals, renderitza eixe formulari vinculat perquè mostre errors i valors. Si retorna cert, `cleaned_data` conté els valors validats. `form.save(commit=False)` obté una instància que encara es pot completar amb l’estat o el propietari abans de `save()`. El permís per editar un taller es comprova en la `view` o en una funció d’autorització, abans de processar l’edició. [Identitat i permisos en Django](#identitat-per-sessio-i-permis-sobre-un-registre)
 
 ```python
 # tallers/views.py
@@ -802,9 +1063,49 @@ Amb una plaça, una alta vàlida deixa zero places i una inscripció. Un intent 
 
 [![Identitat per sessió, política de propietat i resultats segons qui intenta editar un taller.](../../imagenes/manual-laravel-django/autenticacio-i-autoritzacio.png){: loading="lazy" decoding="async" }](../../imagenes/manual-laravel-django/autenticacio-i-autoritzacio.png)
 
-### Identitat per sessió i permís sobre un registre
+### Identificar l’usuari autenticat
 
 L’**autenticació** comprova qui és la persona. Després d’un login correcte, l’aplicació registra la identitat en una sessió. El navegador envia la seua cookie de sessió en les peticions següents. La contrasenya es comprova amb les eines del framework i un hash guardat. El logout elimina l’autenticació de la sessió.
+
+| Què necessites? | Laravel | Django |
+| --- | --- | --- |
+| Saber si hi ha una persona autenticada | `Auth::check()` | `request.user.is_authenticated` |
+| Recuperar el compte actual | `$request->user()` o `Auth::user()` | `request.user` |
+| Llegir l’identificador | `$request->user()->id` en una ruta amb `auth`, o `Auth::id()` | `request.user.pk` després de comprovar l’autenticació |
+| Com actua una pàgina pública quan falta sessió | `$request->user()` i `Auth::id()` tornen `null`. | Amb el middleware d’autenticació, `request.user` és un `AnonymousUser`. |
+
+En Laravel, importa `Illuminate\Support\Facades\Auth` si uses `Auth::user()`, `Auth::id()` o `Auth::check()`. En un controlador que ja rep la petició, `$request->user()` permet accedir al compte des del mateix objecte. En Django, `AuthenticationMiddleware` posa el compte a disposició de la `view` com a `request.user`. [Usuari autenticat en Laravel](https://laravel.com/php/docs/13.x/authentication#retrieving-the-authenticated-user) · [Autenticació en peticions web de Django](https://docs.djangoproject.com/en/5.2/topics/auth/default/#authentication-in-web-requests)
+
+#### Exemple d’autoria i llistat personal
+
+En l’alta, el servidor atribuïx el taller a la persona autenticada. En el llistat personal, usa la mateixa identitat per filtrar els registres. El formulari només envia els camps editables del taller. El compte ix de la sessió.
+
+```php
+// Laravel, dins de l’acció d’alta en una ruta amb auth
+$organitzadora = $request->user();
+$taller->organitzador_id = $organitzadora->id;
+
+// En l’acció del llistat personal, també amb auth
+$tallers = Taller::query()
+    ->where('organitzador_id', $request->user()->id)
+    ->orderBy('titol')
+    ->get();
+```
+
+```python
+# Django, dins de la view d’alta amb @login_required
+organitzadora = request.user
+taller.organitzador = organitzadora
+
+# En la view del llistat personal, també amb @login_required
+tallers = Taller.objects.filter(organitzador=request.user).order_by("titol")
+```
+
+Si Aina inicia sessió i crea «Ceràmica», el llistat personal d’Aina inclou el taller. Si Biel obri el seu llistat, el filtre usa el compte de Biel. Intentar editar el taller des d’una altra ruta requerix comprovar també l’autorització sobre eixe registre.
+
+En Blade, `@auth` permet mostrar `{{ auth()->user()->name }}` quan hi ha sessió. En Django, amb `user` disponible en el context de la plantilla, pots mostrar `{{ user.get_username }}` dins de `{% if user.is_authenticated %}`. Açò adapta la presentació. La ruta o la `view` continua protegint les operacions del servidor.
+
+### Identitat per sessió i permís sobre un registre
 
 L’**autorització** aplica una regla a una persona, una acció i un recurs. Per exemple, el fet d’haver iniciat sessió permet accedir al sistema. La regla «només l’organitzador pot editar el taller» decidix si es pot editar el taller concret. Mostrar o ocultar el botó ajuda a orientar la persona. El servidor aplica la mateixa regla encara que la petició arribe directament.
 
