@@ -3,6 +3,7 @@
 | Necessite... | Recurs |
 |---|---|
 | veure l'enunciat | [Repte 4](../../02_reptes/repte_04.md) |
+| desenvolupar una API pas a pas | [Desenvolupa una API amb Laravel o Django](api_hort_escolar.md) |
 | consultar com s'avalua cada microrepte | [Guies d'avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |
 | comprovar el tancament de R4 | [Checklist de R4](#checklist-de-r4) |
 | repassar el mapa general de R4 | [R4. API pròpia, consum i documentació](../../recursos/Repte4/R4-API-propia-consum-i-documentacio.pdf) |

@@ -1,0 +1,182 @@
+# API de l’hort escolar amb Django
+
+Seguix el [contracte comú de l’API](api_hort_escolar.md). Els exemples usen Django 5.2 i Django REST framework (DRF). Una vista consulta l’ORM, un *serializer* definix què es publica o valida i la vista retorna la resposta HTTP.
+
+## Prepara les dades i les rutes
+
+Els fragments assumixen una aplicació `hort` amb els models migrats i el model d’usuari estàndard del projecte. Si els noms diferixen, adapta els imports, els camps i la preparació de les proves.
+
+| Model | Camps que usa l’exemple |
+|---|---|
+| `Parcella` | `id`, `nom` i `responsable`, una `ForeignKey` a l’usuari. |
+| `Reg` | `id`, `litres` enter, `parcella` i `usuari`, les dues claus foranes. |
+
+Partix d’una parcel·la assignada a un usuari de prova i crea també un segon usuari. Afig `djangorestframework` a les dependències del projecte. Instal·la’l en el teu entorn virtual i afig `"rest_framework"` i `"rest_framework.authtoken"` a `INSTALLED_APPS` abans d’executar la migració. [Autenticació per token en Django REST framework](https://www.django-rest-framework.org/api-guide/authentication/#tokenauthentication)
+
+```bash
+python -m pip install djangorestframework
+python manage.py migrate
+```
+
+En l’`urls.py` del projecte, importa `include` i `path` de `django.urls` i afig `path("api/v1/", include("hort.urls_api"))` a `urlpatterns`. En `hort/urls_api.py`, declara les dues operacions. Pots incorporar primer el catàleg i afegir el registre de regs quan tingues preparada la comprovació de permisos.
+
+```python
+from django.urls import path
+
+from . import views_api
+
+urlpatterns = [
+    path("parcelles", views_api.cataleg),
+    path("parcelles/<int:parcella_id>/regs", views_api.registrar_reg),
+]
+```
+
+## R4M2. Llig i publica dades reals
+
+En `hort/serializers.py`, declara quins camps es publiquen i com es valida l’entrada. `ParcellaSerializer` limita el catàleg als camps públics. `RegEntradaSerializer` accepta els litres dins de l’interval i usa un camp estricte per poder distingir l’enter JSON `12` del text `"12"` i d’un booleà. [Camps de serializers de DRF](https://www.django-rest-framework.org/api-guide/fields/#integerfield)
+
+```python
+from rest_framework import serializers
+
+from .models import Parcella
+
+
+class ParcellaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Parcella
+        fields = ("id", "nom")
+
+
+class EnterJSON(serializers.IntegerField):
+    def to_internal_value(self, data):
+        if type(data) is not int:
+            self.fail("invalid")
+        return super().to_internal_value(data)
+
+
+class RegEntradaSerializer(serializers.Serializer):
+    litres = EnterJSON(min_value=1, max_value=100)
+```
+
+En `hort/views_api.py`, prepara el catàleg i la creació. `@api_view` determina quins mètodes HTTP admet cada vista. Les declaracions d’entrada, d’eixida i d’accés van davall d’eixe decorador. [Vistes de Django REST framework](https://www.django-rest-framework.org/api-guide/views/#api-policy-decorators)
+
+```python
+from django.shortcuts import get_object_or_404
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    parser_classes,
+    permission_classes,
+    renderer_classes,
+)
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import JSONParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.renderers import JSONRenderer
+from rest_framework.response import Response
+
+from .models import Parcella, Reg
+from .serializers import ParcellaSerializer, RegEntradaSerializer
+
+
+class BearerAuthentication(TokenAuthentication):
+    keyword = "Bearer"
+
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@renderer_classes([JSONRenderer])
+def cataleg(request):
+    parcelles = Parcella.objects.order_by("id")
+    return Response({"data": ParcellaSerializer(parcelles, many=True).data})
+
+
+@api_view(["POST"])
+@authentication_classes([BearerAuthentication])
+@permission_classes([IsAuthenticated])
+@parser_classes([JSONParser])
+@renderer_classes([JSONRenderer])
+def registrar_reg(request, parcella_id):
+    parcella = get_object_or_404(Parcella, pk=parcella_id)
+    if parcella.responsable_id != request.user.pk:
+        raise PermissionDenied("Només la persona responsable pot registrar un reg.")
+
+    entrada = RegEntradaSerializer(data=request.data)
+    if not entrada.is_valid():
+        return Response({"errors": entrada.errors}, status=422)
+
+    reg = Reg.objects.create(
+        parcella=parcella,
+        usuari=request.user,
+        litres=entrada.validated_data["litres"],
+    )
+    return Response(
+        {"data": {"id": reg.pk, "parcella_id": reg.parcella_id, "litres": reg.litres}},
+        status=201,
+    )
+```
+
+La vista construïx el `422` de manera explícita per seguir el contracte del cas. La resposta de validació habitual de DRF amb `is_valid(raise_exception=True)` usa `400`. Si el teu projecte ja té un servei per registrar l’operació, pots invocar-lo en lloc de crear el model directament amb l’ORM.
+
+## R4M3. Autentica i autoritza
+
+`BearerAuthentication` canvia el prefix de capçalera que espera `TokenAuthentication` de `Token` a `Bearer`. `IsAuthenticated` exigix una identitat vàlida i la comparació amb `responsable_id` comprova el permís sobre la parcel·la. Una credencial vàlida pertanyent al segon usuari arriba a la comprovació de permís i obté `403`. [Respostes 401 i 403 en DRF](https://www.django-rest-framework.org/api-guide/authentication/#unauthorized-and-forbidden-responses)
+
+Genera les credencials per als dos comptes existents amb les ordres següents. Adapta els noms als de les dades de prova.
+
+```bash
+python manage.py drf_create_token responsable
+python manage.py drf_create_token altre
+```
+
+Carrega els valors en l’entorn de proves. Si has de regenerar una credencial, usa `python manage.py drf_create_token -r responsable`. Les vistes web del projecte poden conservar el seu flux de sessió i CSRF.
+
+## R4M4 i R4M5. Consum i proves
+
+Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#r4m4-consumix-lapi). Per automatitzar els casos de creació, guarda estos exemples en `hort/test_api.py` i executa `python manage.py test hort.test_api`. El client de proves envia la capçalera amb un token generat per al compte corresponent. [Proves de Django REST framework](https://www.django-rest-framework.org/api-guide/testing/#apiclient)
+
+```python
+from django.contrib.auth import get_user_model
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APITestCase
+
+from .models import Parcella, Reg
+
+
+class HortApiTests(APITestCase):
+    def setUp(self):
+        usuaris = get_user_model().objects
+        self.responsable = usuaris.create_user(username="responsable")
+        self.altre = usuaris.create_user(username="altre")
+        self.parcella = Parcella.objects.create(
+            nom="Aromàtiques", responsable=self.responsable
+        )
+        self.url = f"/api/v1/parcelles/{self.parcella.pk}/regs"
+
+    def autentica(self, usuari):
+        token = Token.objects.create(user=usuari)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token.key}")
+
+    def test_la_persona_responsable_pot_registrar_un_reg(self):
+        self.autentica(self.responsable)
+        resposta = self.client.post(self.url, {"litres": 12}, format="json")
+
+        self.assertEqual(resposta.status_code, 201)
+        dades = resposta.json()["data"]
+        self.assertEqual(dades["litres"], 12)
+        self.assertEqual(dades["parcella_id"], self.parcella.pk)
+        self.assertTrue(Reg.objects.filter(
+            pk=dades["id"], parcella=self.parcella, usuari=self.responsable, litres=12
+        ).exists())
+
+    def test_un_altre_usuari_no_pot_registrar_un_reg(self):
+        self.autentica(self.altre)
+        resposta = self.client.post(self.url, {"litres": 12}, format="json")
+
+        self.assertEqual(resposta.status_code, 403)
+        self.assertFalse(Reg.objects.exists())
+```
+
+Amplia les proves amb `self.client.get("/api/v1/parcelles")` per comprovar el catàleg. Per als altres errors, comprova `401` sense credencial, `404` amb credencial i una parcel·la absent, i `422` amb una entrada incorrecta d’un usuari autoritzat. En l’últim cas comprova el camp `errors.litres` i que la base de dades no tinga cap reg nou.

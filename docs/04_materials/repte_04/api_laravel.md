@@ -1,0 +1,192 @@
+# API de l’hort escolar amb Laravel
+
+Seguix el [contracte comú de l’API](api_hort_escolar.md). Els exemples usen Laravel 13, Eloquent i Sanctum. El catàleg llig la mateixa base de dades que l’aplicació web i el registre de regs usa els mateixos models.
+
+## Prepara les dades i les rutes
+
+Els fragments assumixen estos models amb clau primària `id` i les taules ja migrades. Si uses altres noms, adapta tant els exemples com les proves.
+
+| Model | Taula i camps que usa l’exemple |
+|---|---|
+| `User` | `users`, amb comptes de prova. |
+| `Parcella` | `parcelles`, amb `nom` i una clau forana `responsable_id` a `users`. |
+| `Reg` | `regs`, amb `litres` enter i les claus foranes `parcella_id` a `parcelles` i `usuari_id` a `users`. |
+
+Si uses eixos noms de taula, indica’ls explícitament en els models amb `protected $table = 'parcelles';` i `protected $table = 'regs';`. L’exemple pressuposa els camps habituals `created_at` i `updated_at` en les dues taules. Carrega una parcel·la assignada a un usuari de prova i crea també un segon usuari.
+
+Si l’aplicació encara no té activades les rutes d’API, executa estes ordres des de l’arrel Laravel. Revisa primer si el projecte ja té `routes/api.php` i Sanctum configurats. [Documentació de Laravel Sanctum](https://laravel.com/docs/13.x/sanctum#installation)
+
+```bash
+php artisan install:api
+php artisan migrate
+```
+
+En `routes/api.php`, declara les rutes dins del prefix `v1`. Laravel ja hi anteposa `/api`. Pots incorporar primer el `GET` i afegir el `POST` quan tingues preparada la policy.
+
+```php
+<?php
+
+use App\Http\Controllers\Api\HortController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::get('/parcelles', [HortController::class, 'index']);
+    Route::post('/parcelles/{id}/regs', [HortController::class, 'store'])
+        ->whereNumber('id')
+        ->middleware('auth:sanctum');
+});
+```
+
+Executa `php artisan route:list --path=api/v1` per comprovar els mètodes, les URL i el controlador registrat.
+
+## R4M2. Llig i publica dades reals
+
+Crea `app/Http/Controllers/Api/HortController.php` amb el controlador següent. El mètode `index()` llig i ordena les parcel·les i publica només els camps del contracte. Si en créixer el projecte has de transformar la mateixa parcel·la en diversos llocs, pots extraure la transformació a un *API Resource*.
+
+```php
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\Parcella;
+use App\Models\Reg;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class HortController
+{
+    public function index(): JsonResponse
+    {
+        $parcelles = Parcella::query()
+            ->orderBy('id')
+            ->get(['id', 'nom'])
+            ->map(fn (Parcella $parcella): array => [
+                'id' => $parcella->id,
+                'nom' => $parcella->nom,
+            ]);
+
+        return response()->json(['data' => $parcelles]);
+    }
+
+    public function store(Request $request, int $id): JsonResponse
+    {
+        $parcella = Parcella::query()->findOrFail($id);
+        Gate::authorize('registrarReg', $parcella);
+
+        $dades = $request->validate([
+            'litres' => ['bail', 'required', 'integer:strict', 'between:1,100'],
+        ]);
+
+        $reg = new Reg();
+        $reg->parcella_id = $parcella->id;
+        $reg->usuari_id = $request->user()->id;
+        $reg->litres = $dades['litres'];
+        $reg->save();
+
+        return response()->json([
+            'data' => [
+                'id' => $reg->id,
+                'parcella_id' => $reg->parcella_id,
+                'litres' => $reg->litres,
+            ],
+        ], 201);
+    }
+}
+```
+
+Amb una petició JSON, `integer:strict` admet `12` com a enter i detecta `"12"` com a text. El controlador assigna les claus foranes a partir de la parcel·la recuperada i de l’usuari autenticat. Si el teu projecte ja té un servei per registrar l’operació, crida’l en el punt on l’exemple guarda el model. [Validació de Laravel](https://laravel.com/docs/13.x/validation#rule-integer)
+
+## R4M3. Autentica i autoritza
+
+Importa `Laravel\Sanctum\HasApiTokens` i incorpora `use HasApiTokens;` dins del teu model `User`. El middleware `auth:sanctum` identifica l’usuari a partir de la credencial de la petició. La policy decidix si eixe usuari pot registrar un reg en la parcel·la concreta. Defineix-la en `app/Policies/ParcellaPolicy.php`, on Laravel la detecta amb els noms i directoris convencionals.
+
+```php
+<?php
+
+namespace App\Policies;
+
+use App\Models\Parcella;
+use App\Models\User;
+
+class ParcellaPolicy
+{
+    public function registrarReg(User $user, Parcella $parcella): bool
+    {
+        return (int) $parcella->responsable_id === (int) $user->id;
+    }
+}
+```
+
+Entra amb `php artisan tinker` i genera una credencial per a un compte de prova existent. Repetix l’operació per al segon compte.
+
+```php
+$usuari = \App\Models\User::where('email', 'responsable@example.test')->firstOrFail();
+$usuari->createToken('hort-demo')->plainTextToken;
+```
+
+Guarda el valor retornat com a variable de la sessió de proves. Pots revocar les credencials d’eixa demo amb `$usuari->tokens()->where('name', 'hort-demo')->delete();`. En les peticions envia `Accept: application/json` perquè Laravel renderitze els errors com a JSON. Si vols garantir JSON en els errors de totes les rutes d’API encara que falte la capçalera, configura `shouldRenderJsonWhen` per al prefix `api/*` en el bloc `withExceptions` de `bootstrap/app.php`. [Gestió d’errors de Laravel](https://laravel.com/docs/13.x/errors#rendering-exceptions-as-json)
+
+## R4M4 i R4M5. Consum i proves
+
+Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#r4m4-consumix-lapi). Per automatitzar els casos de creació, guarda este exemple en `tests/Feature/HortApiTest.php`. La prova genera credencials reals de Sanctum per comprovar també la capçalera `Authorization`. Executa-la amb `php artisan test --filter=HortApiTest` sobre la base de dades de proves.
+
+```php
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Parcella;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class HortApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_la_persona_responsable_pot_registrar_un_reg(): void
+    {
+        $responsable = User::factory()->create();
+        $parcella = $this->creaParcella($responsable);
+        $token = $responsable->createToken('prova')->plainTextToken;
+
+        $resposta = $this->withToken($token)
+            ->postJson("/api/v1/parcelles/{$parcella->id}/regs", ['litres' => 12])
+            ->assertCreated()
+            ->assertJsonPath('data.parcella_id', $parcella->id)
+            ->assertJsonPath('data.litres', 12);
+
+        $this->assertDatabaseHas('regs', [
+            'id' => $resposta->json('data.id'),
+            'parcella_id' => $parcella->id,
+            'usuari_id' => $responsable->id,
+            'litres' => 12,
+        ]);
+    }
+
+    public function test_un_altre_usuari_no_pot_registrar_un_reg(): void
+    {
+        $parcella = $this->creaParcella(User::factory()->create());
+        $token = User::factory()->create()->createToken('prova')->plainTextToken;
+
+        $this->withToken($token)
+            ->postJson("/api/v1/parcelles/{$parcella->id}/regs", ['litres' => 12])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('regs', 0);
+    }
+
+    private function creaParcella(User $responsable): Parcella
+    {
+        $parcella = new Parcella();
+        $parcella->nom = 'Aromàtiques';
+        $parcella->responsable_id = $responsable->id;
+        $parcella->save();
+
+        return $parcella;
+    }
+}
+```
+
+Completa la cobertura amb `getJson()` per a les dades del catàleg, `assertUnauthorized()` sense token, `assertNotFound()` amb un identificador absent i `assertUnprocessable()` amb `assertJsonValidationErrors('litres')` per a l’entrada incorrecta. Comprova l’absència de files noves després de cada error. [Proves HTTP de Laravel](https://laravel.com/docs/13.x/http-tests)

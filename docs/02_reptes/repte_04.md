@@ -43,6 +43,8 @@ Els tallers no creen una nota separada: et donen una ferramenta concreta per ava
 4. Consumeix el servei com si fores una tercera persona.
 5. Documenta, prova i registra incidències abans de donar per tancat el repte.
 
+En les guies de suport tens un exemple complet del recorregut amb contracte, codi i proves per als dos frameworks. [Desenvolupa una API amb Laravel o Django](../04_materials/repte_04/api_hort_escolar.md)
+
 Guies d'avaluació:
 
 - [R4M1. Guia d'avaluació](../03_com_s_avalua/rubriques/r4m1.md)
