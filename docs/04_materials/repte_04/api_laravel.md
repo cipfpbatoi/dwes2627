@@ -39,7 +39,7 @@ Route::prefix('v1')->group(function (): void {
 
 Executa `php artisan route:list --path=api/v1` per comprovar els mètodes, les URL i el controlador registrat.
 
-## R4M2. Llig i publica dades reals
+## Controlador, consulta i serialització
 
 Crea `app/Http/Controllers/Api/HortController.php` amb el controlador següent. El mètode `index()` llig i ordena les parcel·les i publica només els camps del contracte. Si en créixer el projecte has de transformar la mateixa parcel·la en diversos llocs, pots extraure la transformació a un *API Resource*.
 
@@ -97,7 +97,7 @@ class HortController
 
 Amb una petició JSON, `integer:strict` admet `12` com a enter i detecta `"12"` com a text. El controlador assigna les claus foranes a partir de la parcel·la recuperada i de l’usuari autenticat. Si el teu projecte ja té un servei per registrar l’operació, crida’l en el punt on l’exemple guarda el model. [Validació de Laravel](https://laravel.com/docs/13.x/validation#rule-integer)
 
-## R4M3. Autentica i autoritza
+## Autenticació amb Sanctum i permisos amb una policy
 
 Importa `Laravel\Sanctum\HasApiTokens` i incorpora `use HasApiTokens;` dins del teu model `User`. El middleware `auth:sanctum` identifica l’usuari a partir de la credencial de la petició. La policy decidix si eixe usuari pot registrar un reg en la parcel·la concreta. Defineix-la en `app/Policies/ParcellaPolicy.php`, on Laravel la detecta amb els noms i directoris convencionals.
 
@@ -127,9 +127,9 @@ $usuari->createToken('hort-demo')->plainTextToken;
 
 Guarda el valor retornat com a variable de la sessió de proves. Pots revocar les credencials d’eixa demo amb `$usuari->tokens()->where('name', 'hort-demo')->delete();`. En les peticions envia `Accept: application/json` perquè Laravel renderitze els errors com a JSON. Si vols garantir JSON en els errors de totes les rutes d’API encara que falte la capçalera, configura `shouldRenderJsonWhen` per al prefix `api/*` en el bloc `withExceptions` de `bootstrap/app.php`. [Gestió d’errors de Laravel](https://laravel.com/docs/13.x/errors#rendering-exceptions-as-json)
 
-## R4M4 i R4M5. Consum i proves
+## Consum, proves i documentació
 
-Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#r4m4-consumix-lapi). Per automatitzar els casos de creació, guarda este exemple en `tests/Feature/HortApiTest.php`. La prova genera credencials reals de Sanctum per comprovar també la capçalera `Authorization`. Executa-la amb `php artisan test --filter=HortApiTest` sobre la base de dades de proves.
+Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#consum-de-lapi). Contrasta el resultat amb l’[especificació OpenAPI](openapi-hort-escolar.yaml). Per automatitzar els casos de creació, guarda este exemple en `tests/Feature/HortApiTest.php`. La prova genera credencials reals de Sanctum per comprovar també la capçalera `Authorization`. Executa-la amb `php artisan test --filter=HortApiTest` sobre la base de dades de proves.
 
 ```php
 <?php

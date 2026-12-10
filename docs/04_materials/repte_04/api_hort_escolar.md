@@ -1,18 +1,29 @@
-# Desenvolupa una API amb Laravel o Django
+# Repte 4. Apunts per desenvolupar una API amb Laravel o Django
 
 En un hort escolar, qualsevol classe pot consultar les parcel·les que es cultiven. La persona responsable de cada parcel·la pot registrar un reg des del mòbil. L’API oferix estes dues operacions a qualsevol client HTTP que seguisca el contracte.
 
-Els dos itineraris partixen d’un backend amb usuaris, parcel·les i regs en la base de dades. Aplica la mateixa seqüència a un cas d’ús del teu projecte d’R3 i adapta els camps, les regles i els permisos al teu domini.
+Els dos itineraris partixen d’un backend amb usuaris, parcel·les i regs en la base de dades. En el teu projecte, tria una funcionalitat que ja tinga sentit oferir a un altre programa. El resultat del repte és una sola API que es pot entendre, consumir i verificar en conjunt.
 
-| Pas | Canvi que faràs | Comprova que funciona |
+Pots anar directament al [contracte de l’hort](#el-contracte-de-lhort), a la [guia d’OpenAPI](documentar_api_openapi.md), a la implementació en [Laravel](api_laravel.md) o [Django](api_django.md), o als [exemples de consum](#consum-de-lapi).
+
+## Què és una API HTTP
+
+Una **API** és la interfície que un programa posa a disposició d’altres programes. En una API HTTP, el **client** envia una petició al servidor i el servidor respon amb un codi d’estat, capçaleres i, si escau, un cos. El client pot ser el navegador, una aplicació mòbil o un script. En este cas, el cos amb dades s’expressa en **JSON**.
+
+Un **recurs** és una entitat o col·lecció del domini. Una parcel·la, el catàleg de parcel·les i els regs d’una parcel·la són exemples de recursos. Una **operació** queda identificada pel mètode i la ruta. Un `GET` consulta dades sense demanar cap canvi i un `POST` envia dades perquè el servidor les processe. En este exemple, el `POST` crea un reg. Un mateix camí pot admetre més d’un mètode i tindre una operació diferent per a cadascun. [Semàntica dels mètodes HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#name-methods)
+
+En un disseny orientat a recursos, habitual en les API d’estil REST, la ruta identifica el recurs i el mètode expressa l’operació. `POST /parcelles/3/regs` crea un reg en eixa col·lecció. Si el producte permet editar-lo o eliminar-lo, podries documentar `PATCH` per al canvi parcial o `DELETE` per a l’eliminació sobre la ruta que identifique el reg concret. Afig les operacions que necessite el consumidor. [Mètode PATCH](https://www.rfc-editor.org/rfc/rfc5789.html#section-2)
+
+| Part de la petició | Per a què servix | Exemple |
 |---|---|---|
-| R4M1 | Escriure el contracte del catàleg i del registre de regs. | Una altra persona sap quina petició fer i quina resposta esperar. |
-| R4M2 | Implementar el catàleg i provar la consulta. | El JSON correspon a la base de dades i canvia quan canvien les dades. |
-| R4M3 | Protegir la creació d’un reg i validar-ne l’entrada. | La persona responsable pot registrar-lo i les peticions denegades no creen cap fila. |
-| R4M4 | Consumir l’API des d’un client HTTP. | Pots repetir les peticions d’èxit i d’error amb el mateix procediment. |
-| R4M5 | Contrastar el contracte amb el codi i les proves. | El README permet repetir la demo amb una base de dades de prova. |
+| Paràmetre de ruta | Identifica el recurs concret. | El `3` de `/parcelles/3/regs`. |
+| Paràmetre de consulta | Modifica la lectura o l’ordenació d’una col·lecció. | `?pagina=2` si l’API oferix paginació. |
+| Cos | Transporta les dades que el servidor ha de processar. | `{"litres":12}`. |
+| Capçaleres | Indiquen el format o aporten la credencial. | `Content-Type: application/json` descriu el cos enviat. `Accept: application/json` indica el format de resposta desitjat. |
 
-## R4M1. Dissenya el contracte
+El **contracte** descriu allò que un client pot esperar de l’API. Inclou rutes, mètodes, camps obligatoris, tipus de dades, accés i respostes. Això permet basar la interfície del client en el contracte encara que canvie la implementació interna. Per exemple, si el client llig `data[0].nom`, canviar `nom` per `titol` pot trencar-lo. El prefix `/api/v1` identifica la versió de l’API i ajuda a mantindre operatives versions anteriors quan hi ha canvis incompatibles.
+
+## El contracte de l’hort
 
 Una **parcel·la** té un identificador, un nom i una persona responsable. Un **reg** pertany a una parcel·la i guarda els litres i la persona que l’ha registrat. El mòbil envia els litres i el servidor trau la parcel·la de l’URL i la identitat d’usuari de la credencial.
 
@@ -21,7 +32,7 @@ Una **parcel·la** té un identificador, un nom i una persona responsable. Un **
 | `GET /api/v1/parcelles` | Cap | Públic | `200` amb `data`, una llista de parcel·les ordenada per identificador | |
 | `POST /api/v1/parcelles/{id}/regs` | Identificador a l’URL i JSON amb `litres`, enter de l’1 al 100 | Persona responsable de la parcel·la | `201` amb `data`, l’objecte creat | `401`, `403`, `404`, `422` |
 
-Escriu les rutes tal com apareixen a la taula, sense barra final. El prefix `/api/v1` identifica la versió del contracte. Envia `Accept: application/json` per demanar JSON. En el `POST`, envia també `Content-Type: application/json` i `Authorization: Bearer <token>`.
+Escriu les rutes tal com apareixen a la taula, sense barra final. Envia `Accept: application/json` per demanar JSON. En el `POST`, envia també `Content-Type: application/json` i `Authorization: Bearer <token>`.
 
 **Resposta de catàleg, `200 OK`**
 
@@ -59,16 +70,40 @@ La resposta retorna l’identificador que ha assignat la base de dades. Els exem
 
 En un `422`, les dues implementacions retornen un objecte `errors` amb els errors per camp. Laravel també inclou `message`. En els altres casos, Laravel usa `message` i Django REST framework usa `detail`. El consumidor pot decidir què fer pel codi HTTP i consultar el detall quan el necessita. Els textos d’error depenen de l’idioma configurat.
 
+Un `422` de DRF per als litres podria tindre este cos. En Laravel l’objecte `errors` té la mateixa funció.
+
+```json
+{"errors":{"litres":["Els litres han d’estar entre 1 i 100."]}}
+```
+
+Les famílies de codis resumixen el resultat. Els `2xx` indiquen èxit, els `4xx` descriuen un problema relacionat amb la petició i els `5xx` indiquen que el servidor no l’ha poguda resoldre. Un JSON mal format és una cosa diferent d’un JSON llegible amb un valor fora de rang. Prova’ls per separat i documenta el codi que retorna la teua implementació en cada cas. [Codis d’estat HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes)
+
 Amb una mateixa petició de creació pots registrar més d’un reg si l’envies diverses vegades. Si hi ha un tall de connexió després d’enviar-la, comprova el resultat abans de repetir-la. Evita els reintents automàtics de la creació fins que el contracte contemple com evitar duplicats.
 
-## R4M2 i R4M3. Implementa el contracte
+## Documentació del contracte amb OpenAPI
 
-Comença amb el `GET` i dues parcel·les de prova. Després obri el `POST` quan tingues preparada la comprovació de la credencial, el permís sobre la parcel·la i la validació dels litres. Conserva les regles d’R3 en la capa de domini si l’aplicació ja disposa d’un servei que les aplica.
+Descriu el catàleg en un fitxer `openapi.yaml` mentre dissenyes l’API. Quan incorpores el registre de regs, afegix el cos esperat, l’autenticació i els codis de resposta. Actualitza l’especificació i les proves quan canvies una operació. La guia d’OpenAPI inclou el YAML de l’hort i explica com revisar-lo i usar-lo amb Swagger. [Documenta l’API amb OpenAPI](documentar_api_openapi.md)
+
+## Del codi a la resposta JSON
+
+El servidor associa la ruta amb un **controlador** en Laravel o una **vista** en Django. Esta peça coordina el cas d’ús i demana les dades a l’**ORM**, que treballa amb els models i la base de dades. La **serialització** transforma les dades internes en els camps JSON acordats. El catàleg publica `id` i `nom`, mentre que el model intern també guarda qui és la persona responsable.
+
+En una operació d’escriptura, la **validació** comprova el tipus, el rang i els camps obligatoris abans de guardar res. Les **regles de negoci** decidixen si l’operació té sentit en l’estat actual del producte. Si en el teu projecte un servei d’R3 ja concentra estes regles, fes-lo servir tant des de la web com des de l’API.
+
+## Identitat i permisos
+
+L’**autenticació** respon qui envia la petició. En el cas de l’hort, el client presenta un token en la capçalera `Authorization`. Un token *Bearer* dona accés a qui el posseïx i s’ha de tractar com una credencial. Usa credencials de prova en local i HTTPS quan et connectes a un servidor remot.
+
+L’**autorització** respon què pot fer eixa persona sobre un recurs concret. El servidor comprova el responsable de la parcel·la amb la identitat autenticada. Així distingix una petició sense credencial vàlida, que rep `401`, d’una petició identificada d’un usuari sense permís, que rep `403`. El cos del `POST` només ha d’aportar els litres. El servidor assigna la parcel·la a partir de la ruta i l’usuari a partir de la credencial.
+
+## Implementació en el teu framework
+
+Comença amb el `GET` i dues parcel·les de prova. Després incorpora el `POST` amb la credencial, el permís i la validació dels litres. A mesura que afegisques cada operació, contrasta-la amb l’OpenAPI.
 
 - [Itinerari Laravel amb Eloquent, Sanctum i una policy](api_laravel.md)
 - [Itinerari Django amb Django REST framework i serializers](api_django.md)
 
-## R4M4. Consumix l’API
+## Consum de l’API
 
 Prepara dues identitats de prova i una parcel·la assignada només a una. Usa l’identificador que retorna el teu catàleg i una credencial de prova de cada identitat. Les ordres següents funcionen contra les dues implementacions. Cada petició amb `201` crea una fila a la base de dades de prova.
 
@@ -114,7 +149,9 @@ Carrega `TOKEN_RESPONSABLE` i `TOKEN_ALTRE` a l’entorn de prova abans dels `PO
 
 També pots guardar les mateixes peticions en Postman o Insomnia i posar URL, identificador i credencials en variables d’entorn. Si el consumidor té interfície, fes que llija `data` quan la petició té èxit i que mostre els errors segons el codi HTTP. Reserva un cas per als problemes de connexió, en què no has rebut cap resposta HTTP.
 
-## R4M5. Prova, documenta i prepara R5
+## Proves i comprovació del contracte
+
+Una prova de **consum** executa peticions contra un servidor en marxa, amb les mateixes capçaleres i el mateix cos que enviaria un client extern. Una prova **automatitzada** del framework prepara unes dades inicials, executa una petició i comprova la resposta i la persistència. Pots repetir la segona en cada canvi per detectar regressions i fer servir la primera per demostrar que un client pot parlar amb el servidor real.
 
 | Cas | Què supose abans de la petició | Què verifique després |
 |---|---|---|
@@ -128,6 +165,8 @@ També pots guardar les mateixes peticions en Postman o Insomnia i posar URL, id
 
 Prepara cada prova amb dades pròpies o compara el recompte de regs abans i després. Una resposta correcta per si sola no comprova què s’ha guardat.
 
-En el README o la documentació d’API, indica com arrancar el backend, carregar les dades de demo, generar una credencial local i executar el consumidor i les proves. Inclou el mapa d’endpoints i un exemple real de cada operació. Si durant la prova detectes un desajust, apunta el resultat esperat, el resultat observat, el canvi aplicat i la segona execució.
+En el README, indica com arrancar el backend, carregar les dades de demo, generar una credencial local i executar el consumidor i les proves. Enllaça l’OpenAPI o la documentació equivalent i conserva un exemple verificat de cada operació. Si durant la prova detectes un desajust, apunta el resultat esperat, el resultat observat, el canvi aplicat i la segona execució.
+
+## Reutilització en R5
 
 Per preparar R5, identifica quina operació es reutilitzaria en una integració. Per exemple, un panell extern podria recuperar el catàleg amb el `GET`. Deixa documentades l’URL base, la versió, els camps que llegirà i com ha de reaccionar si la petició falla.

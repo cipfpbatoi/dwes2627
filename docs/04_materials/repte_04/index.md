@@ -3,8 +3,9 @@
 | Necessite... | Recurs |
 |---|---|
 | veure l'enunciat | [Repte 4](../../02_reptes/repte_04.md) |
-| desenvolupar una API pas a pas | [Desenvolupa una API amb Laravel o Django](api_hort_escolar.md) |
-| consultar com s'avalua cada microrepte | [Guies d'avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |
+| entendre i desenvolupar una API de principi a fi | [Apunts del Repte 4 amb Laravel o Django](api_hort_escolar.md) |
+| documentar l’API mentre la desenvolupe | [Guia d’OpenAPI](documentar_api_openapi.md) · [Fitxer YAML d’exemple](openapi-hort-escolar.yaml) |
+| revisar els criteris que es valoren en el repte | [Guies d’avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |
 | comprovar el tancament de R4 | [Checklist de R4](#checklist-de-r4) |
 | repassar el mapa general de R4 | [R4. API pròpia, consum i documentació](../../recursos/Repte4/R4-API-propia-consum-i-documentacio.pdf) |
 | repassar disseny del contracte del servei | [R4M1. Disseny del contracte del servei](../../recursos/Repte4/R4M1-Disseny-del-contracte-del-servei.pdf) |
@@ -43,6 +44,7 @@ Usa esta llista abans de dir que tens `R4` tancat.
 - [ ] He consumit l'API amb eina, script, client, col·lecció o equivalent.
 - [ ] La prova de consum és repetible.
 - [ ] La documentació coincideix amb el comportament real de l'API.
+- [ ] L’OpenAPI o la documentació equivalent indica com fer cada petició i què retorna.
 - [ ] He registrat incidències o ajustos detectats durant la prova.
 
 ### Tancament

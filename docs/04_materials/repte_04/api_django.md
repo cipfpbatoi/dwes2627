@@ -31,7 +31,7 @@ urlpatterns = [
 ]
 ```
 
-## R4M2. Llig i publica dades reals
+## Vistes, ORM i serializers
 
 En `hort/serializers.py`, declara quins camps es publiquen i com es valida l’entrada. `ParcellaSerializer` limita el catàleg als camps públics. `RegEntradaSerializer` accepta els litres dins de l’interval i usa un camp estricte per poder distingir l’enter JSON `12` del text `"12"` i d’un booleà. [Camps de serializers de DRF](https://www.django-rest-framework.org/api-guide/fields/#integerfield)
 
@@ -120,7 +120,7 @@ def registrar_reg(request, parcella_id):
 
 La vista construïx el `422` de manera explícita per seguir el contracte del cas. La resposta de validació habitual de DRF amb `is_valid(raise_exception=True)` usa `400`. Si el teu projecte ja té un servei per registrar l’operació, pots invocar-lo en lloc de crear el model directament amb l’ORM.
 
-## R4M3. Autentica i autoritza
+## Autenticació per token i permisos sobre la parcel·la
 
 `BearerAuthentication` canvia el prefix de capçalera que espera `TokenAuthentication` de `Token` a `Bearer`. `IsAuthenticated` exigix una identitat vàlida i la comparació amb `responsable_id` comprova el permís sobre la parcel·la. Una credencial vàlida pertanyent al segon usuari arriba a la comprovació de permís i obté `403`. [Respostes 401 i 403 en DRF](https://www.django-rest-framework.org/api-guide/authentication/#unauthorized-and-forbidden-responses)
 
@@ -133,9 +133,9 @@ python manage.py drf_create_token altre
 
 Carrega els valors en l’entorn de proves. Si has de regenerar una credencial, usa `python manage.py drf_create_token -r responsable`. Les vistes web del projecte poden conservar el seu flux de sessió i CSRF.
 
-## R4M4 i R4M5. Consum i proves
+## Consum, proves i documentació
 
-Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#r4m4-consumix-lapi). Per automatitzar els casos de creació, guarda estos exemples en `hort/test_api.py` i executa `python manage.py test hort.test_api`. El client de proves envia la capçalera amb un token generat per al compte corresponent. [Proves de Django REST framework](https://www.django-rest-framework.org/api-guide/testing/#apiclient)
+Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#consum-de-lapi). Contrasta el resultat amb l’[especificació OpenAPI](openapi-hort-escolar.yaml). Per automatitzar els casos de creació, guarda estos exemples en `hort/test_api.py` i executa `python manage.py test hort.test_api`. El client de proves envia la capçalera amb un token generat per al compte corresponent. [Proves de Django REST framework](https://www.django-rest-framework.org/api-guide/testing/#apiclient)
 
 ```python
 from django.contrib.auth import get_user_model

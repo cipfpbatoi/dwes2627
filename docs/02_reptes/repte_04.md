@@ -6,6 +6,8 @@ En este repte el backend deixa de ser només usable des de dins i passa a ser pu
 
 El treball continua sobre el mateix projecte i sobre el mateix encàrrec funcional. L’objectiu és convertir casos d’ús reals del producte en una API clara, provada i documentada.
 
+El Repte 4 es qualifica en conjunt. La valoració té en compte el contracte, la implementació, la protecció, el consum i la documentació d’una mateixa API.
+
 ## Vista ràpida
 
 | Bloc | Què has de deixar fet |
@@ -23,11 +25,11 @@ El treball continua sobre el mateix projecte i sobre el mateix encàrrec funcion
 - oblidar autenticació o permisos en punts sensibles
 - donar per bo un consum només manual o parcial
 
-## Microreptes del repte
+## Continguts i tallers de suport
 
-Els tallers no creen una nota separada: et donen una ferramenta concreta per avançar o revisar el microrepte.
+Els tallers aporten ferramentes per treballar cada part de l’API.
 
-| Microrepte | Focus | Taller relacionat |
+| Referència | Contingut | Taller relacionat |
 |---|---|---|
 | `R4M1` | Disseny del contracte del servei: recurs, endpoints, request/response i errors. | [MT10. Dissenyar endpoint abans de programar](../recursos/Tallers/MT10-Dissenyar-endpoint-abans-de-programar.pdf) |
 | `R4M2` | Primer endpoint funcional amb resposta estructurada i dades reals. | Sense taller específic |
@@ -37,13 +39,13 @@ Els tallers no creen una nota separada: et donen una ferramenta concreta per ava
 
 ## Seqüència recomanada
 
-1. Defineix el contracte abans de tocar codi.
+1. Defineix el contracte abans de tocar codi. Pots començar amb OpenAPI o amb una documentació equivalent.
 2. Implementa primer un endpoint nuclear i comprova la resposta real.
 3. Afig control d'accés si el recurs ho requereix.
 4. Consumeix el servei com si fores una tercera persona.
-5. Documenta, prova i registra incidències abans de donar per tancat el repte.
+5. Contrasta les proves amb el contracte, actualitza la documentació i registra les incidències.
 
-En les guies de suport tens un exemple complet del recorregut amb contracte, codi i proves per als dos frameworks. [Desenvolupa una API amb Laravel o Django](../04_materials/repte_04/api_hort_escolar.md)
+En les guies de suport tens el recorregut complet amb conceptes, OpenAPI, codi i proves per als dos frameworks. [Apunts del Repte 4 amb Laravel o Django](../04_materials/repte_04/api_hort_escolar.md)
 
 Guies d'avaluació:
 
@@ -62,13 +64,10 @@ Diapositives de suport:
 - [R4M4. Consum real del servei](../recursos/Repte4/R4M4-Consum-real-del-servei.pdf)
 - [R4M5. Documentació i prova del servei](../recursos/Repte4/R4M5-Documentacio-i-prova-del-servei.pdf)
 
-Teoria relacionada per microrepte:
+Teoria de suport:
 
-- `R4M1`: [Contracte d'API, HTTP i respostes](../recursos/Teoria/Teoria-R4-Contracte-dAPI-HTTP-i-respostes.pdf)
-- `R4M2`: [Contracte d'API, HTTP i respostes](../recursos/Teoria/Teoria-R4-Contracte-dAPI-HTTP-i-respostes.pdf)
-- `R4M3`: [Protecció, consum i documentació d'API](../recursos/Teoria/Teoria-R4-Proteccio-consum-i-documentacio-dAPI.pdf)
-- `R4M4`: [Protecció, consum i documentació d'API](../recursos/Teoria/Teoria-R4-Proteccio-consum-i-documentacio-dAPI.pdf)
-- `R4M5`: [Protecció, consum i documentació d'API](../recursos/Teoria/Teoria-R4-Proteccio-consum-i-documentacio-dAPI.pdf)
+- [Contracte d’API, HTTP i respostes](../recursos/Teoria/Teoria-R4-Contracte-dAPI-HTTP-i-respostes.pdf)
+- [Protecció, consum i documentació d’API](../recursos/Teoria/Teoria-R4-Proteccio-consum-i-documentacio-dAPI.pdf)
 
 ## Presentació i entrega
 
@@ -107,4 +106,4 @@ Perquè compte com a `9→10`, l'ampliació ha d'estar integrada, aportar robust
 
 ## Registre final de l’ampliació
 
-L’ampliació de R4 es declara una sola vegada en `docs/r4-ampliacio.md` i es recull exclusivament en **R4M5**. La proposta automàtica queda separada de la nota del microrepte i el professorat la valida durant la defensa. Consulta l’[escala comuna](../ampliacions-excellencia.md).
+L’ampliació de R4 es declara una sola vegada en `docs/r4-ampliacio.md` i es recull en la revisió de documentació i proves del tancament (**R4M5**). La proposta automàtica d’ampliació es registra per separat i el professorat la valida durant la defensa. [Escala comuna d’ampliació](../ampliacions-excellencia.md)
