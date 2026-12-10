@@ -131,6 +131,41 @@ Guarda el valor retornat com a variable de la sessió de proves. Pots revocar le
 
 Pots generar l’OpenAPI del projecte amb Scramble i llegir-lo en `/docs/api` des del navegador. [Com instal·lar i usar Scramble](documentar_api_openapi.md#laravel-amb-scramble)
 
+### Què llig Scramble en el controlador
+
+En `store(Request $request, int $id)`, Laravel injecta l’objecte `Illuminate\Http\Request` de la petició i passa el valor d’`{id}` que ha llegit de la ruta. Si el client envia `POST /api/v1/parcelles/3/regs` amb `{"litres":12}`, el `3` arriba com a `$id` i el `12` forma part del cos de la petició. [Peticions i paràmetres de ruta en Laravel](https://laravel.com/docs/13.x/requests#dependency-injection-route-parameters)
+
+En l’exemple, les regles estan escrites dins del mètode. Laravel les aplica quan executa `$request->validate(...)` i Scramble les llig quan genera la documentació.
+
+```php
+$dades = $request->validate([
+    'litres' => ['bail', 'required', 'integer:strict', 'between:1,100'],
+]);
+```
+
+| Què veus en OpenAPI | D’on ix en el codi |
+|---|---|
+| Paràmetre `id` en la ruta | El segment `{id}` de la ruta i el tipus `int $id` de `store()`. |
+| Camp `litres` en el cos JSON | La clau `litres` de `validate()` i les regles que la fan obligatòria, entera i limitada de l’1 al 100. |
+| Autenticació Bearer | El middleware `auth:sanctum` i l’estratègia d’autenticació activada en el Scramble de la demo. |
+
+Si més avant extragueres la validació a una classe pròpia, com `StoreRegRequest extends FormRequest`, la signatura rebria `StoreRegRequest $request` i Scramble llegiria el mètode `rules()` d’eixa classe. Les dues formes permeten generar la documentació del cos. Els camps que veus en la pantalla de prova del visor es generen a partir de l’OpenAPI. [Com llig les entrades Scramble](https://scramble.dedoc.co/usage/request) · [Autenticació en Scramble](https://scramble.dedoc.co/usage/authentication)
+
+### Per a què servix l’atribut Response
+
+La demo usa l’atribut PHP `Dedoc\Scramble\Attributes\Response` damunt del mètode `store()` per descriure les respostes en OpenAPI. Pots posar-ne un per a cada codi d’estat.
+
+```php
+#[Response(201, 'Reg creat.', type: 'array{data: array{id: int, parcella_id: int, litres: int}}')]
+#[Response(403, 'La persona autenticada no té permís.', type: 'array{message: string}')]
+```
+
+Cada atribut indica el **codi d’estat**, la **descripció** i l’**estructura del JSON**. En el `201`, `type` descriu un objecte `data` amb tres enters. En el `403` descriu un objecte amb el text `message`. El comportament real el determina el codi del controlador. `response()->json(..., 201)` envia el `201` i `Gate::authorize(...)` pot provocar el `403`. [Com documentar respostes en Scramble](https://scramble.dedoc.co/usage/response#responses)
+
+### Comprova l’OpenAPI i les respostes
+
+En la demo, desplega el `POST` en [el visor de Scramble](http://127.0.0.1:8087/docs/api). Busca `id` en els paràmetres de ruta, `litres` en el cos i els codis `201` i `403` en les respostes. Pots contrastar el document generat amb les [peticions del guió de classe](demo_api_hort_escolar.md).
+
 Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#consum-de-lapi). Contrasta el resultat amb l’[especificació OpenAPI](openapi-hort-escolar.yaml). Per automatitzar els casos de creació, guarda este exemple en `tests/Feature/HortApiTest.php`. La prova genera credencials reals de Sanctum per comprovar també la capçalera `Authorization`. Executa-la amb `php artisan test --filter=HortApiTest` sobre la base de dades de proves.
 
 ```php

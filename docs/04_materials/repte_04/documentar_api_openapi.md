@@ -19,6 +19,8 @@ php artisan serve
 
 Obri `http://127.0.0.1:8000/docs/api` per llegir la documentació. En `/docs/api.json` tens l’OpenAPI generat en JSON. Si el servidor usa un altre port, adapta l’adreça. Per guardar una còpia del contracte en el repositori, executa `php artisan scramble:export --path=docs/openapi.json` amb el directori `docs/` creat. [Exportació amb Scramble](https://scramble.dedoc.co/usage/export)
 
+El `POST` de l’hort permet veure d’on ix cada part de l’OpenAPI generat, des del paràmetre `id` en la ruta fins al camp `litres` i les respostes amb `#[Response(...)]`. [Lectura del controlador de Laravel amb Scramble](api_laravel.md#que-llig-scramble-en-el-controlador)
+
 ### Django REST framework amb drf-spectacular
 
 Amb l’entorn virtual actiu, instal·la el paquet. En `settings.py`, afig `"drf_spectacular"` a `INSTALLED_APPS` i incorpora `DEFAULT_SCHEMA_CLASS` al diccionari `REST_FRAMEWORK`, conservant les opcions que ja tens. [Instal·lació de drf-spectacular](https://drf-spectacular.readthedocs.io/en/stable/readme.html#installation)
