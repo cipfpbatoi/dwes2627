@@ -135,6 +135,8 @@ Carrega els valors en l’entorn de proves. Si has de regenerar una credencial, 
 
 ## Consum, proves i documentació
 
+Pots generar l’OpenAPI amb drf-spectacular i mostrar-lo amb Swagger UI dins del projecte Django. [Com instal·lar drf-spectacular i configurar el visor](documentar_api_openapi.md#django-rest-framework-amb-drf-spectacular)
+
 Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#consum-de-lapi). Contrasta el resultat amb l’[especificació OpenAPI](openapi-hort-escolar.yaml). Per automatitzar els casos de creació, guarda estos exemples en `hort/test_api.py` i executa `python manage.py test hort.test_api`. El client de proves envia la capçalera amb un token generat per al compte corresponent. [Proves de Django REST framework](https://www.django-rest-framework.org/api-guide/testing/#apiclient)
 
 ```python

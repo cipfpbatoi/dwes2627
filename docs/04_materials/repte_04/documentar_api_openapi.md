@@ -1,8 +1,61 @@
 # Documenta l’API mentre la desenvolupes
 
-**OpenAPI** és un format estàndard per descriure el contracte d’una API HTTP en YAML o JSON. El mateix fitxer servix per a un backend Laravel o Django si els dos oferixen les mateixes operacions. **Swagger Editor** t’ajuda a editar i validar el fitxer. **Swagger UI** el convertix en documentació navegable i pot enviar peticions al servidor. [Especificació OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) · [Swagger Editor](https://swagger.io/open-source/swagger-editor/) · [Swagger UI](https://swagger.io/open-source/swagger-ui/)
+Programes les rutes i la lògica en Laravel o en Django REST framework. Per documentar-les, pots generar **OpenAPI** des del codi amb Scramble o drf-spectacular, o escriure el fitxer a mà. Tria una de les dues vies. El fitxer OpenAPI descriu el contracte en YAML o JSON i els visors el convertixen en pàgines consultables al navegador. [Especificació OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html)
 
-Tens el contracte de les dues operacions en el [fitxer OpenAPI de l’hort escolar](openapi-hort-escolar.yaml). Desa’l com a `docs/openapi.yaml` si vols usar-lo com a punt de partida i enllaça’l des del README. Adapta les rutes, els camps, la manera d’identificar-se i els errors al teu projecte.
+## Generació des del codi
+
+Si l’API ja comença a funcionar, activa el generador del teu framework i consulta la documentació en el servidor local. En crear o modificar una ruta, torna a obrir la documentació i revisa què ha detectat.
+
+### Laravel amb Scramble
+
+En l’arrel del projecte Laravel, instal·la Scramble i arranca el servidor local. Scramble analitza el codi i les convencions de Laravel. Per defecte, documenta les rutes amb prefix `api` i mostra la documentació en l’entorn `local`. [Instal·lació de Scramble](https://scramble.dedoc.co/installation) · [Detecció de rutes](https://scramble.dedoc.co/usage/getting-started#routes-resolution)
+
+```bash
+composer require dedoc/scramble
+php artisan serve
+```
+
+Obri `http://127.0.0.1:8000/docs/api` per llegir la documentació. En `/docs/api.json` tens l’OpenAPI generat en JSON. Si el servidor usa un altre port, adapta l’adreça. Per guardar una còpia del contracte en el repositori, executa `php artisan scramble:export --path=docs/openapi.json` amb el directori `docs/` creat. [Exportació amb Scramble](https://scramble.dedoc.co/usage/export)
+
+### Django REST framework amb drf-spectacular
+
+Amb l’entorn virtual actiu, instal·la el paquet. En `settings.py`, afig `"drf_spectacular"` a `INSTALLED_APPS` i incorpora `DEFAULT_SCHEMA_CLASS` al diccionari `REST_FRAMEWORK`, conservant les opcions que ja tens. [Instal·lació de drf-spectacular](https://drf-spectacular.readthedocs.io/en/stable/readme.html#installation)
+
+```bash
+python -m pip install drf-spectacular
+```
+
+```python
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+```
+
+En l’`urls.py` del projecte, importa les dues vistes i incorpora estes entrades a les rutes existents.
+
+```python
+from django.urls import path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+urlpatterns += [
+    path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
+]
+```
+
+Arranca amb `python manage.py runserver` i obri `http://127.0.0.1:8000/api/docs/` per veure Swagger UI. La ruta `/api/schema/` servix l’OpenAPI que llig el visor. També pots exportar i validar el fitxer amb `python manage.py spectacular --file docs/openapi.yaml --validate`, amb el directori `docs/` creat. [Generació i visualització amb drf-spectacular](https://drf-spectacular.readthedocs.io/en/stable/readme.html#usage)
+
+### Què cal revisar en el resultat
+
+Comprova si hi apareixen el cos JSON, els codis d’estat i el permís de cada operació. En la creació d’un reg, busca el camp `litres`, el `201` amb l’objecte creat i el `403` quan una altra persona intenta registrar-lo. Si la informació és incompleta, pots precisar-la amb els atributs de Scramble o, en DRF, amb `@extend_schema` indicant el serializer d’entrada i les respostes. Quan el codi genera el contracte, fes les correccions en el codi o en la configuració del generador i torna a exportar-lo. [Descripció de respostes en Scramble](https://scramble.dedoc.co/usage/response) · [Personalització del contracte en DRF](https://drf-spectacular.readthedocs.io/en/stable/customization.html)
+
+## Edició i consulta d’un OpenAPI escrit a mà
+
+**Swagger Editor** és un editor gratuït i de codi obert que permet editar i validar un fitxer. És opcional. Pots escriure el YAML en l’editor de codi que ja uses. **Swagger UI** també és gratuït i de codi obert i servix per consultar la documentació i provar les operacions si té accés al servidor. Pots usar els dos localment o obrir l’editor web públic per llegir un exemple. [Swagger Editor](https://swagger.io/open-source/swagger-editor/) · [Swagger UI](https://swagger.io/open-source/swagger-ui/)
+
+Per veure ara l’exemple, descarrega el [YAML de l’hort escolar](openapi-hort-escolar.yaml) i importa’l o apega’l en [Swagger Editor](https://editor.swagger.io/). En la previsualització, desplega `GET /parcelles` i `POST /parcelles/{id}/regs`. En el `POST` voràs el cos de la petició, les respostes previstes i la credencial requerida. Pots llegir-ho sense arrancar l’API. Per enviar peticions des de Swagger UI, arranca el servidor i revisa l’adreça base de l’API.
+
+Si tries mantindre el contracte a mà, desa el fitxer com a `docs/openapi.yaml`, adapta les operacions al teu projecte i enllaça’l des del README. Actualitza’l junt amb el codi i les proves quan canvies un endpoint.
 
 ## Com llig el document una persona consumidora
 
@@ -22,7 +75,7 @@ Un **esquema** marca quins camps són obligatoris i quin tipus o rang admet cada
 
 `securitySchemes` definix com presentar la credencial i `security` indica quina operació la demana. El requisit que només la persona responsable puga registrar un reg es documenta en la descripció de l’operació i s’aplica en el servidor amb la policy de Laravel o la comprovació de la vista Django. [Esquemes de seguretat d’OpenAPI](https://spec.openapis.org/oas/v3.1.1.html#security-scheme-object)
 
-## Comença amb una sola operació
+## Exemple d’un contracte escrit a mà
 
 Pots escriure este primer contracte abans de programar. Després prova el catàleg amb dades reals i afegix al mateix fitxer els camps de cada parcel·la, l’exemple de llista buida i el `POST`. El fitxer complet mostra com queden els esquemes i les respostes.
 
@@ -61,10 +114,10 @@ L’exemple complet inclou els errors `400` i `415` que pot retornar el parser d
 
 ## Valida el fitxer i contrasta’l amb l’API
 
-1. Obri el fitxer en [Swagger Editor](https://editor.swagger.io/) i revisa si la sintaxi YAML, les referències i l’estructura OpenAPI són vàlides.
-2. Arranca l’API amb dades de prova i ajusta `servers.url` a l’adreça on escolta. Si uses Swagger UI servit des del mateix origen que l’API, pots executar les peticions amb **Try it out**. En el `POST` usa **Authorize** amb un token de prova. També pots executar les mateixes peticions amb [curl](api_hort_escolar.md#consum-de-lapi).
+1. Valida l’especificació amb Swagger Editor, amb la validació del teu generador o amb l’ordre de Redocly indicada més avall.
+2. Arranca l’API amb dades de prova i comprova que `servers.url` apunta al servidor correcte. Si uses Swagger UI servit des del mateix origen que l’API, pots executar les peticions amb **Try it out**. En el `POST` usa **Authorize** amb un token de prova. També pots executar les mateixes peticions amb [curl](api_hort_escolar.md#consum-de-lapi).
 3. Compara el codi d’estat i el cos real amb els que descriu el fitxer. Per al `POST`, comprova també que una petició acceptada crea la fila correcta i que un error no deixa cap reg nou.
-4. Quan canvies el contracte, actualitza el YAML, l’exemple de consum i la prova que comprova el canvi. Si la interfície es publica, explica els canvis incompatibles abans d’actualitzar els clients.
+4. Quan canvies el contracte, actualitza l’exemple de consum i la prova. Edita el fitxer si el mantens a mà o torna a exportar-lo si el generes des del codi. Si la interfície es publica, explica els canvis incompatibles abans d’actualitzar els clients.
 
 La validació d’OpenAPI comprova el document. La prova HTTP comprova si el backend es comporta com diu el document. Per exemple, si el YAML promet un `422` amb `errors.litres`, envia `{"litres":0}` amb una credencial autoritzada i compara el resultat. Omet les credencials dels fitxers, exemples publicats i captures.
 

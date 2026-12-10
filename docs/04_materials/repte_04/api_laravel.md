@@ -129,6 +129,8 @@ Guarda el valor retornat com a variable de la sessió de proves. Pots revocar le
 
 ## Consum, proves i documentació
 
+Pots generar l’OpenAPI del projecte amb Scramble i llegir-lo en `/docs/api` des del navegador. [Com instal·lar i usar Scramble](documentar_api_openapi.md#laravel-amb-scramble)
+
 Arranca el projecte i seguix les [peticions de consum](api_hort_escolar.md#consum-de-lapi). Contrasta el resultat amb l’[especificació OpenAPI](openapi-hort-escolar.yaml). Per automatitzar els casos de creació, guarda este exemple en `tests/Feature/HortApiTest.php`. La prova genera credencials reals de Sanctum per comprovar també la capçalera `Authorization`. Executa-la amb `php artisan test --filter=HortApiTest` sobre la base de dades de proves.
 
 ```php
