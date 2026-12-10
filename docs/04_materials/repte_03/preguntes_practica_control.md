@@ -1,33 +1,35 @@
-# Preguntes de pràctica per al control de R3
+# Cas pràctic de La Roda per al control de R3
 
-Repassa els conceptes d’R3M1 a R3M7 amb les preguntes del teu framework. Tria [Laravel](#laravel) o [Django](#django) i respon amb el teu projecte obert. Explica cada resposta amb les teues paraules i busca al codi una peça que t’ajude a justificar-la.
+Repassa els conceptes d’R3M1 a R3M7 a partir de **La Roda**, el banc del temps usat com a exemple docent durant el repte. En La Roda, Aina, Biel i Carla oferixen habilitats, sol·liciten servicis i transferixen tokens quan un intercanvi es completa.
 
-Al control trobaràs preguntes noves sobre el teu projecte, relacionades amb estos mateixos conceptes.
+Si treballes amb Laravel, obri [la versió final de La Roda](https://github.com/batoi-dwes-2026/microreptes-c-igomis/tree/r3m7/r3) i localitza les peces indicades. Si treballes amb Django, respon com implementaries el mateix comportament amb URLconf, vistes, formularis, models, plantilles i proves de Django. En els dos casos, justifica cada resposta amb una peça de codi i indica què observaries en la resposta HTTP, la base de dades o el correu.
 
-## Laravel
+Al control trobaràs situacions noves sobre el teu projecte, relacionades amb estos mateixos conceptes.
 
-1. **Ruta, controlador i vista.** En un catàleg d’exposicions vols canviar l’adreça d’una pàgina i el títol que s’hi mostra. En quin fitxer faries cada canvi? Quina faena fa el controlador entre els dos?
-2. **Arrancada i dades inicials.** En una còpia nova, el servidor respon però el catàleg està buit. Què comprovaries en la configuració de la base de dades? Com distingiries si falten les taules o només les dades de prova?
-3. **Relacions.** Cada instrument pertany a una família. Què et permet consultar la relació en Eloquent? Què garantix la clau forana a la base de dades?
-4. **HTTP i formularis.** Una fitxa permet consultar un instrument, corregir-ne el nom i eliminar-lo. Quin mètode HTTP correspon a cada acció? Per a què servixen `@method` i `@csrf` als formularis Blade?
-5. **Validació i resposta.** Un formulari rep un aforament negatiu. On el validaries i què hauria de veure l’usuari? Si l’alta és correcta, per què sol interessar redirigir abans de mostrar la confirmació?
-6. **Components.** Tres pàgines mostren la mateixa targeta d’exposició. Quina part extrauries a un component Blade i quines dades li passaries?
-7. **Autenticació i permisos.** Tota la plantilla pot entrar a la intranet, però només manteniment pot donar de baixa un equip. Quina decisió correspon al middleware i quina a una `Policy`?
-8. **Transaccions.** Traslladar un instrument implica canviar-li l’aula i registrar el trasllat. Si falla la segona escriptura, què hauria de passar amb la primera? Com ho comprovaries?
-9. **Esdeveniments i correu.** Quan es publica una exposició, s’avisa l’equip de premsa. Explica què fan l’esdeveniment, el *listener* i el *mailable*. En quin moment hauria d’eixir el correu si la publicació es guarda dins d’una transacció?
-10. **Proves.** La prova d’edició passa perquè la pàgina respon, però el títol continua igual. Què afegiries a la prova per detectar el problema?
-11. **R3M7. Clon net i regressió.** Una altra persona clona el repositori i ha de poder repetir la teua demostració seguint el README. Quins passos hi documentaries? Quines comprovacions guardaries com a evidència que els dos fluxos funcionen, que es manté la protecció i que el correu ix quan toca?
+## Laravel · lectura de la implementació de La Roda
 
-## Django
+1. **Del navegador al catàleg.** `RA5 · R3M1` Seguix una petició `GET /` des de `routes/web.php` fins a l’HTML. Quin controlador la rep, quines dades passa a Blade i quina plantilla les mostra? On canviaries el text «Què compartix la comunitat?» sense canviar l’adreça de la pàgina?
+2. **Arrancada i dades demo.** `RA6 · R3M2` Després d’aplicar les migracions a una SQLite buida, el catàleg no mostra «Conversa en anglés». Què comprovaries en `.env`, en l’estat de les migracions i en `DatabaseSeeder`? Quina diferència hi ha entre crear les taules i carregar Aina, Biel, Carla i els seus servicis?
+3. **Relacions i claus foranes.** `RA6 · R3M2` Què et permet obtindre `Servei::oferent()` i quina és la relació inversa en `User`? Què garantix `serveis.user_id`? Explica també què implica el comportament definit en eliminar l’usuari oferent.
+4. **Un formulari per a dues accions.** `RA8 · R3M4` L’alta i l’edició reutilitzen `servei-formulari.blade.php`. Quines propietats canvien entre les dues crides? Quins mètodes HTTP s’usen per publicar, editar i eliminar un servici? Per a què servixen `@method` i `@csrf`?
+5. **Validació, cost i resposta.** `RA8 · R3M3` Aina envia el formulari amb la resta de camps vàlids. Compara una duració de 241 minuts amb una de 120. Qui valida la duració, qui calcula el cost, d’on ix l’oferent i què rep Aina en cada cas? Què comprovaries en `serveis`?
+6. **Component i conservació dels valors.** `RA8 · R3M4` En una alta nova, una edició i un reintent després d’un error, d’on ix el valor mostrat en cada camp del component? Explica l’orde de prioritat d’`old(...)`, del model `Servei` i del valor inicial de la duració.
+7. **Sessió i permisos.** `RA5 · R3M5` Què passa si una persona sense sessió intenta editar un servici? I si una persona autenticada intenta editar o eliminar el servici d’una altra? Separa la responsabilitat del middleware `auth`, de `ServeiPolicy` i de les comprovacions `Gate::authorize(...)`.
+8. **Transferència transaccional de tokens.** `RA8 · R3M4` Aina, amb 3 tokens, sol·licita «Conversa en anglés» de Biel, que en té 2 i oferix el servici per 1 token. Quins saldos i quin estat esperes després de sol·licitar-lo i després que Biel el complete? Si falla l’actualització de l’estat després d’haver modificat els dos saldos, què ha de conservar la base de dades?
+9. **Esdeveniment i correu.** `RA5 · R3M6` Seguix `IntercanviCompletat` fins a `AvisIntercanviCompletat`. Què aporta l’esdeveniment, què fa el *listener* i què definix el *mailable*? A qui arriba el correu i per què no s’ha d’enviar si la transacció es desfà?
+10. **Proves de regressió.** `RA5 · R3M7` Tria en `ServeiFlowTest` i `IntercanviFlowTest` una prova d’alta vàlida, una d’alta rebutjada, una finalització autoritzada i una finalització denegada. En cada cas, quina asserció comprova la resposta i quina comprova les dades o el correu?
+11. **Clon net i demostració reproduïble.** `RA5 · R3M7` Una altra persona clona La Roda. En quin orde ha de preparar l’entorn, instal·lar dependències, crear la SQLite, aplicar migracions i *seeders*, arrancar l’aplicació i executar les proves? Quines evidències guardaries per demostrar el catàleg, els dos fluxos, les denegacions i el correu?
 
-1. **URL, vista i plantilla.** En una web de tallers vols canviar l’adreça del calendari i el text que es mostra. En quins fitxers ho faries? Quines dades podria passar la vista a la plantilla?
-2. **Arrancada i dades inicials.** En una còpia nova, Django arranca però el llistat falla o apareix buit. Com comprovaries si el problema és la connexió, les migracions o la càrrega de dades de prova?
-3. **Relacions.** Cada activitat d’un museu pertany a una sala. Què representa la `ForeignKey`? Quina diferència hi ha entre impedir que s’elimine una sala amb activitats i eliminar també les activitats associades?
-4. **HTTP i formularis.** Una vista d’edició rep `GET` i `POST`. Què ha de fer en cada cas? Per a què servix `{% csrf_token %}`?
-5. **Validació i resposta.** Un formulari rep una hora de fi anterior a la d’inici. On comprovaries els dos camps i què mostraries si falla? Després d’un guardat correcte, què aporta redirigir?
-6. **Plantilles reutilitzables.** La fitxa d’una activitat apareix al calendari i a la portada. Què extrauries a una plantilla parcial i quines dades li passaries amb `{% include %}`?
-7. **Autenticació i permisos.** Una persona ha iniciat sessió, però només el seu departament pot validar la sol·licitud. Què resol `login_required` i on comprovaries el departament?
-8. **Transaccions.** En inscriure algú en un taller es crea la inscripció i es reduïxen les places lliures. Què passaria si una escriptura falla? Què garantix `transaction.atomic()`?
-9. **Correu després del guardat.** En aprovar una activitat, s’avisa la persona responsable. Quina diferència hi ha entre enviar el correu durant el guardat i programar-lo amb `transaction.on_commit()`?
-10. **Proves.** Una prova comprova que el formulari invàlid mostra un error. Què afegiries per detectar si, malgrat l’error, s’ha creat una fila?
-11. **R3M7. Clon net i regressió.** El projecte funciona al teu ordinador, però vols demostrar que una altra persona el pot executar amb les instruccions del README. Quins passos seguiries amb una base de dades nova? Quins resultats guardaries per demostrar que es mantenen els dos fluxos, les denegacions i el correu?
+## Django · el mateix cas de La Roda
+
+1. **Del navegador al catàleg.** `RA5 · R3M1` Com seguiries `GET /` des de l’URLconf fins a la plantilla del catàleg? Quines dades passaria la vista per mostrar els servicis actius, l’oferent i, si hi ha sessió, els intercanvis de la persona actual? On canviaries el títol visible del catàleg?
+2. **Arrancada i dades demo.** `RA6 · R3M2` Django arranca amb una base de dades buida, però no apareixen Aina, Biel, Carla ni «Conversa en anglés». Com distingiries un problema de connexió, unes migracions pendents i unes dades demo no carregades? Quin mecanisme documentaries per carregar-les de manera reproduïble?
+3. **Relacions i claus foranes.** `RA6 · R3M2` Com modelaries que cada `Servei` pertany a un usuari oferent i que un `Intercanvi` referencia el servici i la persona sol·licitant? Què permet consultar cada `ForeignKey` i quin `on_delete` triaries per conservar o eliminar les dades relacionades?
+4. **Un formulari per a dues accions.** `RA8 · R3M4` Com reutilitzaries el mateix `ModelForm` i una plantilla parcial per a l’alta i l’edició d’un servici? Què faria la vista en `GET` i en `POST` en cada cas? Per a què servix `{% csrf_token %}` i com plantejaries l’eliminació?
+5. **Validació, cost i resposta.** `RA8 · R3M3` Aina envia 241 minuts i després 120. On validaries els límits i els blocs de 15 minuts? On calcularies el cost sense confiar en un valor enviat pel navegador? Què mostraria el formulari invàlid i què comprovaries després del guardat vàlid?
+6. **Plantilla parcial i conservació dels valors.** `RA8 · R3M4` Com faries que el mateix formulari mostre camps buits o valors inicials en una alta, dades del model en una edició i les dades enviades amb els errors en un reintent? Explica quin paper tenen el formulari no vinculat, `instance` i el formulari vinculat.
+7. **Sessió i permisos.** `RA5 · R3M5` Què resol `login_required` o `LoginRequiredMixin` i on comprovaries que només l’oferent pot editar, eliminar o completar? Quines respostes esperes per a una persona visitant i per a una persona autenticada sense permís?
+8. **Transferència transaccional de tokens.** `RA8 · R3M4` Aina té 3 tokens, Biel en té 2 i el servici costa 1. Com implementaries que la sol·licitud quede pendent sense moure tokens i que la finalització reste a Aina, sume a Biel i marque l’intercanvi completat com una única operació? Què garantix `transaction.atomic()`?
+9. **Correu després del *commit*.** `RA5 · R3M6` En completar l’intercanvi, com separaries l’operació de domini de la preparació i l’enviament del correu? A qui s’ha d’avisar? Quina diferència hi ha entre enviar-lo dins del bloc atòmic i registrar-lo amb `transaction.on_commit()`?
+10. **Proves de regressió.** `RA5 · R3M7` Quines assercions faries amb el client de proves per cobrir una alta vàlida, una alta amb 241 minuts, una finalització per Biel i un intent de finalització per Aina? Inclou resposta, base de dades, saldos i correu.
+11. **Clon net i demostració reproduïble.** `RA5 · R3M7` En quin orde prepararies un entorn virtual nou, instal·laries dependències, configuraries la base de dades, aplicaries migracions, carregaries les dades demo, arrancaries Django i executaries les proves? Quines evidències guardaries dels fluxos, les denegacions i el correu?
