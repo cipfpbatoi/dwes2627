@@ -6,6 +6,8 @@ Programes les rutes i la lògica en Laravel o en Django REST framework. Per docu
 
 Si l’API ja comença a funcionar, activa el generador del teu framework i consulta la documentació en el servidor local. En crear o modificar una ruta, torna a obrir la documentació i revisa què ha detectat.
 
+La demo de l’hort inclou els dos generadors ja configurats. Pots arrancar-la per comparar els resultats i enviar peticions de prova. [Demo executable amb Scramble i Swagger UI](demo_api_hort_escolar.md)
+
 ### Laravel amb Scramble
 
 En l’arrel del projecte Laravel, instal·la Scramble i arranca el servidor local. Scramble analitza el codi i les convencions de Laravel. Per defecte, documenta les rutes amb prefix `api` i mostra la documentació en l’entorn `local`. [Instal·lació de Scramble](https://scramble.dedoc.co/installation) · [Detecció de rutes](https://scramble.dedoc.co/usage/getting-started#routes-resolution)

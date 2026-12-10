@@ -98,6 +98,7 @@ nav:
           - "👀 Visió general": "04_materials/repte_04/index.md"
           - "Apunts d’API amb Laravel i Django": "04_materials/repte_04/api_hort_escolar.md"
           - "Documentar l’API amb OpenAPI": "04_materials/repte_04/documentar_api_openapi.md"
+          - "Demo de l’API de l’hort escolar": "04_materials/repte_04/demo_api_hort_escolar.md"
           - "Itinerari Laravel": "04_materials/repte_04/api_laravel.md"
           - "Itinerari Django": "04_materials/repte_04/api_django.md"
       - "5️⃣ Suport Repte 5":

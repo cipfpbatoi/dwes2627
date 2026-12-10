@@ -1,0 +1,38 @@
+# Demostració de l’API de l’hort escolar
+
+Prova el catàleg i el registre de regs dels apunts en dos servidors locals. Les dues implementacions tenen les mateixes parcel·les, expedixen credencials locals i publiquen la seua documentació. Pots mirar el codi i comparar la manera de resoldre el mateix contracte. [Codi i instruccions al repositori](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar)
+
+## Prepara l’entorn
+
+Clona o actualitza el repositori de les guies. Amb Docker Compose en marxa, entra al subdirectori de la demo:
+
+```bash
+cd exemples/api-hort-escolar
+docker compose up --build --wait
+```
+
+La primera arrancada descarrega les dependències i crea una base SQLite per a cada aplicació. Quan els servidors estiguen disponibles, obri la documentació en el navegador:
+
+| Implementació | Documentació de l’API | Especificació OpenAPI |
+|---|---|---|
+| Laravel | [Scramble](http://127.0.0.1:8087/docs/api) | [JSON generat](http://127.0.0.1:8087/docs/api.json) |
+| Django REST framework | [Swagger UI](http://127.0.0.1:8088/api/docs/) | [Esquema generat](http://127.0.0.1:8088/api/schema/) |
+
+Estos enllaços obrin servidors locals del teu ordinador. També pots consultar el [contracte de referència en YAML](openapi-hort-escolar.yaml).
+
+## Guió de cinc minuts
+
+1. **Consulta el catàleg.** Obri el `GET /api/v1/parcelles` en la documentació i envia una petició. Busca la parcel·la `3`, «Aromàtiques», en el JSON `data`.
+2. **Registra un reg.** Recupera el token `responsable` del servici que estàs usant. Envia `POST /api/v1/parcelles/3/regs` amb `{"litres":12}`. Mostra el `201` i l’identificador del reg que retorna l’API.
+3. **Compara permís i validació.** Amb el token `altre`, el mateix `POST` obté `403`. Amb el token correcte i `{"litres":0}`, obté `422` i un error de `litres`.
+4. **Repetix en els dos frameworks.** Executa `bash comprova.sh`. El script comprova el catàleg, la documentació generada i els codis `201`, `401`, `403`, `404` i `422`. Llig també cada SQLite per confirmar que el reg correcte s’ha guardat i que els intents rebutjats no han afegit files.
+
+Per fer el pas 2 amb el visor, llig el token local. Substituïx `laravel` per `django` quan canvies de servidor:
+
+```bash
+docker compose exec -T laravel cat /data/token-responsable
+```
+
+Per al pas 3, usa `/data/token-altre`. En cada cas, introduïx el valor en el camp d’autenticació Bearer del visor. El terminal també és una opció per a totes les peticions. [Peticions de consum amb curl](api_hort_escolar.md#consum-de-lapi)
+
+Para la demo amb `docker compose stop` si vols continuar amb les mateixes dades un altre dia. La següent arrancada renova els tokens. Si necessites tornar a les dades inicials, `docker compose down` elimina els dos contenidors i les seues bases de dades de demo.

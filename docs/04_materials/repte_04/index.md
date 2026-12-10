@@ -5,6 +5,7 @@
 | veure l'enunciat | [Repte 4](../../02_reptes/repte_04.md) |
 | entendre i desenvolupar una API de principi a fi | [Apunts del Repte 4 amb Laravel o Django](api_hort_escolar.md) |
 | documentar l’API mentre la desenvolupe | [Guia d’OpenAPI](documentar_api_openapi.md) · [Fitxer YAML d’exemple](openapi-hort-escolar.yaml) |
+| executar els exemples dels dos frameworks | [Demo de l’API de l’hort escolar](demo_api_hort_escolar.md) |
 | revisar els criteris que es valoren en el repte | [Guies d’avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |
 | comprovar el tancament de R4 | [Checklist de R4](#checklist-de-r4) |
 | repassar el mapa general de R4 | [R4. API pròpia, consum i documentació](../../recursos/Repte4/R4-API-propia-consum-i-documentacio.pdf) |

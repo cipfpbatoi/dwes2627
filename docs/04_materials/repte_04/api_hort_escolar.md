@@ -6,6 +6,8 @@ Els dos itineraris partixen d’un backend amb usuaris, parcel·les i regs en la
 
 Pots anar directament al [contracte de l’hort](#el-contracte-de-lhort), a la [guia d’OpenAPI](documentar_api_openapi.md), a la implementació en [Laravel](api_laravel.md) o [Django](api_django.md), o als [exemples de consum](#consum-de-lapi).
 
+Si vols veure les dues versions funcionant, pots arrancar-les amb Docker Compose i seguir el guió de classe. [Demo executable de l’API de l’hort](demo_api_hort_escolar.md)
+
 ## Què és una API HTTP
 
 Una **API** és la interfície que un programa posa a disposició d’altres programes. En una API HTTP, el **client** envia una petició al servidor i el servidor respon amb un codi d’estat, capçaleres i, si escau, un cos. El client pot ser el navegador, una aplicació mòbil o un script. En este cas, el cos amb dades s’expressa en **JSON**.
