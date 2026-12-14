@@ -1,13 +1,14 @@
 # Demostració de l’API de l’hort escolar
 
-Prova el catàleg i la gestió de regs dels apunts en dos servidors locals. Les dues implementacions tenen les mateixes parcel·les, expedixen credencials locals i publiquen la seua documentació. Pots mirar el codi i comparar la manera de resoldre el mateix contracte. [Codi i instruccions al repositori](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar)
+Prova el catàleg i la gestió de regs dels apunts en dos servidors locals. Les dues implementacions tenen les mateixes parcel·les, expedixen credencials locals i publiquen la seua documentació. Pots mirar el codi i comparar la manera de resoldre el mateix contracte. [Codi i instruccions al repositori de l’hort escolar](https://github.com/cipfpbatoi/api-hort-escolar)
 
 ## Prepara l’entorn
 
-Clona o actualitza el repositori de les guies. Amb Docker Compose en marxa, entra al subdirectori de la demo:
+Clona el repositori independent de la demo. Si ja el tens en la teua màquina, entra al directori i executa `git pull`:
 
 ```bash
-cd exemples/api-hort-escolar
+git clone https://github.com/cipfpbatoi/api-hort-escolar.git
+cd api-hort-escolar
 docker compose up --build --wait
 ```
 

@@ -185,7 +185,7 @@ def gestionar_reg(request, parcella_id, reg_id):
 
 Documenta les dues operacions en drf-spectacular amb dos `@extend_schema`, un limitat a `methods=["PATCH"]` i l’altre a `methods=["DELETE"]`. Per defecte, drf-spectacular considera opcionals els camps d’un `PATCH`. Com en este contracte `litres` és l’únic camp editable i una petició buida rep `422`, la demo configura `"COMPONENT_SPLIT_PATCH": False` en `SPECTACULAR_SETTINGS` perquè l’OpenAPI també el marque com a obligatori. Conserva el valor per defecte si el teu `PATCH` admet de veritat un subconjunt opcional de camps.
 
-La [demo executable](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar/django) conté els decoradors complets, els casos d’error i una comprovació repetible per als dos mètodes.
+La [demo executable](https://github.com/cipfpbatoi/api-hort-escolar/tree/main/django) conté els decoradors complets, els casos d’error i una comprovació repetible per als dos mètodes.
 
 Prova el `PATCH` amb `self.client.patch(url_reg, {"litres": 18}, format="json")` i comprova el `200`, la resposta i la base de dades. Després prova el `DELETE` amb `self.client.delete(url_reg)`, comprova el `204` i confirma amb `assertFalse(Reg.objects.filter(pk=reg.pk).exists())` que la fila ja no existix. Afig també els casos `401`, `403`, `404` i `422` que corresponguen.
 

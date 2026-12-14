@@ -74,7 +74,7 @@ Esta opció és útil com a introducció o en una resposta puntual. El risc apar
 
 ## Segon pas: serialització amb API Resources
 
-Un *API Resource* separa el model intern de la representació JSON pública. Així evites retornar accidentalment camps com `responsable_id`, `usuari_id` o les marques de temps, i reutilitzes la mateixa forma de resposta en diferents controladors. La [demo executable](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar/laravel) usa esta versió final. Genera els dos recursos de l'exemple:
+Un *API Resource* separa el model intern de la representació JSON pública. Així evites retornar accidentalment camps com `responsable_id`, `usuari_id` o les marques de temps, i reutilitzes la mateixa forma de resposta en diferents controladors. La [demo executable](https://github.com/cipfpbatoi/api-hort-escolar/tree/main/laravel) usa esta versió final. Genera els dos recursos de l'exemple:
 
 ```bash
 php artisan make:resource ParcellaResource
