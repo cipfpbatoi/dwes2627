@@ -18,7 +18,7 @@ python -m pip install djangorestframework
 python manage.py migrate
 ```
 
-En l’`urls.py` del projecte, importa `include` i `path` de `django.urls` i afig `path("api/v1/", include("hort.urls_api"))` a `urlpatterns`. En `hort/urls_api.py`, declara les dues operacions. Pots incorporar primer el catàleg i afegir el registre de regs quan tingues preparada la comprovació de permisos.
+En l’`urls.py` del projecte, importa `include` i `path` de `django.urls` i afig `path("api/v1/", include("hort.urls_api"))` a `urlpatterns`. En `hort/urls_api.py`, declara les rutes. Pots incorporar primer el catàleg i afegir el registre de regs quan tingues preparada la comprovació de permisos.
 
 ```python
 from django.urls import path
@@ -26,6 +26,8 @@ from django.urls import path
 from . import views_api
 
 urlpatterns = [
+    path("login", views_api.login),
+    path("logout", views_api.logout),
     path("parcelles", views_api.cataleg),
     path("parcelles/<int:parcella_id>/regs", views_api.registrar_reg),
 ]
@@ -39,6 +41,11 @@ En `hort/serializers.py`, declara quins camps es publiquen i com es valida l’e
 from rest_framework import serializers
 
 from .models import Parcella
+
+
+class LoginEntradaSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
 
 
 class ParcellaSerializer(serializers.ModelSerializer):
@@ -130,14 +137,54 @@ La vista construïx el `422` de manera explícita per seguir el contracte del ca
 
 `BearerAuthentication` canvia el prefix de capçalera que espera `TokenAuthentication` de `Token` a `Bearer`. `IsAuthenticated` exigix una identitat vàlida i la comparació amb `responsable_id` comprova el permís sobre la parcel·la. Una credencial vàlida pertanyent al segon usuari arriba a la comprovació de permís i obté `403`. [Respostes 401 i 403 en DRF](https://www.django-rest-framework.org/api-guide/authentication/#unauthorized-and-forbidden-responses)
 
-Genera les credencials per als dos comptes existents amb les ordres següents. Adapta els noms als de les dades de prova.
+Per oferir el mateix flux a qualsevol client, importa `get_user_model`, `Token` i `LoginEntradaSerializer` en `hort/views_api.py` i afig estes vistes. El login no exigix autenticació; el logout sí i elimina el token actual:
+
+```python
+from django.contrib.auth import get_user_model
+from rest_framework.authtoken.models import Token
+
+
+@api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@parser_classes([JSONParser])
+@renderer_classes([JSONRenderer])
+def login(request):
+    entrada = LoginEntradaSerializer(data=request.data)
+    if not entrada.is_valid():
+        return Response({"errors": entrada.errors}, status=422)
+
+    usuari = get_user_model().objects.filter(
+        email=entrada.validated_data["email"]
+    ).first()
+    if usuari is None or not usuari.check_password(
+        entrada.validated_data["password"]
+    ):
+        return Response({"detail": "Credencials incorrectes."}, status=401)
+
+    token, _ = Token.objects.get_or_create(user=usuari)
+    return Response({"data": {"token": token.key, "token_type": "Bearer"}})
+
+
+@api_view(["POST"])
+@authentication_classes([BearerAuthentication])
+@permission_classes([IsAuthenticated])
+@renderer_classes([JSONRenderer])
+def logout(request):
+    request.auth.delete()
+    return Response(status=204)
+```
+
+En una aplicació real, aplica límit d’intents al login, usa HTTPS i no guardes contrasenyes conegudes al repositori. En la demo local pots entrar amb `responsable@example.test` o `altre@example.test` i la contrasenya `hort-demo-2026`.
+
+Si encara no vols implementar l’endpoint de login, pots començar generant les credencials manualment per als dos comptes existents. Adapta els noms als de les dades de prova.
 
 ```bash
 python manage.py drf_create_token responsable
 python manage.py drf_create_token altre
 ```
 
-Carrega els valors en l’entorn de proves. Si has de regenerar una credencial, usa `python manage.py drf_create_token -r responsable`. Les vistes web del projecte poden conservar el seu flux de sessió i CSRF.
+Carrega els valors en l’entorn de proves. Este mecanisme manual és una introducció o alternativa local; el flux complet usa `POST /api/v1/login` i `POST /api/v1/logout`. Si has de regenerar una credencial manual, usa `python manage.py drf_create_token -r responsable`. Les vistes web del projecte poden conservar el seu flux de sessió i CSRF.
 
 ## Ampliació opcional: actualitzar i eliminar un reg
 
@@ -147,6 +194,8 @@ Afig la ruta del reg concret a `hort/urls_api.py`:
 
 ```python
 urlpatterns = [
+    path("login", views_api.login),
+    path("logout", views_api.logout),
     path("parcelles", views_api.cataleg),
     path("parcelles/<int:parcella_id>/regs", views_api.registrar_reg),
     path(

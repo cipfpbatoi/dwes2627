@@ -119,7 +119,7 @@ L’exemple complet inclou els errors `400` i `415` que pot retornar el parser d
 ## Valida el fitxer i contrasta’l amb l’API
 
 1. Valida l’especificació amb Swagger Editor, amb la validació del teu generador o amb l’ordre de Redocly indicada més avall.
-2. Arranca l’API amb dades de prova i comprova que `servers.url` apunta al servidor correcte. Si uses Swagger UI servit des del mateix origen que l’API, pots executar les peticions amb **Try it out**. En el `POST` usa **Authorize** amb un token de prova. També pots executar les mateixes peticions amb [curl](api_hort_escolar.md#consum-de-lapi).
+2. Arranca l’API amb dades de prova i comprova que `servers.url` apunta al servidor correcte. Si uses Swagger UI servit des del mateix origen que l’API, pots executar les peticions amb **Try it out**. Obté primer el token amb `POST /login` i usa **Authorize** abans de les operacions protegides. També pots executar les mateixes peticions amb [curl](api_hort_escolar.md#consum-de-lapi).
 3. Compara el codi d’estat i el cos real amb els que descriu el fitxer. Per al `POST`, comprova també que una petició acceptada crea la fila correcta i que un error no deixa cap reg nou.
 4. Quan canvies el contracte, actualitza l’exemple de consum i la prova. Edita el fitxer si el mantens a mà o torna a exportar-lo si el generes des del codi. Si la interfície es publica, explica els canvis incompatibles abans d’actualitzar els clients.
 

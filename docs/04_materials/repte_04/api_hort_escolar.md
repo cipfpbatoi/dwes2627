@@ -31,6 +31,8 @@ Una **parcel·la** té un identificador, un nom i una persona responsable. Un **
 
 | Petició | Entrada | Accés | Resposta correcta | Errors previstos |
 |---|---|---|---|---|
+| `POST /api/v1/login` | JSON amb `email` i `password` | Públic | `200` amb el token Bearer dins de `data` | `401`, `422` |
+| `POST /api/v1/logout` | Cap | Usuari autenticat | `204` sense cos; el token actual queda revocat | `401` |
 | `GET /api/v1/parcelles` | Cap | Públic | `200` amb `data`, una llista de parcel·les ordenada per identificador | |
 | `POST /api/v1/parcelles/{id}/regs` | Identificador a l’URL i JSON amb `litres`, enter de l’1 al 100 | Persona responsable de la parcel·la | `201` amb `data`, l’objecte creat | `401`, `403`, `404`, `422` |
 
@@ -41,7 +43,21 @@ La demo executable amplia este mínim amb dos endpoints opcionals. No es convert
 | `PATCH /api/v1/parcelles/{parcellaId}/regs/{regId}` | Identificadors a l’URL i JSON amb `litres`, enter de l’1 al 100 | Persona responsable de la parcel·la | `200` amb `data`, l’objecte actualitzat | `401`, `403`, `404`, `422` |
 | `DELETE /api/v1/parcelles/{parcellaId}/regs/{regId}` | Identificadors a l’URL | Persona responsable de la parcel·la | `204` sense cos | `401`, `403`, `404` |
 
-Escriu les rutes tal com apareixen a la taula, sense barra final. Envia `Accept: application/json` per demanar JSON. En el `POST`, envia també `Content-Type: application/json` i `Authorization: Bearer <token>`.
+Escriu les rutes tal com apareixen a la taula, sense barra final. Envia `Accept: application/json` per demanar JSON. En els `POST` amb cos, envia també `Content-Type: application/json`; en les operacions protegides, afig `Authorization: Bearer <token>`.
+
+**Petició d’inici de sessió, `POST /api/v1/login`**
+
+```json
+{"email":"responsable@example.test","password":"hort-demo-2026"}
+```
+
+En la demo, les dues implementacions retornen la mateixa forma. La contrasenya és una dada local coneguda, no un valor per a producció.
+
+```json
+{"data":{"token":"…","token_type":"Bearer"}}
+```
+
+En acabar, `POST /api/v1/logout` amb eixe token retorna `204` i el revoca. Qualsevol operació protegida posterior amb la mateixa credencial obté `401`.
 
 **Resposta de catàleg, `200 OK`**
 
@@ -101,7 +117,7 @@ En una operació d’escriptura, la **validació** comprova el tipus, el rang i 
 
 ## Identitat i permisos
 
-L’**autenticació** respon qui envia la petició. En el cas de l’hort, el client presenta un token en la capçalera `Authorization`. Un token *Bearer* dona accés a qui el posseïx i s’ha de tractar com una credencial. Usa credencials de prova en local i HTTPS quan et connectes a un servidor remot.
+L’**autenticació** respon qui envia la petició. En el cas de l’hort, el client intercanvia email i contrasenya per un token en `POST /api/v1/login` i després el presenta en la capçalera `Authorization`. Un token *Bearer* dona accés a qui el posseïx i s’ha de tractar com una credencial. `POST /api/v1/logout` revoca el token actual. Usa credencials de prova en local i HTTPS quan et connectes a un servidor remot.
 
 L’**autorització** respon què pot fer eixa persona sobre un recurs concret. El servidor comprova el responsable de la parcel·la amb la identitat autenticada. Així distingix una petició sense credencial vàlida, que rep `401`, d’una petició identificada d’un usuari sense permís, que rep `403`. El cos del `POST` només ha d’aportar els litres. El servidor assigna la parcel·la a partir de la ruta i l’usuari a partir de la credencial.
 
@@ -119,6 +135,12 @@ Prepara dues identitats de prova i una parcel·la assignada només a una. Usa l�
 ```bash
 BASE_URL=http://127.0.0.1:8000
 curl -sS -i -H 'Accept: application/json' "$BASE_URL/api/v1/parcelles"
+
+# Inici de sessió: copia data.token de la resposta a TOKEN_RESPONSABLE
+curl -sS "$BASE_URL/api/v1/login" \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d '{"email":"responsable@example.test","password":"hort-demo-2026"}'
+TOKEN_RESPONSABLE='substituïx-ho-pel-token-retornat'
 
 PARCELLA_ID=3
 URL_REG="$BASE_URL/api/v1/parcelles/$PARCELLA_ID/regs"
@@ -152,9 +174,14 @@ curl -sS -i "$BASE_URL/api/v1/parcelles/999999/regs" \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $TOKEN_RESPONSABLE" \
   -d '{"litres":12}'
+
+# Tancament de sessió: 204 i el token queda revocat
+curl -sS -i -X POST "$BASE_URL/api/v1/logout" \
+  -H 'Accept: application/json' \
+  -H "Authorization: Bearer $TOKEN_RESPONSABLE"
 ```
 
-Carrega `TOKEN_RESPONSABLE` i `TOKEN_ALTRE` a l’entorn de prova abans dels `POST`. Guarda a l’evidència el mètode, l’URL, el cos i el resultat observat. Omet les credencials de la transcripció, del repositori i de les captures. Usa HTTPS quan el client es connecte a un servidor remot.
+Inicia també sessió amb `altre@example.test` i carrega el token retornat en `TOKEN_ALTRE` abans de provar el `403`. Guarda a l’evidència el mètode, l’URL, el cos i el resultat observat, però oculta els tokens en la transcripció i les captures. Usa HTTPS quan el client es connecte a un servidor remot.
 
 També pots guardar les mateixes peticions en Postman o Insomnia i posar URL, identificador i credencials en variables d’entorn. Si el consumidor té interfície, fes que llija `data` quan la petició té èxit i que mostre els errors segons el codi HTTP. Reserva un cas per als problemes de connexió, en què no has rebut cap resposta HTTP.
 
@@ -164,6 +191,9 @@ Una prova de **consum** executa peticions contra un servidor en marxa, amb les m
 
 | Cas | Què supose abans de la petició | Què verifique després |
 |---|---|---|
+| Login correcte | El compte existix i la contrasenya coincidix. | `200`, `data.token` no buit i `token_type: Bearer`. |
+| Login incorrecte | L’email o la contrasenya no coincidixen. | `401` i cap token nou. |
+| Logout | El token és vàlid. | `204` i el mateix token obté `401` després. |
 | Catàleg amb dades | Hi ha dues parcel·les conegudes. | `200`, contingut dins de `data` i només els camps públics. |
 | Catàleg buit | No hi ha parcel·les. | `200` i `data: []`. |
 | Reg correcte | La persona autenticada és la responsable. | `201`, identificador retornat i fila guardada amb la parcel·la i l’usuari correctes. |

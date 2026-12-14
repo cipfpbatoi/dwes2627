@@ -26,10 +26,14 @@ En `routes/api.php`, declara les rutes dins del prefix `v1`. Laravel ja hi antep
 ```php
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HortController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->middleware('auth:sanctum');
     Route::get('/parcelles', [HortController::class, 'index']);
     Route::post('/parcelles/{id}/regs', [HortController::class, 'store'])
         ->whereNumber('id')
@@ -185,6 +189,52 @@ Amb una petició JSON, `integer:strict` admet `12` com a enter i detecta `"12"` 
 
 Importa `Laravel\Sanctum\HasApiTokens` i incorpora `use HasApiTokens;` dins del teu model `User`. El middleware `auth:sanctum` identifica l’usuari a partir de la credencial de la petició. La policy decidix si eixe usuari pot registrar un reg en la parcel·la concreta. Defineix-la en `app/Policies/ParcellaPolicy.php`, on Laravel la detecta amb els noms i directoris convencionals.
 
+Perquè un client puga obtindre i revocar la seua credencial sense accedir al terminal, crea `app/Http/Controllers/Api/AuthController.php`. El login valida l’entrada, comprova el hash de la contrasenya i retorna el token només una vegada. El logout elimina el token que autentica la petició actual:
+
+```php
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController
+{
+    public function login(Request $request): JsonResponse
+    {
+        $dades = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $usuari = User::query()->where('email', $dades['email'])->first();
+        if (! $usuari || ! Hash::check($dades['password'], $usuari->password)) {
+            return response()->json(['message' => 'Credencials incorrectes.'], 401);
+        }
+
+        $usuari->tokens()->where('name', 'hort-login')->delete();
+        $token = $usuari->createToken('hort-login')->plainTextToken;
+
+        return response()->json([
+            'data' => ['token' => $token, 'token_type' => 'Bearer'],
+        ]);
+    }
+
+    public function logout(Request $request): Response
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->noContent();
+    }
+}
+```
+
+En una aplicació real, aplica límit d’intents al login, usa HTTPS i no guardes contrasenyes conegudes al repositori. En la demo local pots entrar amb `responsable@example.test` o `altre@example.test` i la contrasenya `hort-demo-2026`.
+
 ```php
 <?php
 
@@ -202,14 +252,14 @@ class ParcellaPolicy
 }
 ```
 
-Entra amb `php artisan tinker` i genera una credencial per a un compte de prova existent. Repetix l’operació per al segon compte.
+Si encara no vols implementar l’endpoint de login, pots començar generant una credencial manual per a un compte de prova existent. Entra amb `php artisan tinker` i repetix l’operació per al segon compte.
 
 ```php
 $usuari = \App\Models\User::where('email', 'responsable@example.test')->firstOrFail();
 $usuari->createToken('hort-demo')->plainTextToken;
 ```
 
-Guarda el valor retornat com a variable de la sessió de proves. Pots revocar les credencials d’eixa demo amb `$usuari->tokens()->where('name', 'hort-demo')->delete();`. En les peticions envia `Accept: application/json` perquè Laravel renderitze els errors com a JSON. Si vols garantir JSON en els errors de totes les rutes d’API encara que falte la capçalera, configura `shouldRenderJsonWhen` per al prefix `api/*` en el bloc `withExceptions` de `bootstrap/app.php`. [Gestió d’errors de Laravel](https://laravel.com/docs/13.x/errors#rendering-exceptions-as-json)
+Guarda el valor retornat com a variable de la sessió de proves. Este mecanisme manual és una introducció o alternativa local; el flux complet usa `POST /api/v1/login` i `POST /api/v1/logout`. Pots revocar les credencials manuals amb `$usuari->tokens()->where('name', 'hort-demo')->delete();`. En les peticions envia `Accept: application/json` perquè Laravel renderitze els errors com a JSON. Si vols garantir JSON en els errors de totes les rutes d’API encara que falte la capçalera, configura `shouldRenderJsonWhen` per al prefix `api/*` en el bloc `withExceptions` de `bootstrap/app.php`. [Gestió d’errors de Laravel](https://laravel.com/docs/13.x/errors#rendering-exceptions-as-json)
 
 ## Ampliació opcional: actualitzar i eliminar un reg
 
