@@ -4,6 +4,7 @@
 |---|---|
 | veure l'enunciat | [Repte 4](../../02_reptes/repte_04.md) |
 | entendre i desenvolupar una API de principi a fi | [Apunts del Repte 4 amb Laravel o Django](api_hort_escolar.md) |
+| serialitzar amb API Resources o veure `PATCH` i `DELETE` en Laravel | [Itinerari Laravel](api_laravel.md#serialitzacio-amb-api-resources) · [Exemple opcional](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg) |
 | documentar l’API mentre la desenvolupe | [Guia d’OpenAPI](documentar_api_openapi.md) · [Fitxer YAML d’exemple](openapi-hort-escolar.yaml) |
 | executar els exemples dels dos frameworks | [Demo de l’API de l’hort escolar](demo_api_hort_escolar.md) |
 | revisar els criteris que es valoren en el repte | [Guies d’avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |

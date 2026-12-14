@@ -39,40 +39,95 @@ Route::prefix('v1')->group(function (): void {
 
 Executa `php artisan route:list --path=api/v1` per comprovar els mètodes, les URL i el controlador registrat.
 
-## Controlador, consulta i serialització
+## Serialització amb API Resources
 
-Crea `app/Http/Controllers/Api/HortController.php` amb el controlador següent. El mètode `index()` llig i ordena les parcel·les i publica només els camps del contracte. Si en créixer el projecte has de transformar la mateixa parcel·la en diversos llocs, pots extraure la transformació a un *API Resource*.
+Un *API Resource* separa el model intern de la representació JSON pública. Així evites retornar accidentalment camps com `responsable_id`, `usuari_id` o les marques de temps, i reutilitzes la mateixa forma de resposta en diferents controladors. Genera els dos recursos de l'exemple:
+
+```bash
+php artisan make:resource ParcellaResource
+php artisan make:resource RegResource
+```
+
+Defineix `app/Http/Resources/ParcellaResource.php` amb els camps públics del catàleg:
+
+```php
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ParcellaResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'nom' => $this->nom,
+        ];
+    }
+}
+```
+
+Defineix `app/Http/Resources/RegResource.php` per a la resposta d'un reg:
+
+```php
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class RegResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'parcella_id' => (int) $this->parcella_id,
+            'litres' => (int) $this->litres,
+        ];
+    }
+}
+```
+
+`ParcellaResource::collection(...)` envolta la llista en `data` i `new RegResource(...)` fa el mateix amb un element. Per tant, les respostes continuen complint el [contracte comú](api_hort_escolar.md#el-contracte-de-lhort) sense construir els arrays a mà. Si necessites metadades o paginació, pots crear també una classe `ResourceCollection`, però no és necessària per a este exemple. [API Resources de Laravel](https://laravel.com/docs/13.x/eloquent-resources)
+
+## Controlador i consulta
+
+Crea `app/Http/Controllers/Api/HortController.php` amb el controlador següent. El mètode `index()` llig i ordena les parcel·les, i els Resources decidixen els camps publicats.
 
 ```php
 <?php
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Resources\ParcellaResource;
+use App\Http\Resources\RegResource;
 use App\Models\Parcella;
 use App\Models\Reg;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
 class HortController
 {
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
         $parcelles = Parcella::query()
             ->orderBy('id')
-            ->get(['id', 'nom'])
-            ->map(fn (Parcella $parcella): array => [
-                'id' => $parcella->id,
-                'nom' => $parcella->nom,
-            ]);
+            ->get(['id', 'nom']);
 
-        return response()->json(['data' => $parcelles]);
+        return ParcellaResource::collection($parcelles);
     }
 
     public function store(Request $request, int $id): JsonResponse
     {
         $parcella = Parcella::query()->findOrFail($id);
-        Gate::authorize('registrarReg', $parcella);
+        Gate::authorize('gestionarRegs', $parcella);
 
         $dades = $request->validate([
             'litres' => ['bail', 'required', 'integer:strict', 'between:1,100'],
@@ -84,13 +139,9 @@ class HortController
         $reg->litres = $dades['litres'];
         $reg->save();
 
-        return response()->json([
-            'data' => [
-                'id' => $reg->id,
-                'parcella_id' => $reg->parcella_id,
-                'litres' => $reg->litres,
-            ],
-        ], 201);
+        return (new RegResource($reg))
+            ->response()
+            ->setStatusCode(201);
     }
 }
 ```
@@ -111,7 +162,7 @@ use App\Models\User;
 
 class ParcellaPolicy
 {
-    public function registrarReg(User $user, Parcella $parcella): bool
+    public function gestionarRegs(User $user, Parcella $parcella): bool
     {
         return (int) $parcella->responsable_id === (int) $user->id;
     }
@@ -126,6 +177,94 @@ $usuari->createToken('hort-demo')->plainTextToken;
 ```
 
 Guarda el valor retornat com a variable de la sessió de proves. Pots revocar les credencials d’eixa demo amb `$usuari->tokens()->where('name', 'hort-demo')->delete();`. En les peticions envia `Accept: application/json` perquè Laravel renderitze els errors com a JSON. Si vols garantir JSON en els errors de totes les rutes d’API encara que falte la capçalera, configura `shouldRenderJsonWhen` per al prefix `api/*` en el bloc `withExceptions` de `bootstrap/app.php`. [Gestió d’errors de Laravel](https://laravel.com/docs/13.x/errors#rendering-exceptions-as-json)
+
+## Ampliació opcional: actualitzar i eliminar un reg
+
+Esta ampliació mostra els altres dos mètodes habituals d'un CRUD, però **no forma part del mínim de l'exemple de l'hort**. Afig-la només si editar i eliminar té sentit en el teu producte i incorpora les operacions al teu OpenAPI i a les proves.
+
+L'exemple usa `PATCH` perquè només canvia els litres, no substituïx tota la representació del reg. Un `PUT` seria més adequat si el client enviara tots els camps editables per reemplaçar l'estat complet. Les dues operacions treballen sobre un reg concret de la parcel·la i exigixen que l'usuari autenticat en siga responsable.
+
+| Petició | Entrada | Resposta correcta | Errors previstos |
+|---|---|---|---|
+| `PATCH /api/v1/parcelles/{parcellaId}/regs/{regId}` | JSON amb `litres`, enter de l'1 al 100 | `200` amb el reg actualitzat dins de `data` | `401`, `403`, `404`, `422` |
+| `DELETE /api/v1/parcelles/{parcellaId}/regs/{regId}` | Cap | `204` sense cos | `401`, `403`, `404` |
+
+Afig estes rutes dins del grup amb prefix `v1` de `routes/api.php`:
+
+```php
+Route::patch('/parcelles/{parcellaId}/regs/{regId}', [HortController::class, 'update'])
+    ->whereNumber('parcellaId')
+    ->whereNumber('regId')
+    ->middleware('auth:sanctum');
+
+Route::delete('/parcelles/{parcellaId}/regs/{regId}', [HortController::class, 'destroy'])
+    ->whereNumber('parcellaId')
+    ->whereNumber('regId')
+    ->middleware('auth:sanctum');
+```
+
+Importa `Illuminate\Http\Response` en `HortController` i afig els dos mètodes següents. La consulta de `Reg` inclou `parcella_id`: així un reg d'una altra parcel·la no es pot modificar canviant només l'URL.
+
+```php
+public function update(
+    Request $request,
+    int $parcellaId,
+    int $regId,
+): RegResource
+{
+    $parcella = Parcella::query()->findOrFail($parcellaId);
+    Gate::authorize('gestionarRegs', $parcella);
+
+    $reg = Reg::query()
+        ->where('parcella_id', $parcella->id)
+        ->findOrFail($regId);
+
+    $dades = $request->validate([
+        'litres' => ['bail', 'required', 'integer:strict', 'between:1,100'],
+    ]);
+
+    $reg->litres = $dades['litres'];
+    $reg->save();
+
+    return new RegResource($reg);
+}
+
+public function destroy(int $parcellaId, int $regId): Response
+{
+    $parcella = Parcella::query()->findOrFail($parcellaId);
+    Gate::authorize('gestionarRegs', $parcella);
+
+    $reg = Reg::query()
+        ->where('parcella_id', $parcella->id)
+        ->findOrFail($regId);
+
+    $reg->delete();
+
+    return response()->noContent();
+}
+```
+
+Pots comprovar les dues operacions amb una credencial de prova. Substituïx `21` per l'identificador retornat en crear el reg:
+
+```bash
+BASE_URL=http://127.0.0.1:8000
+PARCELLA_ID=3
+REG_ID=21
+URL_REG="$BASE_URL/api/v1/parcelles/$PARCELLA_ID/regs/$REG_ID"
+
+# Actualització parcial: 200 amb data
+curl -sS -i -X PATCH "$URL_REG" \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN_RESPONSABLE" \
+  -d '{"litres":18}'
+
+# Eliminació: 204 sense cos
+curl -sS -i -X DELETE "$URL_REG" \
+  -H 'Accept: application/json' \
+  -H "Authorization: Bearer $TOKEN_RESPONSABLE"
+```
+
+En les proves automatitzades, comprova `assertOk()` i `assertDatabaseHas(...)` després del `PATCH`; per al `DELETE`, comprova `assertNoContent()` i `assertDatabaseMissing(...)`. Repetix també els casos `401`, `403`, `404` i, per a l'actualització, `422`.
 
 ## Consum, proves i documentació
 
@@ -160,7 +299,7 @@ La demo usa l’atribut PHP `Dedoc\Scramble\Attributes\Response` damunt del mèt
 #[Response(403, 'La persona autenticada no té permís.', type: 'array{message: string}')]
 ```
 
-Cada atribut indica el **codi d’estat**, la **descripció** i l’**estructura del JSON**. En el `201`, `type` descriu un objecte `data` amb tres enters. En el `403` descriu un objecte amb el text `message`. El comportament real el determina el codi del controlador. `response()->json(..., 201)` envia el `201` i `Gate::authorize(...)` pot provocar el `403`. [Com documentar respostes en Scramble](https://scramble.dedoc.co/usage/response#responses)
+Cada atribut indica el **codi d’estat**, la **descripció** i l’**estructura del JSON**. En el `201`, `type` descriu un objecte `data` amb tres enters. En el `403` descriu un objecte amb el text `message`. El comportament real el determina el codi del controlador. La resposta de `RegResource` fixa el `201` amb `setStatusCode(201)` i `Gate::authorize(...)` pot provocar el `403`. [Com documentar respostes en Scramble](https://scramble.dedoc.co/usage/response#responses)
 
 ### Comprova l’OpenAPI i les respostes
 

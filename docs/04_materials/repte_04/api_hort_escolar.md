@@ -14,7 +14,7 @@ Una **API** és la interfície que un programa posa a disposició d’altres pro
 
 Un **recurs** és una entitat o col·lecció del domini. Una parcel·la, el catàleg de parcel·les i els regs d’una parcel·la són exemples de recursos. Una **operació** queda identificada pel mètode i la ruta. Un `GET` consulta dades sense demanar cap canvi i un `POST` envia dades perquè el servidor les processe. En este exemple, el `POST` crea un reg. Un mateix camí pot admetre més d’un mètode i tindre una operació diferent per a cadascun. [Semàntica dels mètodes HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#name-methods)
 
-En un disseny orientat a recursos, habitual en les API d’estil REST, la ruta identifica el recurs i el mètode expressa l’operació. `POST /parcelles/3/regs` crea un reg en eixa col·lecció. Si el producte permet editar-lo o eliminar-lo, podries documentar `PATCH` per al canvi parcial o `DELETE` per a l’eliminació sobre la ruta que identifique el reg concret. Afig les operacions que necessite el consumidor. [Mètode PATCH](https://www.rfc-editor.org/rfc/rfc5789.html#section-2)
+En un disseny orientat a recursos, habitual en les API d’estil REST, la ruta identifica el recurs i el mètode expressa l’operació. `POST /parcelles/3/regs` crea un reg en eixa col·lecció. Si el producte permet editar-lo o eliminar-lo, podries documentar `PATCH` per al canvi parcial o `DELETE` per a l’eliminació sobre la ruta que identifique el reg concret. Afig les operacions que necessite el consumidor. Pots consultar l’[exemple opcional de `PATCH` i `DELETE` en Laravel](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg). [Mètode PATCH](https://www.rfc-editor.org/rfc/rfc5789.html#section-2)
 
 | Part de la petició | Per a què servix | Exemple |
 |---|---|---|
@@ -88,7 +88,7 @@ Descriu el catàleg en un fitxer `openapi.yaml` mentre dissenyes l’API. Quan i
 
 ## Del codi a la resposta JSON
 
-El servidor associa la ruta amb un **controlador** en Laravel o una **vista** en Django. Esta peça coordina el cas d’ús i demana les dades a l’**ORM**, que treballa amb els models i la base de dades. La **serialització** transforma les dades internes en els camps JSON acordats. El catàleg publica `id` i `nom`, mentre que el model intern també guarda qui és la persona responsable.
+El servidor associa la ruta amb un **controlador** en Laravel o una **vista** en Django. Esta peça coordina el cas d’ús i demana les dades a l’**ORM**, que treballa amb els models i la base de dades. La **serialització** transforma les dades internes en els camps JSON acordats. El catàleg publica `id` i `nom`, mentre que el model intern també guarda qui és la persona responsable. En l’itinerari Laravel esta responsabilitat queda en els *API Resources*; en Django, en els *serializers*.
 
 En una operació d’escriptura, la **validació** comprova el tipus, el rang i els camps obligatoris abans de guardar res. Les **regles de negoci** decidixen si l’operació té sentit en l’estat actual del producte. Si en el teu projecte un servei d’R3 ja concentra estes regles, fes-lo servir tant des de la web com des de l’API.
 
