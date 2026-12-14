@@ -14,7 +14,7 @@ Una **API** és la interfície que un programa posa a disposició d’altres pro
 
 Un **recurs** és una entitat o col·lecció del domini. Una parcel·la, el catàleg de parcel·les i els regs d’una parcel·la són exemples de recursos. Una **operació** queda identificada pel mètode i la ruta. Un `GET` consulta dades sense demanar cap canvi i un `POST` envia dades perquè el servidor les processe. En este exemple, el `POST` crea un reg. Un mateix camí pot admetre més d’un mètode i tindre una operació diferent per a cadascun. [Semàntica dels mètodes HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#name-methods)
 
-En un disseny orientat a recursos, habitual en les API d’estil REST, la ruta identifica el recurs i el mètode expressa l’operació. `POST /parcelles/3/regs` crea un reg en eixa col·lecció. Si el producte permet editar-lo o eliminar-lo, podries documentar `PATCH` per al canvi parcial o `DELETE` per a l’eliminació sobre la ruta que identifique el reg concret. Afig les operacions que necessite el consumidor. Pots consultar l’[exemple opcional de `PATCH` i `DELETE` en Laravel](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg). [Mètode PATCH](https://www.rfc-editor.org/rfc/rfc5789.html#section-2)
+En un disseny orientat a recursos, habitual en les API d’estil REST, la ruta identifica el recurs i el mètode expressa l’operació. `POST /parcelles/3/regs` crea un reg en eixa col·lecció. Si el producte permet editar-lo o eliminar-lo, podries documentar `PATCH` per al canvi parcial o `DELETE` per a l’eliminació sobre la ruta que identifique el reg concret. Afig les operacions que necessite el consumidor. Pots consultar els exemples opcionals en [Laravel](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg) i [Django](api_django.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg). [Mètode PATCH](https://www.rfc-editor.org/rfc/rfc5789.html#section-2)
 
 | Part de la petició | Per a què servix | Exemple |
 |---|---|---|
@@ -33,6 +33,13 @@ Una **parcel·la** té un identificador, un nom i una persona responsable. Un **
 |---|---|---|---|---|
 | `GET /api/v1/parcelles` | Cap | Públic | `200` amb `data`, una llista de parcel·les ordenada per identificador | |
 | `POST /api/v1/parcelles/{id}/regs` | Identificador a l’URL i JSON amb `litres`, enter de l’1 al 100 | Persona responsable de la parcel·la | `201` amb `data`, l’objecte creat | `401`, `403`, `404`, `422` |
+
+La demo executable amplia este mínim amb dos endpoints opcionals. No es convertixen en requisit del repte: servixen per veure el cicle complet d’un recurs quan el producte necessita editar-lo o eliminar-lo.
+
+| Petició opcional | Entrada | Accés | Resposta correcta | Errors previstos |
+|---|---|---|---|---|
+| `PATCH /api/v1/parcelles/{parcellaId}/regs/{regId}` | Identificadors a l’URL i JSON amb `litres`, enter de l’1 al 100 | Persona responsable de la parcel·la | `200` amb `data`, l’objecte actualitzat | `401`, `403`, `404`, `422` |
+| `DELETE /api/v1/parcelles/{parcellaId}/regs/{regId}` | Identificadors a l’URL | Persona responsable de la parcel·la | `204` sense cos | `401`, `403`, `404` |
 
 Escriu les rutes tal com apareixen a la taula, sense barra final. Envia `Accept: application/json` per demanar JSON. En el `POST`, envia també `Content-Type: application/json` i `Authorization: Bearer <token>`.
 
@@ -84,7 +91,7 @@ Amb una mateixa petició de creació pots registrar més d’un reg si l’envie
 
 ## Documentació del contracte amb OpenAPI
 
-Descriu el catàleg en un fitxer `openapi.yaml` mentre dissenyes l’API. Quan incorpores el registre de regs, afegix el cos esperat, l’autenticació i els codis de resposta. Actualitza l’especificació i les proves quan canvies una operació. La guia d’OpenAPI inclou el YAML de l’hort i explica com revisar-lo i usar-lo amb Swagger. [Documenta l’API amb OpenAPI](documentar_api_openapi.md)
+Descriu el catàleg en un fitxer `openapi.yaml` mentre dissenyes l’API. Quan incorpores el registre de regs, afegix el cos esperat, l’autenticació i els codis de resposta. Si fas l’ampliació, documenta també el `PATCH` i el `DELETE`. Actualitza l’especificació i les proves quan canvies una operació. La guia d’OpenAPI inclou el YAML de l’hort i explica com revisar-lo i usar-lo amb Swagger. [Documenta l’API amb OpenAPI](documentar_api_openapi.md)
 
 ## Del codi a la resposta JSON
 

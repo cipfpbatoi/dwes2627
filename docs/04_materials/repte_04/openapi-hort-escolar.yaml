@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: API de l'hort escolar
-  description: Catàleg públic de parcel·les i registre de regs per a les persones responsables.
+  description: Catàleg públic i creació, actualització i eliminació de regs per a les persones responsables.
   version: 1.0.0
 servers:
   - url: http://127.0.0.1:8000/api/v1
@@ -108,6 +108,111 @@ paths:
                 errors:
                   litres:
                     - Els litres han d’estar entre 1 i 100.
+  /parcelles/{parcellaId}/regs/{regId}:
+    parameters:
+      - name: parcellaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        example: 3
+      - name: regId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        example: 21
+    patch:
+      operationId: actualitzaReg
+      summary: Actualitza parcialment un reg
+      description: La parcel·la i el reg han d'existir, i l'usuari autenticat ha de ser responsable de la parcel·la.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntradaReg'
+            example: {litres: 18}
+      responses:
+        '200':
+          description: Reg actualitzat.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Reg'
+              example:
+                data: {id: 21, parcella_id: 3, litres: 18}
+        '400':
+          description: El cos no es pot llegir com a JSON. Resposta del parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '403':
+          description: L'usuari autenticat no és responsable de la parcel·la.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '404':
+          description: La parcel·la o el reg no existix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '415':
+          description: Format de cos no admés pel parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '422':
+          description: Les dades del cos no passen la validació.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacio'
+    delete:
+      operationId: eliminaReg
+      summary: Elimina un reg
+      description: La parcel·la i el reg han d'existir, i l'usuari autenticat ha de ser responsable de la parcel·la.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Reg eliminat. La resposta no té cos.
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '403':
+          description: L'usuari autenticat no és responsable de la parcel·la.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '404':
+          description: La parcel·la o el reg no existix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
 components:
   securitySchemes:
     bearerAuth:

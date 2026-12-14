@@ -39,9 +39,42 @@ Route::prefix('v1')->group(function (): void {
 
 Executa `php artisan route:list --path=api/v1` per comprovar els mètodes, les URL i el controlador registrat.
 
-## Serialització amb API Resources
+## Primer pas: resposta manual sense API Resources
 
-Un *API Resource* separa el model intern de la representació JSON pública. Així evites retornar accidentalment camps com `responsable_id`, `usuari_id` o les marques de temps, i reutilitzes la mateixa forma de resposta en diferents controladors. Genera els dos recursos de l'exemple:
+Per entendre el recorregut abans d’afegir una capa nova, pots començar construint l’array de resposta dins del controlador. Esta versió és vàlida per al primer endpoint i deixa visible la transformació entre el model i el JSON:
+
+```php
+public function index(): JsonResponse
+{
+    $parcelles = Parcella::query()
+        ->orderBy('id')
+        ->get(['id', 'nom'])
+        ->map(fn (Parcella $parcella): array => [
+            'id' => (int) $parcella->id,
+            'nom' => $parcella->nom,
+        ]);
+
+    return response()->json(['data' => $parcelles]);
+}
+```
+
+En crear el reg, pots retornar també l’array manualment i fixar el `201`:
+
+```php
+return response()->json([
+    'data' => [
+        'id' => (int) $reg->id,
+        'parcella_id' => (int) $reg->parcella_id,
+        'litres' => (int) $reg->litres,
+    ],
+], 201);
+```
+
+Esta opció és útil com a introducció o en una resposta puntual. El risc apareix quan repetixes la mateixa transformació en `store()`, `update()` i altres controladors: és fàcil oblidar un camp, canviar-ne el nom o exposar informació interna. Quan el contracte ja funciona, fes el segon pas i centralitza la representació en API Resources. No mantingues les dues implementacions alhora: tria la resposta manual o la resposta amb Resource per a cada mètode.
+
+## Segon pas: serialització amb API Resources
+
+Un *API Resource* separa el model intern de la representació JSON pública. Així evites retornar accidentalment camps com `responsable_id`, `usuari_id` o les marques de temps, i reutilitzes la mateixa forma de resposta en diferents controladors. La [demo executable](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar/laravel) usa esta versió final. Genera els dos recursos de l'exemple:
 
 ```bash
 php artisan make:resource ParcellaResource

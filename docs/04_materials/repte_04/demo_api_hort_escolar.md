@@ -1,6 +1,6 @@
 # Demostració de l’API de l’hort escolar
 
-Prova el catàleg i el registre de regs dels apunts en dos servidors locals. Les dues implementacions tenen les mateixes parcel·les, expedixen credencials locals i publiquen la seua documentació. Pots mirar el codi i comparar la manera de resoldre el mateix contracte. [Codi i instruccions al repositori](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar)
+Prova el catàleg i la gestió de regs dels apunts en dos servidors locals. Les dues implementacions tenen les mateixes parcel·les, expedixen credencials locals i publiquen la seua documentació. Pots mirar el codi i comparar la manera de resoldre el mateix contracte. [Codi i instruccions al repositori](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar)
 
 ## Prepara l’entorn
 
@@ -24,8 +24,9 @@ Estos enllaços obrin servidors locals del teu ordinador. També pots consultar 
 
 1. **Consulta el catàleg.** Obri el `GET /api/v1/parcelles` en la documentació i envia una petició. Busca la parcel·la `3`, «Aromàtiques», en el JSON `data`.
 2. **Registra un reg.** Recupera el token `responsable` del servici que estàs usant. Envia `POST /api/v1/parcelles/3/regs` amb `{"litres":12}`. Mostra el `201` i l’identificador del reg que retorna l’API.
-3. **Compara permís i validació.** Amb el token `altre`, el mateix `POST` obté `403`. Amb el token correcte i `{"litres":0}`, obté `422` i un error de `litres`.
-4. **Repetix en els dos frameworks.** Executa `bash comprova.sh`. El script comprova el catàleg, la documentació generada i els codis `201`, `401`, `403`, `404` i `422`. Llig també cada SQLite per confirmar que el reg correcte s’ha guardat i que els intents rebutjats no han afegit files.
+3. **Actualitza i elimina el reg.** Amb l’identificador rebut, envia `PATCH /api/v1/parcelles/3/regs/{regId}` amb `{"litres":18}` i comprova el `200`. Envia després `DELETE` a la mateixa URL i comprova el `204` sense cos.
+4. **Compara permís i validació.** Amb el token `altre`, les operacions d’escriptura obtenen `403`. Amb el token correcte i `{"litres":0}`, `POST` i `PATCH` obtenen `422` i un error de `litres`.
+5. **Repetix en els dos frameworks.** Executa `bash comprova.sh`. El script comprova el catàleg, la documentació generada, els casos correctes de `POST`, `PATCH` i `DELETE`, i els errors `401`, `403`, `404` i `422`. Llig també cada SQLite per confirmar els canvis i que els intents rebutjats no han alterat les dades.
 
 Per fer el pas 2 amb el visor, llig el token local. Substituïx `laravel` per `django` quan canvies de servidor:
 

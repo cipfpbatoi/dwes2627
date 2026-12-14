@@ -56,6 +56,12 @@ class EnterJSON(serializers.IntegerField):
 
 class RegEntradaSerializer(serializers.Serializer):
     litres = EnterJSON(min_value=1, max_value=100)
+
+
+class RegPublicSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    parcella_id = serializers.IntegerField()
+    litres = serializers.IntegerField()
 ```
 
 En `hort/views_api.py`, prepara el catàleg i la creació. `@api_view` determina quins mètodes HTTP admet cada vista. Les declaracions d’entrada, d’eixida i d’accés van davall d’eixe decorador. [Vistes de Django REST framework](https://www.django-rest-framework.org/api-guide/views/#api-policy-decorators)
@@ -77,7 +83,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from .models import Parcella, Reg
-from .serializers import ParcellaSerializer, RegEntradaSerializer
+from .serializers import ParcellaSerializer, RegEntradaSerializer, RegPublicSerializer
 
 
 class BearerAuthentication(TokenAuthentication):
@@ -113,7 +119,7 @@ def registrar_reg(request, parcella_id):
         litres=entrada.validated_data["litres"],
     )
     return Response(
-        {"data": {"id": reg.pk, "parcella_id": reg.parcella_id, "litres": reg.litres}},
+        {"data": RegPublicSerializer(reg).data},
         status=201,
     )
 ```
@@ -132,6 +138,56 @@ python manage.py drf_create_token altre
 ```
 
 Carrega els valors en l’entorn de proves. Si has de regenerar una credencial, usa `python manage.py drf_create_token -r responsable`. Les vistes web del projecte poden conservar el seu flux de sessió i CSRF.
+
+## Ampliació opcional: actualitzar i eliminar un reg
+
+Esta ampliació implementa el mateix contracte opcional que l’[exemple Laravel](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg). `PATCH` modifica només els litres i retorna el reg actualitzat amb `200`; `DELETE` l’elimina i retorna `204` sense cos. No forma part del mínim de l’exemple de l’hort.
+
+Afig la ruta del reg concret a `hort/urls_api.py`:
+
+```python
+urlpatterns = [
+    path("parcelles", views_api.cataleg),
+    path("parcelles/<int:parcella_id>/regs", views_api.registrar_reg),
+    path(
+        "parcelles/<int:parcella_id>/regs/<int:reg_id>",
+        views_api.gestionar_reg,
+    ),
+]
+```
+
+En `hort/views_api.py`, afig la vista següent. Reutilitza `RegEntradaSerializer` per validar el `PATCH` i `RegPublicSerializer` per mantindre la mateixa resposta pública que en el `POST`:
+
+```python
+@api_view(["PATCH", "DELETE"])
+@authentication_classes([BearerAuthentication])
+@permission_classes([IsAuthenticated])
+@parser_classes([JSONParser])
+@renderer_classes([JSONRenderer])
+def gestionar_reg(request, parcella_id, reg_id):
+    parcella = get_object_or_404(Parcella, pk=parcella_id)
+    if parcella.responsable_id != request.user.pk:
+        raise PermissionDenied("Només la persona responsable pot gestionar els regs.")
+
+    reg = get_object_or_404(Reg, pk=reg_id, parcella=parcella)
+    if request.method == "PATCH":
+        entrada = RegEntradaSerializer(data=request.data)
+        if not entrada.is_valid():
+            return Response({"errors": entrada.errors}, status=422)
+
+        reg.litres = entrada.validated_data["litres"]
+        reg.save(update_fields=["litres"])
+        return Response({"data": RegPublicSerializer(reg).data})
+
+    reg.delete()
+    return Response(status=204)
+```
+
+Documenta les dues operacions en drf-spectacular amb dos `@extend_schema`, un limitat a `methods=["PATCH"]` i l’altre a `methods=["DELETE"]`. Per defecte, drf-spectacular considera opcionals els camps d’un `PATCH`. Com en este contracte `litres` és l’únic camp editable i una petició buida rep `422`, la demo configura `"COMPONENT_SPLIT_PATCH": False` en `SPECTACULAR_SETTINGS` perquè l’OpenAPI també el marque com a obligatori. Conserva el valor per defecte si el teu `PATCH` admet de veritat un subconjunt opcional de camps.
+
+La [demo executable](https://github.com/cipfpbatoi/dwes2627/tree/master/exemples/api-hort-escolar/django) conté els decoradors complets, els casos d’error i una comprovació repetible per als dos mètodes.
+
+Prova el `PATCH` amb `self.client.patch(url_reg, {"litres": 18}, format="json")` i comprova el `200`, la resposta i la base de dades. Després prova el `DELETE` amb `self.client.delete(url_reg)`, comprova el `204` i confirma amb `assertFalse(Reg.objects.filter(pk=reg.pk).exists())` que la fila ja no existix. Afig també els casos `401`, `403`, `404` i `422` que corresponguen.
 
 ## Consum, proves i documentació
 
