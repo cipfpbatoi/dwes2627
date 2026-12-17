@@ -2,6 +2,9 @@
 
 Programes les rutes i la lògica en Laravel o en Django REST framework. Per documentar-les, pots generar **OpenAPI** des del codi amb Scramble o drf-spectacular, o escriure el fitxer a mà. Tria una de les dues vies. El fitxer OpenAPI descriu el contracte en YAML o JSON i els visors el convertixen en pàgines consultables al navegador. [Especificació OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html)
 
+!!! important "Requisit de la pràctica de La Roda"
+    En esta pràctica la documentació s'ha de generar des del codi: **Scramble en Laravel** o **drf-spectacular en Django REST framework**. Un OpenAPI escrit o retocat manualment no substituïx el document generat pel projecte.
+
 ## Generació des del codi
 
 Si l’API ja comença a funcionar, activa el generador del teu framework i consulta la documentació en el servidor local. En crear o modificar una ruta, torna a obrir la documentació i revisa què ha detectat.

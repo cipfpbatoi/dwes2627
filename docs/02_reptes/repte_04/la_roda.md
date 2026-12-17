@@ -6,7 +6,7 @@ La Roda és el banc del temps treballat en R3. Aina, Biel i Carla publiquen habi
 
 Ara una aplicació externa necessita consumir estes funcionalitats. Has de publicar una API que permeta consultar el catàleg, gestionar els servicis propis, consultar els intercanvis relacionats amb la persona autenticada, sol·licitar un servici i completar l'intercanvi de manera segura.
 
-Desenvolupa l'API en **Laravel**, connectada a les dades reals de La Roda. El contracte funcional que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i fer que Scramble genere la documentació a partir del teu codi.
+Desenvolupa l'API en **Laravel o Django REST framework**, connectada a les dades reals de La Roda. El contracte funcional que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i generar-ne la documentació a partir del codi amb l'eina del framework.
 
 !!! warning "Continua el treball d'R3"
     Reutilitza models, regles, autenticació, policies i servicis de domini que ja funcionen. No dupliques la lògica de cost ni la transferència de tokens dins dels controladors de l'API. La versió docent de La Roda servix per consultar el domini, però l'entrega ha de ser pròpia i defensable.
@@ -15,7 +15,7 @@ Desenvolupa l'API en **Laravel**, connectada a les dades reals de La Roda. El co
 
 La pràctica té un únic resultat final: una API completa, protegida, provada, consumida i documentada. No hi ha entregues parcials ni un ordre obligatori d'implementació. Organitza les tasques al teu ritme i fes commits menuts que permeten seguir el procés.
 
-Pots començar per les rutes que et resulten més clares, però no dones una operació per acabada fins que funcione amb BBDD real, tinga proves i aparega correctament en Scramble. Revisa sovint la documentació generada; no la deixes per al final.
+Pots començar per les rutes que et resulten més clares, però no dones una operació per acabada fins que funcione amb BBDD real, tinga proves i aparega correctament en Scramble o drf-spectacular. Revisa sovint la documentació generada; no la deixes per al final.
 
 ## Punt de partida i dades mínimes
 
@@ -68,7 +68,7 @@ Authorization: Bearer <token>
 | `POST /api/v1/serveis/{id}/intercanvis` | Autenticat, no oferent | `201` amb l'intercanvi pendent | `401`, `404`, `409` |
 | `PATCH /api/v1/intercanvis/{id}/completar` | Oferent del servici | `200` amb l'intercanvi completat | `401`, `403`, `404`, `409` |
 
-Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final. La taula fixa què ha de fer l'API, però no és la documentació que entregaràs: eixa documentació l'has de generar tu amb Scramble a partir de la implementació real.
+Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final. La taula fixa què ha de fer l'API, però no és la documentació que entregaràs: eixa documentació l'has de generar des de la implementació real amb Scramble en Laravel o drf-spectacular en Django.
 
 ## Ampliació opcional: paginació dels resultats
 
@@ -103,7 +103,7 @@ Mantín l'ordenació definida en el contracte perquè un mateix registre no salt
 
 Perquè compte com a ampliació:
 
-- documenta `page`, `per_page`, `meta` i `links` amb Scramble;
+- documenta `page`, `per_page`, `meta` i `links` amb el generador del framework;
 - prova la primera pàgina, una pàgina posterior, l'última pàgina i una pàgina buida;
 - comprova el límit de `per_page` i almenys un `422`;
 - afig al consumidor una petició que navegue entre dues pàgines;
@@ -111,30 +111,69 @@ Perquè compte com a ampliació:
 
 La paginació no compensa cap endpoint, permís, prova o documentació pendent del nucli obligatori.
 
-## Documentació generada amb Scramble
+## Documentació generada des del codi
 
-Instal·la Scramble en el projecte Laravel i mantín-lo com a dependència del projecte:
+Tria una de les dues vies segons el framework de la teua implementació. No es pot substituir per un OpenAPI escrit manualment.
 
-```bash
-composer require dedoc/scramble
-```
+=== "Laravel · Scramble"
 
-Amb l'aplicació arrancada, la documentació ha d'estar disponible en:
+    Instal·la Scramble i mantín-lo com a dependència:
 
-```text
-http://127.0.0.1:8000/docs/api
-```
+    ```bash
+    composer require dedoc/scramble
+    ```
 
-L'especificació generada es pot consultar en `/docs/api.json`. Abans d'entregar, exporta una còpia reproduïble creada per Scramble:
+    Amb l'aplicació arrancada, publica el visor en `/docs/api` i l'especificació en `/docs/api.json`. Abans d'entregar, exporta una còpia reproduïble:
 
-```bash
-mkdir -p docs
-php artisan scramble:export --path=docs/openapi.json
-```
+    ```bash
+    mkdir -p docs
+    php artisan scramble:export --path=docs/openapi.json
+    ```
 
-No escrigues ni retoques manualment `openapi.json`. Si la documentació és incompleta o incorrecta, corregix les rutes, Form Requests, API Resources, tipus de retorn, PHPDoc o atributs del codi i torna a generar-la.
+    Si el resultat és incomplet, corregix rutes, Form Requests, API Resources, tipus de retorn, PHPDoc o atributs i torna a exportar-lo.
 
-En el visor de Scramble han d'aparéixer les dotze operacions amb:
+=== "Django REST framework · drf-spectacular"
+
+    Instal·la drf-spectacular i mantín-lo en les dependències:
+
+    ```bash
+    python -m pip install drf-spectacular
+    ```
+
+    Afig `drf_spectacular` a `INSTALLED_APPS` i configura DRF:
+
+    ```python
+    REST_FRAMEWORK = {
+        "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    }
+    ```
+
+    Publica l'esquema i Swagger UI en l'`urls.py` principal:
+
+    ```python
+    from django.urls import path
+    from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+    urlpatterns += [
+        path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
+        path(
+            "api/docs/",
+            SpectacularSwaggerView.as_view(url_name="api-schema"),
+            name="api-docs",
+        ),
+    ]
+    ```
+
+    Abans d'entregar, genera i valida una còpia reproduïble:
+
+    ```bash
+    mkdir -p docs
+    python manage.py spectacular --file docs/openapi.yaml --validate
+    ```
+
+    Si el resultat és incomplet, corregix serializers, views, ViewSets, tipus i permisos. Usa `@extend_schema` només per descriure allò que no es puga inferir correctament i torna a generar el fitxer.
+
+No escrigues ni retoques manualment `docs/openapi.json` o `docs/openapi.yaml`. En el visor corresponent han d'aparéixer les dotze operacions amb:
 
 - mètode, ruta, resum i finalitat;
 - paràmetres de ruta i cos JSON, amb camps, tipus i regles;
@@ -143,7 +182,7 @@ En el visor de Scramble han d'aparéixer les dotze operacions amb:
 - autenticació Bearer en les operacions protegides i absència d'eixa exigència en les públiques;
 - exemples suficients per entendre login, publicació i intercanvis.
 
-Usa **Try it out** o un client equivalent per contrastar almenys una operació pública i una de protegida. Que una ruta aparega en Scramble no demostra que funcione: la resposta observada, les proves i la BBDD han de coincidir amb el que mostra la documentació.
+Usa **Try it out** o un client equivalent per contrastar almenys una operació pública i una de protegida. Que una ruta aparega en el visor no demostra que funcione: la resposta observada, les proves i la BBDD han de coincidir amb el que mostra la documentació.
 
 ## Autenticació i perfil
 
@@ -298,15 +337,15 @@ Documenta també el codi real que retorna el teu framework per JSON mal format i
 
 ## Requisits d'implementació
 
-- Usa Eloquent, models, migracions i API Resources de Laravel.
+- Usa l'ORM, els models, les migracions i API Resources o serializers del framework.
 - Reutilitza la calculadora de cost i el servici transaccional d'intercanvis d'R3.
 - Centralitza validació i autorització en peces adequades del framework.
 - Mantín el format `{"data": ...}` en totes les respostes correctes amb cos.
 - No acceptes identificadors d'usuari, costos, saldos o estats decidits pel client.
 - No retornes camps personals que no apareixen al contracte.
 - Fes que `401`, `403`, `404`, `409` i `422` no deixen canvis persistents.
-- Usa tokens de Sanctum o un mecanisme Bearer mantingut per Laravel.
-- Estructura el codi perquè Scramble puga deduir entrades i respostes; documenta explícitament només allò que no puga inferir correctament.
+- Usa Sanctum en Laravel o un mecanisme Bearer compatible amb Django REST framework.
+- Estructura el codi perquè Scramble o drf-spectacular puga deduir entrades i respostes; documenta explícitament només allò que no puga inferir correctament.
 
 ## Consum obligatori
 
@@ -349,7 +388,7 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 | Element | Contingut mínim |
 |---|---|
 | `README.md` | Preparació, BBDD, dades demo, arrencada, proves i consumidor. |
-| Documentació Scramble | `/docs/api` operativa i `docs/openapi.json` exportat per Scramble, sense edició manual. |
+| Documentació generada | Visor operatiu i `docs/openapi.json` amb Scramble o `docs/openapi.yaml` amb drf-spectacular, sense edició manual. |
 | Codi de l'API | Rutes, tokens, serialització, validació, policies i reutilització del domini. |
 | Proves automàtiques | Èxits, denegacions, conflictes, persistència i atomicitat. |
 | Consumidor | Flux complet amb URL i credencials configurables. |
@@ -360,8 +399,8 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 ## Definició de fet
 
 - [ ] una altra persona reconstruïx l'entorn només amb el `README.md`;
-- [ ] Scramble mostra les dotze operacions amb cossos, respostes, errors i seguretat reals;
-- [ ] `docs/openapi.json` es pot regenerar des del codi i no s'ha editat a mà;
+- [ ] Scramble o drf-spectacular mostra les dotze operacions amb cossos, respostes, errors i seguretat reals;
+- [ ] el fitxer OpenAPI entregat es pot regenerar des del codi i no s'ha editat a mà;
 - [ ] el catàleg i els intercanvis provenen de la BBDD;
 - [ ] el token determina identitat, propietat i saldo;
 - [ ] cost, oferent, sol·licitant, estat i saldos no depenen del client;
@@ -376,7 +415,8 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 ## Suport i criteris d'avaluació
 
 - [Generar la documentació amb Scramble](../../04_materials/repte_04/documentar_api_openapi.md#laravel-amb-scramble)
+- [Generar la documentació amb drf-spectacular](../../04_materials/repte_04/documentar_api_openapi.md#django-rest-framework-amb-drf-spectacular)
 - [Orientació tècnica Laravel](../../04_materials/repte_04/api_laravel.md)
 - [Orientació tècnica Django](../../04_materials/repte_04/api_django.md)
 
-Es valorarà el resultat complet: correspondència amb el contracte, control d'accés, regles de negoci, proves, consum reproduïble, documentació generada amb Scramble i capacitat d'explicar les decisions.
+Es valorarà el resultat complet: correspondència amb el contracte, control d'accés, regles de negoci, proves, consum reproduïble, documentació generada des del codi i capacitat d'explicar les decisions.

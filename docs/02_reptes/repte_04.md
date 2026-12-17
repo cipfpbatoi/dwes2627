@@ -47,7 +47,7 @@ Els tallers aporten ferramentes per treballar cada part de l’API.
 
 ## Enunciat comú: La Roda
 
-La pràctica de La Roda és un únic encàrrec integral, sense entregues parcials ni fases obligatòries. Cada persona avança al seu ritme fins a deixar implementada, protegida, provada, consumida i documentada amb Scramble l'API del banc del temps desenvolupat en R3.
+La pràctica de La Roda és un únic encàrrec integral, sense entregues parcials ni fases obligatòries. Cada persona avança al seu ritme fins a deixar implementada, protegida, provada, consumida i documentada des del codi l'API del banc del temps desenvolupat en R3. En Laravel s'usa Scramble; en Django REST framework, drf-spectacular.
 
 [Desenvolupa l'API de La Roda](repte_04/la_roda.md)
 
