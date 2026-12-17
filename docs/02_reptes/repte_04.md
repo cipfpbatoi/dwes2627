@@ -8,6 +8,17 @@ El treball continua sobre el mateix projecte i sobre el mateix encàrrec funcion
 
 El Repte 4 es qualifica en conjunt. La valoració té en compte el contracte, la implementació, la protecció, el consum i la documentació d’una mateixa API.
 
+## Dos itineraris formatius
+
+R4 es pot treballar per dos itineraris diferents. No són fases consecutives ni cal fer-los tots dos.
+
+| Itinerari | Punt de partida | Organització |
+|---|---|---|
+| **Projecte propi** | Continues l'aplicació personal desenvolupada en R3 i tries un recurs o cas d'ús real. | Cinc microreptes progressius, `R4M1`–`R4M5`, amb entrega i autocorrecció pròpies. |
+| **La Roda** | Treballes sobre el contracte comú del banc del temps. | Una pràctica integral, sense entregues parcials, que cada persona completa al seu ritme. |
+
+Seguix l'itinerari indicat pel professorat. Les evidències de La Roda no substituïxen automàticament les entregues `R4M1`–`R4M5`, ni a l'inrevés.
+
 ## Vista ràpida
 
 | Bloc | Què has de deixar fet |
@@ -25,17 +36,17 @@ El Repte 4 es qualifica en conjunt. La valoració té en compte el contracte, la
 - oblidar autenticació o permisos en punts sensibles
 - donar per bo un consum només manual o parcial
 
-## Continguts i tallers de suport
+## Itinerari 1. Microreptes sobre el projecte propi
 
-Els tallers aporten ferramentes per treballar cada part de l’API.
+En este itinerari decidixes quina funcionalitat real del teu projecte publicaràs. Cada microrepte deixa una peça verificable de la mateixa API.
 
-| Referència | Contingut | Taller relacionat |
+| Microrepte | Contingut | Taller relacionat |
 |---|---|---|
-| `R4M1` | Disseny del contracte del servei: recurs, endpoints, request/response i errors. | [MT10. Dissenyar endpoint abans de programar](../recursos/Tallers/MT10-Dissenyar-endpoint-abans-de-programar.pdf) |
-| `R4M2` | Primer endpoint funcional amb resposta estructurada i dades reals. | Sense taller específic |
-| `R4M3` | Protecció de l'API amb cas autoritzat i denegat. | [MT17. Tokens funcionals del backend](../recursos/Tallers/MT17-Tokens-funcionals-del-backend.pdf) |
-| `R4M4` | Consum real del servei amb eina, script, client o col·lecció. | [MT17. Tokens funcionals del backend](../recursos/Tallers/MT17-Tokens-funcionals-del-backend.pdf) |
-| `R4M5` | Documentació, proves, incidències i tancament cap a `R5`. | [MT11. Provar i documentar una API](../recursos/Tallers/MT11-Documentar-i-comprovar-una-API.pdf) |
+| [`R4M1`](repte_04/r4m1.md) | Disseny del contracte del servei: recurs, endpoints, request/response i errors. | [MT10. Dissenyar endpoint abans de programar](../recursos/Tallers/MT10-Dissenyar-endpoint-abans-de-programar.pdf) |
+| [`R4M2`](repte_04/r4m2.md) | Primer endpoint funcional amb resposta estructurada i dades reals. | Sense taller específic |
+| [`R4M3`](repte_04/r4m3.md) | Protecció de l'API amb cas autoritzat i denegat. | [MT17. Tokens funcionals del backend](../recursos/Tallers/MT17-Tokens-funcionals-del-backend.pdf) |
+| [`R4M4`](repte_04/r4m4.md) | Consum real del servei amb eina, script, client o col·lecció. | [MT17. Tokens funcionals del backend](../recursos/Tallers/MT17-Tokens-funcionals-del-backend.pdf) |
+| [`R4M5`](repte_04/r4m5.md) | Documentació, proves, incidències i tancament cap a `R5`. | [MT11. Provar i documentar una API](../recursos/Tallers/MT11-Documentar-i-comprovar-una-API.pdf) |
 
 ## Seqüència recomanada
 
@@ -45,7 +56,7 @@ Els tallers aporten ferramentes per treballar cada part de l’API.
 4. Consumeix el servei com si fores una tercera persona.
 5. Contrasta les proves amb el contracte, actualitza la documentació i registra les incidències.
 
-## Enunciat comú: La Roda
+## Itinerari 2. Pràctica integral de La Roda
 
 La pràctica de La Roda és un únic encàrrec integral, sense entregues parcials ni fases obligatòries. Cada persona avança al seu ritme fins a deixar implementada, protegida, provada, consumida i documentada des del codi l'API del banc del temps desenvolupat en R3. En Laravel s'usa Scramble; en Django REST framework, drf-spectacular.
 

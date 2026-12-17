@@ -26,7 +26,14 @@ nav:
           - "R3M7. Estabilització i tancament tècnic": "02_reptes/repte_03/r3m7.md"
       - "4️⃣ Repte 4":
           - "👀 Visió general": "02_reptes/repte_04.md"
-          - "🛞 Pràctica integral: API de La Roda": "02_reptes/repte_04/la_roda.md"
+          - "🧩 Itinerari 1 · Projecte propi":
+              - "R4M1. Contracte del servei": "02_reptes/repte_04/r4m1.md"
+              - "R4M2. Primer endpoint funcional": "02_reptes/repte_04/r4m2.md"
+              - "R4M3. Protecció de l'API": "02_reptes/repte_04/r4m3.md"
+              - "R4M4. Consum real del servei": "02_reptes/repte_04/r4m4.md"
+              - "R4M5. Documentació i prova": "02_reptes/repte_04/r4m5.md"
+          - "🛞 Itinerari 2 · La Roda":
+              - "Pràctica integral": "02_reptes/repte_04/la_roda.md"
       - "5️⃣ Repte 5": "02_reptes/repte_05.md"
       - "🎓 Tancament i defensa": "02_reptes/fase_final.md"
   - "📚 Guies de suport":
