@@ -70,6 +70,47 @@ Authorization: Bearer <token>
 
 Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final. La taula fixa què ha de fer l'API, però no és la documentació que entregaràs: eixa documentació l'has de generar tu amb Scramble a partir de la implementació real.
 
+## Ampliació opcional: paginació dels resultats
+
+Quan el nucli obligatori estiga complet, pots paginar els dos endpoints de col·lecció:
+
+- `GET /api/v1/serveis`;
+- `GET /api/v1/intercanvis`.
+
+Admet els paràmetres de consulta `page` i `per_page`. Usa `1` com a pàgina inicial, `15` elements per defecte i un màxim de `50` per pàgina. Un valor no enter, menor que `1` o superior al màxim obté `422`.
+
+La resposta conserva els recursos dins de `data` i afig la informació necessària per recórrer les pàgines:
+
+```json
+{
+  "data": [],
+  "meta": {
+    "current_page": 1,
+    "per_page": 15,
+    "last_page": 1,
+    "total": 0
+  },
+  "links": {
+    "first": "http://127.0.0.1:8000/api/v1/serveis?page=1",
+    "last": "http://127.0.0.1:8000/api/v1/serveis?page=1",
+    "prev": null,
+    "next": null
+  }
+}
+```
+
+Mantín l'ordenació definida en el contracte perquè un mateix registre no salte entre pàgines. En els intercanvis, filtra primer els registres relacionats amb la persona autenticada i pagina després: la paginació no pot revelar intercanvis d'altres membres.
+
+Perquè compte com a ampliació:
+
+- documenta `page`, `per_page`, `meta` i `links` amb Scramble;
+- prova la primera pàgina, una pàgina posterior, l'última pàgina i una pàgina buida;
+- comprova el límit de `per_page` i almenys un `422`;
+- afig al consumidor una petició que navegue entre dues pàgines;
+- explica en el `README.md` els valors per defecte i el màxim admés.
+
+La paginació no compensa cap endpoint, permís, prova o documentació pendent del nucli obligatori.
+
 ## Documentació generada amb Scramble
 
 Instal·la Scramble en el projecte Laravel i mantín-lo com a dependència del projecte:
