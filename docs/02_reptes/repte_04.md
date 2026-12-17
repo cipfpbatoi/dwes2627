@@ -45,9 +45,9 @@ Els tallers aporten ferramentes per treballar cada part de l’API.
 4. Consumeix el servei com si fores una tercera persona.
 5. Contrasta les proves amb el contracte, actualitza la documentació i registra les incidències.
 
-## Enunciat guiat: La Roda
+## Enunciat comú: La Roda
 
-Si treballes sobre el cas comú de La Roda, tens un encàrrec complet amb dades mínimes, contracte d'endpoints, autenticació, proves i lliurables. Seguix les mateixes cinc fases d'R4 i publica per API el banc del temps desenvolupat en R3.
+La pràctica de La Roda és un únic encàrrec integral, sense entregues parcials ni fases obligatòries. Cada persona avança al seu ritme fins a deixar implementada, protegida, provada, consumida i documentada amb Scramble l'API del banc del temps desenvolupat en R3.
 
 [Desenvolupa l'API de La Roda](repte_04/la_roda.md)
 

@@ -1,4 +1,4 @@
-# Pràctica guiada del Repte 4. API de La Roda
+# Pràctica integral del Repte 4. API de La Roda
 
 ## L'encàrrec
 
@@ -6,22 +6,16 @@ La Roda és el banc del temps treballat en R3. Aina, Biel i Carla publiquen habi
 
 Ara una aplicació externa necessita consumir estes funcionalitats. Has de publicar una API que permeta consultar el catàleg, gestionar els servicis propis, consultar els intercanvis relacionats amb la persona autenticada, sol·licitar un servici i completar l'intercanvi de manera segura.
 
-Desenvolupa l'API en **Laravel o Django REST framework**, connectada a les dades reals de La Roda. El contracte que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i documentar el comportament real.
+Desenvolupa l'API en **Laravel**, connectada a les dades reals de La Roda. El contracte funcional que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i fer que Scramble genere la documentació a partir del teu codi.
 
 !!! warning "Continua el treball d'R3"
     Reutilitza models, regles, autenticació, policies i servicis de domini que ja funcionen. No dupliques la lògica de cost ni la transferència de tokens dins dels controladors de l'API. La versió docent de La Roda servix per consultar el domini, però l'entrega ha de ser pròpia i defensable.
 
-## Què construiràs en cada fase
+## Organització del treball
 
-| Fase equivalent | Treball sobre La Roda | Resultat observable |
-|---|---|---|
-| `R4M1` · Contracte | Llig el contracte, representa'l en OpenAPI i prepara dades i casos de prova. | `docs/openapi.yaml` o documentació equivalent, enllaçada des del `README.md`. |
-| `R4M2` · Primers endpoints | Implementa el catàleg i el detall públics amb dades reals i respostes serialitzades. | `GET /serveis` i `GET /serveis/{id}`, amb llista buida i `404`. |
-| `R4M3` · Protecció | Implementa tokens, perfil, manteniment de servicis i flux d'intercanvis amb permisos. | Casos autoritzats i errors `401`, `403`, `404`, `409` i `422`. |
-| `R4M4` · Consum | Crea un script, una col·lecció o un client que use el flux complet. | Consum repetible des del catàleg fins a la transferència de tokens. |
-| `R4M5` · Documentació i prova | Contrasta contracte i servei, completa les proves i documenta incidències. | Una altra persona pot arrancar, autenticar-se, consumir i verificar l'API. |
+La pràctica té un únic resultat final: una API completa, protegida, provada, consumida i documentada. No hi ha entregues parcials ni un ordre obligatori d'implementació. Organitza les tasques al teu ritme i fes commits menuts que permeten seguir el procés.
 
-No cal fer cinc projectes. Treballaràs sobre **una única API**, que creixerà durant les cinc fases.
+Pots començar per les rutes que et resulten més clares, però no dones una operació per acabada fins que funcione amb BBDD real, tinga proves i aparega correctament en Scramble. Revisa sovint la documentació generada; no la deixes per al final.
 
 ## Punt de partida i dades mínimes
 
@@ -74,9 +68,41 @@ Authorization: Bearer <token>
 | `POST /api/v1/serveis/{id}/intercanvis` | Autenticat, no oferent | `201` amb l'intercanvi pendent | `401`, `404`, `409` |
 | `PATCH /api/v1/intercanvis/{id}/completar` | Oferent del servici | `200` amb l'intercanvi completat | `401`, `403`, `404`, `409` |
 
-Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final.
+Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final. La taula fixa què ha de fer l'API, però no és la documentació que entregaràs: eixa documentació l'has de generar tu amb Scramble a partir de la implementació real.
 
-Pots [descarregar el contracte obligatori en OpenAPI](openapi-la-roda.yaml). Usa'l com a especificació de partida, adapta la URL del servidor i contrasta'l amb la documentació generada pel teu codi.
+## Documentació generada amb Scramble
+
+Instal·la Scramble en el projecte Laravel i mantín-lo com a dependència del projecte:
+
+```bash
+composer require dedoc/scramble
+```
+
+Amb l'aplicació arrancada, la documentació ha d'estar disponible en:
+
+```text
+http://127.0.0.1:8000/docs/api
+```
+
+L'especificació generada es pot consultar en `/docs/api.json`. Abans d'entregar, exporta una còpia reproduïble creada per Scramble:
+
+```bash
+mkdir -p docs
+php artisan scramble:export --path=docs/openapi.json
+```
+
+No escrigues ni retoques manualment `openapi.json`. Si la documentació és incompleta o incorrecta, corregix les rutes, Form Requests, API Resources, tipus de retorn, PHPDoc o atributs del codi i torna a generar-la.
+
+En el visor de Scramble han d'aparéixer les dotze operacions amb:
+
+- mètode, ruta, resum i finalitat;
+- paràmetres de ruta i cos JSON, amb camps, tipus i regles;
+- resposta correcta amb el codi i l'esquema reals;
+- errors `401`, `403`, `404`, `409` i `422` que corresponguen;
+- autenticació Bearer en les operacions protegides i absència d'eixa exigència en les públiques;
+- exemples suficients per entendre login, publicació i intercanvis.
+
+Usa **Try it out** o un client equivalent per contrastar almenys una operació pública i una de protegida. Que una ruta aparega en Scramble no demostra que funcione: la resposta observada, les proves i la BBDD han de coincidir amb el que mostra la documentació.
 
 ## Autenticació i perfil
 
@@ -231,14 +257,15 @@ Documenta també el codi real que retorna el teu framework per JSON mal format i
 
 ## Requisits d'implementació
 
-- Usa ORM, models, migracions i serialitzadors o API Resources del framework.
+- Usa Eloquent, models, migracions i API Resources de Laravel.
 - Reutilitza la calculadora de cost i el servici transaccional d'intercanvis d'R3.
 - Centralitza validació i autorització en peces adequades del framework.
 - Mantín el format `{"data": ...}` en totes les respostes correctes amb cos.
 - No acceptes identificadors d'usuari, costos, saldos o estats decidits pel client.
 - No retornes camps personals que no apareixen al contracte.
 - Fes que `401`, `403`, `404`, `409` i `422` no deixen canvis persistents.
-- Usa tokens mantinguts pel framework, com Sanctum o un mecanisme Bearer equivalent.
+- Usa tokens de Sanctum o un mecanisme Bearer mantingut per Laravel.
+- Estructura el codi perquè Scramble puga deduir entrades i respostes; documenta explícitament només allò que no puga inferir correctament.
 
 ## Consum obligatori
 
@@ -281,7 +308,7 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 | Element | Contingut mínim |
 |---|---|
 | `README.md` | Preparació, BBDD, dades demo, arrencada, proves i consumidor. |
-| `docs/openapi.yaml` | Les dotze operacions, esquemes, seguretat, exemples i errors reals. |
+| Documentació Scramble | `/docs/api` operativa i `docs/openapi.json` exportat per Scramble, sense edició manual. |
 | Codi de l'API | Rutes, tokens, serialització, validació, policies i reutilització del domini. |
 | Proves automàtiques | Èxits, denegacions, conflictes, persistència i atomicitat. |
 | Consumidor | Flux complet amb URL i credencials configurables. |
@@ -292,7 +319,8 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 ## Definició de fet
 
 - [ ] una altra persona reconstruïx l'entorn només amb el `README.md`;
-- [ ] l'OpenAPI coincidix amb rutes, cossos, codis i permisos reals;
+- [ ] Scramble mostra les dotze operacions amb cossos, respostes, errors i seguretat reals;
+- [ ] `docs/openapi.json` es pot regenerar des del codi i no s'ha editat a mà;
 - [ ] el catàleg i els intercanvis provenen de la BBDD;
 - [ ] el token determina identitat, propietat i saldo;
 - [ ] cost, oferent, sol·licitant, estat i saldos no depenen del client;
@@ -308,8 +336,7 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 
 - [Versió final de La Roda en R3](https://github.com/batoi-dwes-2026/microreptes-c-igomis/tree/r3m7/r3)
 - [Cas pràctic de La Roda](../../04_materials/repte_03/preguntes_practica_control.md)
-- [Documentar una API amb OpenAPI](../../04_materials/repte_04/documentar_api_openapi.md)
+- [Generar la documentació amb Scramble](../../04_materials/repte_04/documentar_api_openapi.md#laravel-amb-scramble)
 - [Orientació tècnica Laravel](../../04_materials/repte_04/api_laravel.md)
-- [Orientació tècnica Django](../../04_materials/repte_04/api_django.md)
 
-La pràctica es revisa amb les mateixes guies d'avaluació del Repte 4: [R4M1](../../03_com_s_avalua/rubriques/r4m1.md), [R4M2](../../03_com_s_avalua/rubriques/r4m2.md), [R4M3](../../03_com_s_avalua/rubriques/r4m3.md), [R4M4](../../03_com_s_avalua/rubriques/r4m4.md) i [R4M5](../../03_com_s_avalua/rubriques/r4m5.md).
+Es valorarà el resultat complet: correspondència amb el contracte, control d'accés, regles de negoci, proves, consum reproduïble, documentació generada amb Scramble i capacitat d'explicar les decisions.

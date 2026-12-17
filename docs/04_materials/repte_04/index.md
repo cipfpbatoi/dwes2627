@@ -3,7 +3,7 @@
 | Necessite... | Recurs |
 |---|---|
 | veure l'enunciat | [Repte 4](../../02_reptes/repte_04.md) |
-| fer la pràctica guiada de La Roda | [Enunciat de l'API de La Roda](../../02_reptes/repte_04/la_roda.md) |
+| fer la pràctica integral de La Roda | [Enunciat de l'API de La Roda](../../02_reptes/repte_04/la_roda.md) |
 | entendre i desenvolupar una API de principi a fi | [Apunts del Repte 4 amb Laravel o Django](api_hort_escolar.md) |
 | descarregar i executar la demo completa | [Repositori independent de l’hort escolar](https://github.com/cipfpbatoi/api-hort-escolar) |
 | comparar serialització manual i API Resources en Laravel | [Resposta manual](api_laravel.md#primer-pas-resposta-manual-sense-api-resources) · [API Resources](api_laravel.md#segon-pas-serialitzacio-amb-api-resources) |
