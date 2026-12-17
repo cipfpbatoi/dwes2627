@@ -8,7 +8,9 @@
 | descarregar i executar la demo completa | [Repositori independent de l’hort escolar](https://github.com/cipfpbatoi/api-hort-escolar) |
 | comparar serialització manual i API Resources en Laravel | [Resposta manual](api_laravel.md#primer-pas-resposta-manual-sense-api-resources) · [API Resources](api_laravel.md#segon-pas-serialitzacio-amb-api-resources) |
 | veure exemples de `PATCH` i `DELETE` | [Laravel](api_laravel.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg) · [Django](api_django.md#ampliacio-opcional-actualitzar-i-eliminar-un-reg) |
-| documentar l’API mentre la desenvolupe | [Guia d’OpenAPI](documentar_api_openapi.md) · [Fitxer YAML d’exemple](openapi-hort-escolar.yaml) |
+| generar la documentació en Laravel | [Scramble](documentar_api_openapi.md#laravel-amb-scramble) |
+| generar la documentació en Django | [drf-spectacular](documentar_api_openapi.md#django-rest-framework-amb-drf-spectacular) |
+| consultar altres opcions d’OpenAPI | [Guia completa](documentar_api_openapi.md) · [Fitxer YAML d’exemple](openapi-hort-escolar.yaml) |
 | executar els exemples dels dos frameworks | [Demo de l’API de l’hort escolar](demo_api_hort_escolar.md) |
 | revisar els criteris que es valoren en el repte | [Guies d’avaluació de R4](../../03_com_s_avalua/rubriques/index.md#repte-4) |
 | comprovar el tancament de R4 | [Checklist de R4](#checklist-de-r4) |
