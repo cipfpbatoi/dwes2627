@@ -24,7 +24,9 @@ nav:
           - "R3M5. Autenticació i autorització": "02_reptes/repte_03/r3m5.md"
           - "R3M6. Esdeveniments i correu": "02_reptes/repte_03/r3m6.md"
           - "R3M7. Estabilització i tancament tècnic": "02_reptes/repte_03/r3m7.md"
-      - "4️⃣ Repte 4": "02_reptes/repte_04.md"
+      - "4️⃣ Repte 4":
+          - "👀 Visió general": "02_reptes/repte_04.md"
+          - "🌱 Pràctica: API de l'hort escolar": "02_reptes/repte_04/hort_escolar.md"
       - "5️⃣ Repte 5": "02_reptes/repte_05.md"
       - "🎓 Tancament i defensa": "02_reptes/fase_final.md"
   - "📚 Guies de suport":

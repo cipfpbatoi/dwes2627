@@ -45,6 +45,12 @@ Els tallers aporten ferramentes per treballar cada part de l’API.
 4. Consumeix el servei com si fores una tercera persona.
 5. Contrasta les proves amb el contracte, actualitza la documentació i registra les incidències.
 
+## Enunciat guiat: hort escolar
+
+Si treballes sobre el cas comú de l'hort escolar, tens un encàrrec complet amb dades mínimes, contracte d'endpoints, autenticació, proves i lliurables. Seguix les mateixes cinc fases d'R4, però implementa el contracte proporcionat en lloc de definir un domini propi.
+
+[Desenvolupa l'API de l'hort escolar](repte_04/hort_escolar.md)
+
 En les guies de suport tens el recorregut complet amb conceptes, OpenAPI, codi i proves per als dos frameworks. [Apunts del Repte 4 amb Laravel o Django](../04_materials/repte_04/api_hort_escolar.md)
 
 Guies d'avaluació:
