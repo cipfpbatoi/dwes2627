@@ -2,7 +2,7 @@
 
 ## L'encàrrec
 
-El centre necessita una API perquè qualsevol aplicació puga consultar les parcel·les de l'hort i perquè la persona responsable de cada parcel·la puga registrar-ne els regs.
+El centre necessita una API perquè qualsevol aplicació puga consultar les parcel·les de l'hort i perquè la persona responsable de cada parcel·la puga consultar-ne l'historial i gestionar-ne els regs.
 
 Has de desenvolupar esta API en **Laravel o Django REST framework**, connectada a una base de dades real del projecte. També has de protegir les operacions sensibles, consumir el servei des de fora del backend i publicar una documentació que una altra persona puga seguir sense mirar el teu codi.
 
@@ -16,8 +16,8 @@ Esta pràctica recorre el mateix procés que els cinc microreptes d'R4, però am
 | Fase equivalent | Treball sobre l'hort | Resultat observable |
 |---|---|---|
 | `R4M1` · Contracte | Llig el contracte, representa'l en OpenAPI i prepara les dades i els casos de prova. | `docs/openapi.yaml` o documentació equivalent, enllaçada des del `README.md`. |
-| `R4M2` · Primer endpoint | Implementa el catàleg públic amb dades reals i una resposta serialitzada. | `GET` amb dades de BBDD, cas amb dades i cas buit. |
-| `R4M3` · Protecció | Implementa login, logout, el `POST` de registre, token Bearer i el permís de responsable. | Creació autoritzada i errors `401`, `403`, `404` i `422` comprovats. |
+| `R4M2` · Primers endpoints | Implementa el catàleg i el detall públics amb dades reals i respostes serialitzades. | Dos `GET` amb dades de BBDD, cas amb dades, cas buit i `404`. |
+| `R4M3` · Protecció | Implementa login, logout, historial i manteniment de regs amb token Bearer i permís de responsable. | Lectura, creació, canvi i eliminació autoritzats, amb `401`, `403`, `404` i `422`. |
 | `R4M4` · Consum | Crea un script, una col·lecció o un client que use l'API. | Consum repetible amb un cas correcte i casos d'error. |
 | `R4M5` · Documentació i prova | Contrasta el contracte amb el servei, completa les proves i documenta incidències. | Una altra persona pot arrancar, autenticar-se, consumir i verificar l'API. |
 
@@ -63,9 +63,13 @@ Authorization: Bearer <token>
 | `POST /api/v1/login` | Públic | `email`, `password` | `200` i token dins de `data` | `401`, `422` |
 | `POST /api/v1/logout` | Autenticat | Sense cos | `204`, sense cos, i token revocat | `401` |
 | `GET /api/v1/parcelles` | Públic | Sense cos | `200` i llista dins de `data` | — |
+| `GET /api/v1/parcelles/{id}` | Públic | Identificador a l'URL | `200` i parcel·la dins de `data` | `404` |
+| `GET /api/v1/parcelles/{id}/regs` | Responsable de la parcel·la | Identificador a l'URL | `200` i historial dins de `data` | `401`, `403`, `404` |
 | `POST /api/v1/parcelles/{id}/regs` | Responsable de la parcel·la | `litres`, enter de l'1 al 100 | `201` i reg creat dins de `data` | `401`, `403`, `404`, `422` |
+| `PATCH /api/v1/parcelles/{parcellaId}/regs/{regId}` | Responsable de la parcel·la | `litres`, enter de l'1 al 100 | `200` i reg actualitzat dins de `data` | `401`, `403`, `404`, `422` |
+| `DELETE /api/v1/parcelles/{parcellaId}/regs/{regId}` | Responsable de la parcel·la | Identificadors a l'URL | `204`, sense cos | `401`, `403`, `404` |
 
-Les quatre operacions de la taula són el **mínim obligatori**. Escriu les rutes sense barra final.
+Les huit operacions de la taula són el **mínim obligatori**. Escriu les rutes sense barra final.
 
 ### Inici i tancament de sessió
 
@@ -116,7 +120,34 @@ Si no hi ha parcel·les, la resposta continua sent `200`:
 
 La resposta s'ha de construir a partir de la base de dades. No és vàlid retornar un JSON escrit directament al controlador o a la vista.
 
-Els identificadors `3`, `7` i `21` dels exemples no són valors obligatoris. Usa els que assigne la teua BBDD i fes que el consumidor obtinga o configure un identificador real abans de registrar el reg.
+`GET /api/v1/parcelles/3` retorna una única parcel·la amb el mateix esquema:
+
+```json
+{"data":{"id":3,"nom":"Aromàtiques"}}
+```
+
+Si l'identificador no existix, retorna `404`. Els identificadors `3`, `7` i `21` dels exemples no són valors obligatoris. Usa els que assigne la teua BBDD i fes que el consumidor obtinga o configure un identificador real abans de consultar l'historial o registrar el reg.
+
+### Historial protegit de regs
+
+`GET /api/v1/parcelles/3/regs` només es pot consultar amb el token de la persona responsable. Retorna els regs del més recent al més antic; si dos registres tenen la mateixa data, ordena'ls per `id` descendent.
+
+Resposta `200 OK`:
+
+```json
+{
+  "data": [
+    {
+      "id": 21,
+      "parcella_id": 3,
+      "litres": 12,
+      "registrat_el": "2026-12-17T09:30:00Z"
+    }
+  ]
+}
+```
+
+Una parcel·la sense regs retorna `200` amb `{"data":[]}`. Una petició sense credencial obté `401`; una persona autenticada que no gestiona la parcel·la obté `403`; i una parcel·la inexistent obté `404`. L'historial no exposa `usuari_id` ni dades personals.
 
 ### Registre d'un reg
 
@@ -133,7 +164,8 @@ Resposta `201 Created`:
   "data": {
     "id": 21,
     "parcella_id": 3,
-    "litres": 12
+    "litres": 12,
+    "registrat_el": "2026-12-17T09:30:00Z"
   }
 }
 ```
@@ -149,14 +181,26 @@ El servidor ha de:
 
 El client **no envia** `usuari_id`, `responsable_id` ni `parcella_id` en el cos. Ignorar o confiar en eixos camps permetria registrar dades amb una identitat falsa.
 
+### Modificació i eliminació d'un reg
+
+`PATCH /api/v1/parcelles/3/regs/21` rep el mateix cos validat que l'alta:
+
+```json
+{"litres": 18}
+```
+
+Retorna `200` amb el reg complet actualitzat dins de `data`. `DELETE /api/v1/parcelles/3/regs/21` elimina el reg i retorna `204` sense cos.
+
+En les dues operacions, la parcel·la ha d'existir, l'usuari n'ha de ser responsable i el reg ha de pertànyer a la parcel·la indicada en l'URL. Si el reg existix en una altra parcel·la, tracta'l com a `404` en esta ruta. Cap dels dos endpoints permet canviar `parcella_id`, `usuari_id` ni la data de registre.
+
 ### Significat dels errors
 
 | Estat | Situació | Efecte sobre la BBDD |
 |---|---|---|
-| `401 Unauthorized` | No hi ha token, és invàlid o està revocat. | No es crea cap reg. |
-| `403 Forbidden` | El token és vàlid, però correspon a una persona que no gestiona la parcel·la. | No es crea cap reg. |
-| `404 Not Found` | La petició està autenticada, però la parcel·la no existix. | No es crea cap reg. |
-| `422 Unprocessable Content` | `litres` falta, no és enter o queda fora del rang 1–100. | No es crea cap reg. |
+| `401 Unauthorized` | No hi ha token, és invàlid o està revocat. | No es crea, modifica ni elimina cap reg. |
+| `403 Forbidden` | El token és vàlid, però correspon a una persona que no gestiona la parcel·la. | No es crea, modifica ni elimina cap reg. |
+| `404 Not Found` | La parcel·la o el reg de la ruta no existix. | No es crea, modifica ni elimina cap reg. |
+| `422 Unprocessable Content` | `litres` falta, no és enter o queda fora del rang 1–100. | No es crea ni modifica cap reg. |
 
 En un `422`, els errors de camp han d'estar dins d'un objecte `errors`. Per exemple:
 
@@ -170,18 +214,11 @@ En un `422`, els errors de camp han d'estar dins d'un objecte `errors`. Per exem
 
 El framework pot afegir un `message` o usar `detail` en altres errors. Documenta el format que retorna realment la teua implementació. Tracta també el JSON mal format i un `Content-Type` no admés amb un codi `4xx` coherent, i incorpora el comportament observat a l'OpenAPI.
 
-### Ampliació opcional: manteniment dels regs
+### Ampliacions opcionals
 
-Quan el mínim obligatori funcione i estiga provat, pots completar el cicle del recurs:
+Quan les huit operacions obligatòries funcionen i estiguen provades, pots afegir paginació o filtres per data a l'historial, un endpoint per consultar un reg individual o recursos nous com cultius i tasques. Documenta qualsevol ampliació amb el mateix nivell de precisió i sense canviar el contracte obligatori.
 
-| Mètode i ruta | Accés | Entrada | Èxit | Errors previstos |
-|---|---|---|---|---|
-| `PATCH /api/v1/parcelles/{parcellaId}/regs/{regId}` | Responsable de la parcel·la | `litres`, enter de l'1 al 100 | `200` i reg actualitzat | `401`, `403`, `404`, `422` |
-| `DELETE /api/v1/parcelles/{parcellaId}/regs/{regId}` | Responsable de la parcel·la | Sense cos | `204`, sense cos | `401`, `403`, `404` |
-
-El reg indicat ha de pertànyer a la parcel·la de la ruta. Esta ampliació no substituïx cap endpoint ni cap evidència del mínim.
-
-Pots consultar el [contracte complet de referència en OpenAPI](../../04_materials/repte_04/openapi-hort-escolar.yaml). Inclou el mínim i l'ampliació; adapta la URL del servidor i conserva en la teua entrega només les operacions que realment hages implementat.
+Pots [descarregar el contracte obligatori en OpenAPI](openapi-hort-escolar.yaml). És l'especificació de partida: adapta la URL del servidor i contrasta-la amb la documentació generada pel teu codi.
 
 ## Requisits d'implementació
 
@@ -208,15 +245,19 @@ Prepara un consumidor reproduïble amb una d'estes opcions:
 El consumidor ha de permetre canviar la URL base i les credencials sense editar el codi principal. Ha d'executar, com a mínim:
 
 1. catàleg públic correcte;
-2. login correcte i obtenció del token;
-3. registre autoritzat amb `201`;
-4. intent sense token amb `401`;
-5. intent amb l'altre usuari amb `403`;
-6. litres invàlids amb `422`;
-7. parcel·la inexistent amb `404`;
-8. logout amb `204` i reutilització del token revocat amb `401`.
+2. detall públic correcte i parcel·la inexistent amb `404`;
+3. login correcte i obtenció del token;
+4. historial autoritzat amb `200`;
+5. registre autoritzat amb `201`;
+6. actualització del reg creat amb `200`;
+7. eliminació del reg amb `204`;
+8. intent sense token amb `401`;
+9. intent amb l'altre usuari amb `403`;
+10. litres invàlids amb `422`;
+11. reg o parcel·la inexistent amb `404`;
+12. logout amb `204` i reutilització del token revocat amb `401`.
 
-El consumidor ha de comprovar els codis i llegir el JSON; no és suficient guardar huit captures manuals. No publiques els tokens en el repositori ni en les evidències.
+El consumidor ha de comprovar els codis i llegir el JSON; no és suficient guardar captures manuals. Conserva l'identificador retornat pel `POST` per usar-lo en el `PATCH` i el `DELETE`. No publiques els tokens en el repositori ni en les evidències.
 
 ## Proves mínimes
 
@@ -229,11 +270,18 @@ Automatitza les comprovacions importants amb les ferramentes del framework. En l
 | Logout | `204` i el token revocat obté `401` després. |
 | Catàleg amb dades | `200`, ordre per `id`, embolcall `data` i només camps públics. |
 | Catàleg buit | `200` i `data: []`. |
+| Detall de parcel·la | `200` amb una parcel·la real i `404` amb un identificador absent. |
+| Historial | `200`, ordre descendent, dates ISO 8601 i `data: []` quan no hi ha regs. |
 | Reg correcte | `201`, identificador retornat i fila amb parcel·la, usuari i litres correctes. |
 | Sense credencial | `401` i el recompte de regs no canvia. |
 | Sense permís | `403` i el recompte de regs no canvia. |
 | Parcel·la inexistent | `404` i el recompte de regs no canvia. |
 | Litres invàlids | Prova `0`, `101` i `"12"`: `422`, `errors.litres` i cap fila nova. |
+| Actualització correcta | `200`, resposta actualitzada i canvi persistent en la mateixa fila. |
+| Actualització rebutjada | `401`, `403`, `404` o `422`, segons el cas, i fila sense canvis. |
+| Eliminació correcta | `204` i fila eliminada. |
+| Eliminació rebutjada | `401`, `403` o `404` i fila conservada. |
+| Reg d'una altra parcel·la | `404` en `PATCH` i `DELETE`, sense canviar ni eliminar la fila. |
 
 Les proves han de preparar les seues pròpies dades o partir d'un estat reproduïble. No han de dependre de l'ordre en què les executes.
 
@@ -262,7 +310,9 @@ Abans d'entregar, comprova que:
 - [ ] l'OpenAPI coincidix amb les rutes, els cossos, els codis i la seguretat reals;
 - [ ] el catàleg prové de la BBDD i no d'un JSON fix;
 - [ ] el token identifica l'usuari i el logout el revoca;
-- [ ] només el responsable pot registrar un reg;
+- [ ] el detall i l'historial respecten els camps, l'ordre i els errors del contracte;
+- [ ] només el responsable pot consultar, registrar, modificar i eliminar els regs;
+- [ ] el `PATCH` i el `DELETE` comproven que el reg pertany a la parcel·la de l'URL;
 - [ ] cap cas rebutjat modifica la BBDD;
 - [ ] el consumidor comprova èxits i errors de manera repetible;
 - [ ] les proves automàtiques passen des d'un estat net;
@@ -277,6 +327,6 @@ Per implementar i contrastar el treball, tens estos recursos:
 - [Documentar l'API amb OpenAPI](../../04_materials/repte_04/documentar_api_openapi.md)
 - [Itinerari Laravel](../../04_materials/repte_04/api_laravel.md)
 - [Itinerari Django](../../04_materials/repte_04/api_django.md)
-- [Demo executable per comparar després](../../04_materials/repte_04/demo_api_hort_escolar.md)
+- [Demo executable per comparar els endpoints comuns](../../04_materials/repte_04/demo_api_hort_escolar.md)
 
 La pràctica es revisa amb les mateixes guies d'avaluació del Repte 4: [R4M1](../../03_com_s_avalua/rubriques/r4m1.md), [R4M2](../../03_com_s_avalua/rubriques/r4m2.md), [R4M3](../../03_com_s_avalua/rubriques/r4m3.md), [R4M4](../../03_com_s_avalua/rubriques/r4m4.md) i [R4M5](../../03_com_s_avalua/rubriques/r4m5.md).
