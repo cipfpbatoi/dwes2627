@@ -375,9 +375,8 @@ Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues prò
 
 ## Suport i criteris d'avaluació
 
-- [Versió final de La Roda en R3](https://github.com/batoi-dwes-2026/microreptes-c-igomis/tree/r3m7/r3)
-- [Cas pràctic de La Roda](../../04_materials/repte_03/preguntes_practica_control.md)
 - [Generar la documentació amb Scramble](../../04_materials/repte_04/documentar_api_openapi.md#laravel-amb-scramble)
 - [Orientació tècnica Laravel](../../04_materials/repte_04/api_laravel.md)
+- [Orientació tècnica Django](../../04_materials/repte_04/api_django.md)
 
 Es valorarà el resultat complet: correspondència amb el contracte, control d'accés, regles de negoci, proves, consum reproduïble, documentació generada amb Scramble i capacitat d'explicar les decisions.
