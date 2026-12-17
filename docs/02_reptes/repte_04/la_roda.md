@@ -1,0 +1,315 @@
+# Pràctica guiada del Repte 4. API de La Roda
+
+## L'encàrrec
+
+La Roda és el banc del temps treballat en R3. Aina, Biel i Carla publiquen habilitats, sol·liciten servicis i transferixen tokens quan un intercanvi es completa.
+
+Ara una aplicació externa necessita consumir estes funcionalitats. Has de publicar una API que permeta consultar el catàleg, gestionar els servicis propis, consultar els intercanvis relacionats amb la persona autenticada, sol·licitar un servici i completar l'intercanvi de manera segura.
+
+Desenvolupa l'API en **Laravel o Django REST framework**, connectada a les dades reals de La Roda. El contracte que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i documentar el comportament real.
+
+!!! warning "Continua el treball d'R3"
+    Reutilitza models, regles, autenticació, policies i servicis de domini que ja funcionen. No dupliques la lògica de cost ni la transferència de tokens dins dels controladors de l'API. La versió docent de La Roda servix per consultar el domini, però l'entrega ha de ser pròpia i defensable.
+
+## Què construiràs en cada fase
+
+| Fase equivalent | Treball sobre La Roda | Resultat observable |
+|---|---|---|
+| `R4M1` · Contracte | Llig el contracte, representa'l en OpenAPI i prepara dades i casos de prova. | `docs/openapi.yaml` o documentació equivalent, enllaçada des del `README.md`. |
+| `R4M2` · Primers endpoints | Implementa el catàleg i el detall públics amb dades reals i respostes serialitzades. | `GET /serveis` i `GET /serveis/{id}`, amb llista buida i `404`. |
+| `R4M3` · Protecció | Implementa tokens, perfil, manteniment de servicis i flux d'intercanvis amb permisos. | Casos autoritzats i errors `401`, `403`, `404`, `409` i `422`. |
+| `R4M4` · Consum | Crea un script, una col·lecció o un client que use el flux complet. | Consum repetible des del catàleg fins a la transferència de tokens. |
+| `R4M5` · Documentació i prova | Contrasta contracte i servei, completa les proves i documenta incidències. | Una altra persona pot arrancar, autenticar-se, consumir i verificar l'API. |
+
+No cal fer cinc projectes. Treballaràs sobre **una única API**, que creixerà durant les cinc fases.
+
+## Punt de partida i dades mínimes
+
+L'API reutilitza estes entitats persistents d'R3:
+
+| Entitat | Camps rellevants | Regla principal |
+|---|---|---|
+| Usuari | `id`, nom, email, contrasenya i `saldo_tokens` | La identitat sempre ix del token. |
+| Servici | `id`, oferent, títol, descripció, categoria, duració, cost i `actiu` | El cost el calcula el servidor a partir de la duració. |
+| Intercanvi | `id`, servici, sol·licitant, estat i data de finalització | Naix `pendent`; en completar-se transferix tokens de manera atòmica. |
+
+Prepara migracions i dades demo reproduïbles. Com a mínim:
+
+| Nom | Correu | Contrasenya local | Saldo inicial |
+|---|---|---|---:|
+| Aina | `aina@example.test` | `demo-password` | 3 |
+| Biel | `biel@example.test` | `demo-password` | 2 |
+| Carla | `carla@example.test` | `demo-password` | 1 |
+
+Carrega també un servici actiu de cada persona. Les credencials són didàctiques i exclusives de l'entorn local. No versions cap contrasenya real, token generat ni fitxer `.env` amb secrets.
+
+## Contracte obligatori de l'API
+
+La URL base és:
+
+```text
+/api/v1
+```
+
+Totes les peticions envien `Accept: application/json`. Les peticions amb cos envien també `Content-Type: application/json`. Les operacions protegides reben:
+
+```http
+Authorization: Bearer <token>
+```
+
+### Mapa d'operacions
+
+| Mètode i ruta | Accés | Èxit | Errors previstos |
+|---|---|---|---|
+| `POST /api/v1/login` | Públic | `200` i token dins de `data` | `401`, `422` |
+| `POST /api/v1/logout` | Autenticat | `204`, sense cos, i token revocat | `401` |
+| `GET /api/v1/me` | Autenticat | `200` amb identitat i saldo | `401` |
+| `GET /api/v1/serveis` | Públic | `200` amb servicis actius dins de `data` | — |
+| `GET /api/v1/serveis/{id}` | Públic | `200` amb un servici actiu | `404` |
+| `POST /api/v1/serveis` | Autenticat | `201` amb el servici publicat | `401`, `422` |
+| `PATCH /api/v1/serveis/{id}` | Oferent del servici | `200` amb el servici actualitzat | `401`, `403`, `404`, `422` |
+| `DELETE /api/v1/serveis/{id}` | Oferent del servici | `204`, sense cos | `401`, `403`, `404`, `409` |
+| `GET /api/v1/intercanvis` | Autenticat | `200` amb els intercanvis relacionats | `401` |
+| `GET /api/v1/intercanvis/{id}` | Sol·licitant o oferent | `200` amb l'intercanvi | `401`, `403`, `404` |
+| `POST /api/v1/serveis/{id}/intercanvis` | Autenticat, no oferent | `201` amb l'intercanvi pendent | `401`, `404`, `409` |
+| `PATCH /api/v1/intercanvis/{id}/completar` | Oferent del servici | `200` amb l'intercanvi completat | `401`, `403`, `404`, `409` |
+
+Les dotze operacions són el **mínim obligatori**. Escriu les rutes sense barra final.
+
+Pots [descarregar el contracte obligatori en OpenAPI](openapi-la-roda.yaml). Usa'l com a especificació de partida, adapta la URL del servidor i contrasta'l amb la documentació generada pel teu codi.
+
+## Autenticació i perfil
+
+Petició a `POST /api/v1/login`:
+
+```json
+{"email":"aina@example.test","password":"demo-password"}
+```
+
+Resposta `200 OK`:
+
+```json
+{"data":{"token":"token-generat","token_type":"Bearer"}}
+```
+
+Credencials incorrectes retornen `401`; camps absents o amb format invàlid, `422`. `POST /api/v1/logout` revoca només el token actual i retorna `204`. Reutilitzar-lo ha de produir `401`.
+
+`GET /api/v1/me` permet comprovar la identitat i el saldo sense exposar l'email:
+
+```json
+{"data":{"id":1,"nom":"Aina","saldo_tokens":3}}
+```
+
+## Catàleg públic de servicis
+
+`GET /api/v1/serveis` retorna només servicis actius, del més recent al més antic. Si dos tenen la mateixa data, usa l'`id` descendent. Un catàleg buit retorna `200` amb `{"data":[]}`.
+
+```json
+{
+  "data": [
+    {
+      "id": 8,
+      "titol": "Conversa en anglés",
+      "descripcio": "Una sessió pràctica per parlar en situacions quotidianes.",
+      "categoria": "idiomes",
+      "duracio_minuts": 60,
+      "cost_tokens": 1,
+      "oferent": {"id": 2, "nom": "Biel"}
+    }
+  ]
+}
+```
+
+`GET /api/v1/serveis/8` usa el mateix esquema. Un identificador absent o un servici inactiu retorna `404`. La resposta no publica l'email, el saldo ni altres dades internes de l'oferent.
+
+## Publicació i manteniment de servicis
+
+### Publicar
+
+`POST /api/v1/serveis` rep:
+
+```json
+{
+  "titol": "Ajuda amb fulls de càlcul",
+  "descripcio": "Preparem fórmules i gràfics a partir d'un cas pràctic.",
+  "categoria": "tecnologia",
+  "duracio_minuts": 90
+}
+```
+
+Regles de validació:
+
+- `titol`: text obligatori, màxim 80 caràcters;
+- `descripcio`: text obligatori, entre 20 i 500 caràcters;
+- `categoria`: `reparacions`, `idiomes`, `artesania`, `tecnologia` o `benestar`;
+- `duracio_minuts`: enter entre 15 i 240 i múltiple de 15.
+
+El client no envia `oferent_id`, `cost_tokens` ni `actiu`. El servidor obté l'oferent del token, publica el servici com a actiu i calcula el cost:
+
+| Duració | Cost |
+|---:|---:|
+| 15–60 minuts | 1 token |
+| 75–120 minuts | 2 tokens |
+| 135–240 minuts | 3 tokens |
+
+La resposta `201 Created` usa el mateix esquema públic del servici i retorna l'`id` assignat per la BBDD.
+
+### Actualitzar
+
+`PATCH /api/v1/serveis/{id}` permet canviar un o més dels quatre camps d'entrada. Si canvia la duració, el servidor recalcula el cost. Un cos buit obté `422`. Només l'oferent pot actualitzar: una altra persona obté `403` i la fila queda intacta.
+
+### Eliminar
+
+`DELETE /api/v1/serveis/{id}` només està permés a l'oferent. Retorna `204` si el servici no té intercanvis. Si ja en té algun, retorna `409 Conflict` i conserva tant el servici com els intercanvis.
+
+## Consulta d'intercanvis
+
+`GET /api/v1/intercanvis` retorna només els intercanvis on la persona autenticada és sol·licitant o oferent del servici, del més recent al més antic. `GET /api/v1/intercanvis/{id}` està permés als mateixos dos participants; qualsevol altra persona rep `403`.
+
+```json
+{
+  "data": {
+    "id": 15,
+    "servei": {"id": 8, "titol": "Conversa en anglés", "cost_tokens": 1},
+    "sollicitant": {"id": 1, "nom": "Aina"},
+    "estat": "pendent",
+    "creat_el": "2026-12-17T09:30:00Z",
+    "completat_el": null
+  }
+}
+```
+
+No exposes l'email ni el saldo dels participants dins d'un intercanvi.
+
+## Sol·licitud i finalització d'un intercanvi
+
+### Sol·licitar
+
+`POST /api/v1/serveis/{id}/intercanvis` no rep cos. El servidor usa el servici de l'URL i la identitat del token. Retorna `201` amb l'intercanvi en estat `pendent` i **encara no mou tokens**.
+
+Retorna `409 Conflict` i no crea cap fila quan:
+
+- el servici està inactiu;
+- l'usuari intenta sol·licitar el seu propi servici;
+- no té saldo suficient;
+- ja havia sol·licitat eixe servici.
+
+Un servici inexistent retorna `404`.
+
+### Completar
+
+`PATCH /api/v1/intercanvis/{id}/completar` no rep cos. Només l'oferent del servici pot completar l'intercanvi; el sol·licitant i qualsevol altra persona reben `403`.
+
+En una única transacció, el servidor ha de:
+
+1. comprovar que l'intercanvi continua `pendent`;
+2. comprovar de nou que el sol·licitant té saldo suficient;
+3. restar el cost al sol·licitant;
+4. sumar el mateix cost a l'oferent;
+5. canviar l'estat a `completat` i guardar `completat_el`;
+6. retornar `200` amb l'estat confirmat.
+
+Si ja estava completat o el saldo ha deixat de ser suficient, retorna `409` i no aplica cap canvi parcial. El correu o esdeveniment d'R3 només s'emet després del `commit` correcte.
+
+## Significat dels errors
+
+| Estat | Ús en este contracte | Garantia |
+|---|---|---|
+| `401 Unauthorized` | Falta token, és invàlid o està revocat. | No executa l'operació protegida. |
+| `403 Forbidden` | La identitat és vàlida, però no és propietària ni participant autoritzat. | No canvia cap fila ni saldo. |
+| `404 Not Found` | El recurs de la ruta no existix o no és públic. | No crea recursos relacionats. |
+| `409 Conflict` | L'estat actual contradiu la regla de negoci. | No deixa canvis parcials. |
+| `422 Unprocessable Content` | El JSON és llegible, però els camps no passen la validació. | Retorna els errors per camp i no guarda. |
+
+Els `422` inclouen un objecte `errors`, per exemple:
+
+```json
+{"errors":{"duracio_minuts":["La duració ha de ser múltiple de 15."]}}
+```
+
+Documenta també el codi real que retorna el teu framework per JSON mal format i `Content-Type` no admés.
+
+## Requisits d'implementació
+
+- Usa ORM, models, migracions i serialitzadors o API Resources del framework.
+- Reutilitza la calculadora de cost i el servici transaccional d'intercanvis d'R3.
+- Centralitza validació i autorització en peces adequades del framework.
+- Mantín el format `{"data": ...}` en totes les respostes correctes amb cos.
+- No acceptes identificadors d'usuari, costos, saldos o estats decidits pel client.
+- No retornes camps personals que no apareixen al contracte.
+- Fes que `401`, `403`, `404`, `409` i `422` no deixen canvis persistents.
+- Usa tokens mantinguts pel framework, com Sanctum o un mecanisme Bearer equivalent.
+
+## Consum obligatori
+
+Prepara un script, una col·lecció o un client configurable que execute, com a mínim:
+
+1. catàleg i detall públics, inclòs un `404`;
+2. login d'Aina i consulta de `/me`;
+3. publicació i actualització d'un servici d'Aina;
+4. intent de Carla d'actualitzar-lo amb `403`;
+5. eliminació d'un servici sense intercanvis i conflicte `409` en un que en té;
+6. login d'Aina i sol·licitud d'un servici de Biel amb `201`;
+7. consulta de l'intercanvi per Aina i per Biel;
+8. intent de completar-lo per Aina amb `403`;
+9. finalització per Biel amb `200`;
+10. comparació de `/me` abans i després per comprovar els dos saldos;
+11. segon intent de completar amb `409` i saldos inalterats;
+12. logout i reutilització del token revocat amb `401`.
+
+El consumidor ha de comprovar codis i JSON i reutilitzar els identificadors retornats. No és suficient una col·lecció de captures. No publiques tokens en el repositori ni en les evidències.
+
+## Proves mínimes
+
+| Bloc | Casos que has de comprovar |
+|---|---|
+| Autenticació | Login correcte i incorrecte, `/me`, logout i token revocat. |
+| Catàleg | Dades reals, només actius, ordre, llista buida, detall i `404`. |
+| Publicació | `201`, oferent del token, cost calculat i `422` sense inserció. |
+| Actualització | Canvi i recàlcul correctes; `403`, `404` i `422` sense modificar. |
+| Eliminació | `204` sense intercanvis; `403`, `404` i `409` amb files conservades. |
+| Llistat d'intercanvis | Només mostra els relacionats amb l'usuari autenticat. |
+| Sol·licitud | `201` pendent sense moure tokens; servici propi, duplicat, inactiu o saldo insuficient amb `409`. |
+| Detall d'intercanvi | Sol·licitant i oferent obtenen `200`; tercera persona, `403`; absent, `404`. |
+| Finalització | Oferent autoritzat, transferència exacta i estat completat. |
+| Atomicitat | Error de saldo o segon intent amb `409`, sense estat ni saldos parcials ni correu. |
+
+Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues pròpies dades o partix d'un estat reproduïble; no han de dependre de l'ordre d'execució.
+
+## Documentació i entrega
+
+| Element | Contingut mínim |
+|---|---|
+| `README.md` | Preparació, BBDD, dades demo, arrencada, proves i consumidor. |
+| `docs/openapi.yaml` | Les dotze operacions, esquemes, seguretat, exemples i errors reals. |
+| Codi de l'API | Rutes, tokens, serialització, validació, policies i reutilització del domini. |
+| Proves automàtiques | Èxits, denegacions, conflictes, persistència i atomicitat. |
+| Consumidor | Flux complet amb URL i credencials configurables. |
+| Evidències | Eixida reproduïble de proves i consumidor, sense secrets. |
+| Incidències | Resultat esperat, observat, canvi i segona comprovació. |
+| Registre d'IA | Ajuda rebuda, decisió pròpia i verificació, si n'has usat. |
+
+## Definició de fet
+
+- [ ] una altra persona reconstruïx l'entorn només amb el `README.md`;
+- [ ] l'OpenAPI coincidix amb rutes, cossos, codis i permisos reals;
+- [ ] el catàleg i els intercanvis provenen de la BBDD;
+- [ ] el token determina identitat, propietat i saldo;
+- [ ] cost, oferent, sol·licitant, estat i saldos no depenen del client;
+- [ ] només els participants consulten un intercanvi;
+- [ ] només l'oferent modifica el servici i completa l'intercanvi;
+- [ ] la transferència és atòmica i no es pot repetir;
+- [ ] cap error modifica BBDD, saldos ni envia correu;
+- [ ] consumidor i proves recorren èxits i errors de forma repetible;
+- [ ] no hi ha tokens ni secrets reals versionats;
+- [ ] pots explicar ruta → autenticació → policy → domini → transacció → resposta.
+
+## Suport i criteris d'avaluació
+
+- [Versió final de La Roda en R3](https://github.com/batoi-dwes-2026/microreptes-c-igomis/tree/r3m7/r3)
+- [Cas pràctic de La Roda](../../04_materials/repte_03/preguntes_practica_control.md)
+- [Documentar una API amb OpenAPI](../../04_materials/repte_04/documentar_api_openapi.md)
+- [Orientació tècnica Laravel](../../04_materials/repte_04/api_laravel.md)
+- [Orientació tècnica Django](../../04_materials/repte_04/api_django.md)
+
+La pràctica es revisa amb les mateixes guies d'avaluació del Repte 4: [R4M1](../../03_com_s_avalua/rubriques/r4m1.md), [R4M2](../../03_com_s_avalua/rubriques/r4m2.md), [R4M3](../../03_com_s_avalua/rubriques/r4m3.md), [R4M4](../../03_com_s_avalua/rubriques/r4m4.md) i [R4M5](../../03_com_s_avalua/rubriques/r4m5.md).
