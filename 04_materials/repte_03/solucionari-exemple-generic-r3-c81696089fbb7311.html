@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ca-valencia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solucionari docent del cas pràctic de La Roda per al control de
+R3</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 76ch;
+      margin: 2rem auto 4rem;
+      padding-inline: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    h1, h2 {
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin-top: 2rem;
+    }
+
+    ol {
+      padding-inline-start: 1.6rem;
+    }
+
+    li {
+      margin-bottom: 1.25rem;
+    }
+
+    code {
+      font-family: ui-monospace, monospace;
+      font-size: .95em;
+    }
+
+    @media print {
+      main {
+        margin: 0;
+        max-width: none;
+      }
+
+      h2 {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+<h1
+id="solucionari-docent-del-cas-pràctic-de-la-roda-per-al-control-de-r3">Solucionari
+docent del cas pràctic de La Roda per al control de R3</h1>
+<p>Respostes orientatives per a les preguntes de <a
+href="preguntes_practica_control.html">pràctica
+del control</a>. El bloc de Laravel es basa en la implementació final
+d’R3 de La Roda. El bloc de Django trasllada el mateix comportament a
+les peces equivalents del framework; admet altres estructures si
+mantenen el flux, les regles i les comprovacions descrites.</p>
+<p>En corregir, demana sempre una peça de codi i un resultat observable.
+No és suficient anomenar una classe o una ordre: l’alumnat ha d’explicar
+com participa en el recorregut i què canviaria en la resposta HTTP, la
+base de dades o el correu.</p>
+<h2 id="laravel--implementació-de-referència-de-la-roda">Laravel ·
+implementació de referència de La Roda</h2>
+<ol type="1">
+<li><p><strong>Del navegador al catàleg.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M1</code> Seguix una petició
+<code>GET /</code> des de <code>routes/web.php</code> fins a l’HTML.
+Quin controlador la rep, quines dades passa a Blade i quina plantilla
+les mostra? On canviaries el text «Què compartix la comunitat?» sense
+canviar l’adreça de la pàgina?</p>
+<p><strong>Resposta orientativa.</strong> <code>routes/web.php</code>
+associa <code>GET /</code> amb la classe invocable
+<code>CatalegController</code> i dona a la ruta el nom
+<code>cataleg</code>. <code>CatalegController::__invoke()</code>
+consulta els servicis actius, carrega l’oferent, obté la persona
+autenticada i, si n’hi ha, prepara també els seus intercanvis. Després
+renderitza <code>resources/views/cataleg.blade.php</code> amb
+<code>serveis</code>, <code>membreActual</code> i
+<code>intercanvis</code>. El text fix «Què compartix la comunitat?» es
+canviaria en eixa plantilla; la ruta no s’ha de tocar.</p></li>
+<li><p><strong>Arrancada i dades demo.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA6 · R3M2</code> Després d’aplicar
+les migracions a una SQLite buida, el catàleg no mostra «Conversa en
+anglés». Què comprovaries en <code>.env</code>, en l’estat de les
+migracions i en <code>DatabaseSeeder</code>? Quina diferència hi ha
+entre crear les taules i carregar Aina, Biel, Carla i els seus
+servicis?</p>
+<p><strong>Resposta orientativa.</strong> Cal comprovar que
+<code>.env</code> selecciona la connexió prevista i, amb SQLite, que
+<code>database/database.sqlite</code> existix i és el fitxer que usa
+l’aplicació. <code>php artisan migrate:status</code> permet distingir
+migracions pendents d’un esquema ja creat. Les migracions creen
+<code>users</code>, <code>serveis</code>, <code>intercanvis</code> i el
+saldo, però no creen l’escenari docent.
+<code>php artisan migrate:fresh --seed</code> aplica l’esquema i executa
+<code>DatabaseSeeder</code>, que crea Aina, Biel i Carla i els tres
+servicis; «Conversa en anglés» pertany a Biel. Si les taules existixen
+però el catàleg està buit, cal revisar l’execució del <em>seeder</em> i
+el filtre <code>actiu = true</code>.</p></li>
+<li><p><strong>Relacions i claus foranes.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA6 · R3M2</code> Què et permet
+obtindre <code>Servei::oferent()</code> i quina és la relació inversa en
+<code>User</code>? Què garantix <code>serveis.user_id</code>? Explica
+també què implica el comportament definit en eliminar l’usuari
+oferent.</p>
+<p><strong>Resposta orientativa.</strong> <code>Servei::oferent()</code>
+és una relació <code>belongsTo(User::class, 'user_id')</code>: permet
+obtindre la persona que oferix el servici amb
+<code>$servei-&gt;oferent</code>. La inversa és
+<code>User::serveis()</code>, una relació <code>hasMany</code>. La clau
+forana impedix que <code>serveis.user_id</code> apunte a un usuari
+inexistent. La migració usa <code>cascadeOnDelete()</code>, de manera
+que eliminar l’usuari elimina també els seus servicis; com
+<code>intercanvis.servei_id</code> també té cascada, els intercanvis
+d’eixos servicis desapareixerien. És el comportament real que s’ha
+d’identificar, encara que en un producte que haja de conservar historial
+es podria preferir una baixa lògica o una restricció.</p></li>
+<li><p><strong>Un formulari per a dues accions.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> L’alta i l’edició
+reutilitzen <code>servei-formulari.blade.php</code>. Quines propietats
+canvien entre les dues crides? Quins mètodes HTTP s’usen per publicar,
+editar i eliminar un servici? Per a què servixen <code>@method</code> i
+<code>@csrf</code>?</p>
+<p><strong>Resposta orientativa.</strong> En l’alta, el component rep
+l’acció <code>serveis.store</code>, les categories, l’idioma i
+l’etiqueta de publicar; usa els valors per defecte <code>POST</code> i
+<code>servei = null</code>. En l’edició rep l’acció
+<code>serveis.update</code>, el <code>Servei</code>,
+<code>method="PUT"</code> i l’etiqueta de guardar.
+<code>GET /serveis/{servei}/editar</code> mostra el formulari,
+<code>POST /serveis</code> publica, <code>PUT /serveis/{servei}</code>
+substituïx els camps editables i <code>DELETE /serveis/{servei}</code>
+elimina. Com HTML només envia directament <code>GET</code> o
+<code>POST</code>, <code>@method('PUT')</code> i
+<code>@method('DELETE')</code> generen el camp ocult que Laravel
+interpreta. <code>@csrf</code> genera el token que el middleware valida
+en totes les mutacions.</p></li>
+<li><p><strong>Validació, cost i resposta.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M3</code> Aina envia el
+formulari amb la resta de camps vàlids. Compara una duració de 241
+minuts amb una de 120. Qui valida la duració, qui calcula el cost, d’on
+ix l’oferent i què rep Aina en cada cas? Què comprovaries en
+<code>serveis</code>?</p>
+<p><strong>Resposta orientativa.</strong> <code>SaveServeiRequest</code>
+exigix una duració entera, entre 15 i 240 i múltiple de 15. Amb 241,
+Laravel redirigix al formulari, conserva les dades enviades, mostra «La
+duració màxima és de 240 minuts» i no crea cap fila. Amb 120, la
+validació passa i <code>CalculadoraCostServei::calcular()</code> retorna
+2 tokens. L’oferent no ve del formulari:
+<code>ServeiController::store()</code> crea el servici mitjançant
+<code>$request-&gt;user()-&gt;serveis()</code>. Finalment redirigix al
+catàleg amb el missatge de publicació. Cal comprovar una fila amb
+l’usuari d’Aina, 120 minuts i <code>cost_tokens = 2</code>, i l’absència
+de la fila en el cas invàlid.</p></li>
+<li><p><strong>Component i conservació dels valors.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> En una alta nova,
+una edició i un reintent després d’un error, d’on ix el valor mostrat en
+cada camp del component? Explica l’orde de prioritat
+d’<code>old(...)</code>, del model <code>Servei</code> i del valor
+inicial de la duració.</p>
+<p><strong>Resposta orientativa.</strong> Els camps de text usen el
+patró <code>old('camp', $servei?-&gt;camp)</code>. En una alta nova no
+hi ha model i queden buits; en una edició mostren el valor guardat;
+després d’un error, <code>old(...)</code> té prioritat i recupera el que
+s’havia enviat. La duració afegix un tercer nivell:
+<code>old('duracio_minuts', $servei?-&gt;duracio_minuts ?? 60)</code>.
+Per tant, una alta nova mostra 60, una edició mostra la duració del
+servici i un reintent mostra la duració enviada, encara que siga
+invàlida. La mateixa prioritat s’aplica a la categoria mitjançant
+<code>@selected(...)</code>.</p></li>
+<li><p><strong>Sessió i permisos.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M5</code> Què passa si una
+persona sense sessió intenta editar un servici? I si una persona
+autenticada intenta editar o eliminar el servici d’una altra? Separa la
+responsabilitat del middleware <code>auth</code>, de
+<code>ServeiPolicy</code> i de les comprovacions
+<code>Gate::authorize(...)</code>.</p>
+<p><strong>Resposta orientativa.</strong> El grup de rutes amb
+middleware <code>auth</code> impedix entrar a alta, edició, eliminació i
+intercanvis sense sessió; en una ruta web, la persona visitant es
+redirigix al login. <code>ServeiPolicy</code> definix que només
+<code>user_id === $user-&gt;id</code> pot actualitzar o eliminar.
+<code>Gate::authorize('update', $servei)</code> en <code>edit()</code> i
+<code>update()</code>, i <code>Gate::authorize('delete', $servei)</code>
+en <code>destroy()</code>, apliquen la decisió al servidor; una persona
+autenticada que no és propietària rep <code>403</code>. Ocultar els
+botons amb <code>@can</code> millora la interfície, però no substituïx
+estes comprovacions. <code>SaveServeiRequest::authorize()</code> reforça
+també l’autorització de l’actualització.</p></li>
+<li><p><strong>Transferència transaccional de tokens.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> Aina, amb 3
+tokens, sol·licita «Conversa en anglés» de Biel, que en té 2 i oferix el
+servici per 1 token. Quins saldos i quin estat esperes després de
+sol·licitar-lo i després que Biel el complete? Si falla l’actualització
+de l’estat després d’haver modificat els dos saldos, què ha de conservar
+la base de dades?</p>
+<p><strong>Resposta orientativa.</strong> En sol·licitar el servici no
+es mou cap token: l’intercanvi queda <code>pendent</code>, Aina conserva
+3 tokens i Biel 2. Quan Biel el completa, Aina baixa a 2, Biel puja a 3
+i l’intercanvi passa a <code>completat</code> amb
+<code>completat_at</code>. <code>GestionaIntercanvis::completar()</code>
+agrupa el bloqueig i la lectura de l’intercanvi, el decrement
+condicionat d’Aina, l’increment de Biel i l’actualització de l’estat
+dins de <code>DB::transaction()</code>. Si l’última escriptura falla i
+l’excepció ix del bloc, s’han de desfer les dues modificacions de saldo:
+han de quedar 3 i 2, i l’intercanvi ha de continuar pendent.</p></li>
+<li><p><strong>Esdeveniment i correu.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M6</code> Seguix
+<code>IntercanviCompletat</code> fins a
+<code>AvisIntercanviCompletat</code>. Què aporta l’esdeveniment, què fa
+el <em>listener</em> i què definix el <em>mailable</em>? A qui arriba el
+correu i per què no s’ha d’enviar si la transacció es desfà?</p>
+<p><strong>Resposta orientativa.</strong>
+<code>IntercanviCompletat</code> comunica el fet de domini i transporta
+l’intercanvi. <code>EnviaCorreuIntercanvi</code> el rep, obté la persona
+sol·licitant i envia a la seua adreça un
+<code>AvisIntercanviCompletat</code> amb el títol del servici. El
+<em>mailable</em> definix l’assumpte i la vista del missatge. En
+l’exemple, quan Biel completa el servici, el correu arriba a Aina.
+L’esdeveniment implementa <code>ShouldDispatchAfterCommit</code>: encara
+que <code>event(...)</code> es cride dins de la transacció, els
+<em>listeners</em> s’executen després del <em>commit</em> i es descarten
+si hi ha <em>rollback</em>. Això evita avisar d’una finalització que no
+s’ha guardat.</p></li>
+<li><p><strong>Proves de regressió.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M7</code> Tria en
+<code>ServeiFlowTest</code> i <code>IntercanviFlowTest</code> una prova
+d’alta vàlida, una d’alta rebutjada, una finalització autoritzada i una
+finalització denegada. En cada cas, quina asserció comprova la resposta
+i quina comprova les dades o el correu?</p>
+<p><strong>Resposta orientativa.</strong> Una selecció vàlida és:</p>
+<ul>
+<li><code>test_valid_form_publishes_service_and_redirects_to_catalogue</code>:
+<code>assertRedirectToRoute('cataleg')</code> i
+<code>assertSessionHas(...)</code> comproven la resposta;
+<code>assertDatabaseHas(...)</code> comprova duració i cost.</li>
+<li><code>test_invalid_duration_returns_visible_error_and_does_not_publish</code>:
+<code>assertRedirect(...)</code> i
+<code>assertSessionHasErrors(...)</code> comproven l’error;
+<code>assertDatabaseCount('serveis', 0)</code> demostra que no s’ha
+publicat.</li>
+<li><code>test_offer_owner_completes_exchange_and_transfers_tokens_atomically</code>:
+comprova redirecció i missatge, l’estat en la base de dades, els saldos
+actualitzats i un únic <code>AvisIntercanviCompletat</code> a la persona
+sol·licitant.</li>
+<li><code>test_non_owner_cannot_complete_exchange_or_move_tokens</code>:
+<code>assertForbidden()</code> comprova el <code>403</code>; després
+verifica que l’estat i els saldos no canvien i
+<code>Mail::assertNothingSent()</code> comprova que no hi ha avís.</li>
+</ul>
+<p>S’accepten altres proves si cobreixen explícitament els mateixos
+resultats i no es limiten a comprovar un <code>200</code>.</p></li>
+<li><p><strong>Clon net i demostració reproduïble.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M7</code> Una altra persona
+clona La Roda. En quin orde ha de preparar l’entorn, instal·lar
+dependències, crear la SQLite, aplicar migracions i <em>seeders</em>,
+arrancar l’aplicació i executar les proves? Quines evidències guardaries
+per demostrar el catàleg, els dos fluxos, les denegacions i el
+correu?</p>
+<p><strong>Resposta orientativa.</strong> Des del directori
+<code>r3</code>, l’orde local documentat és: copiar
+<code>.env.example</code> a <code>.env</code>, executar
+<code>composer install</code>, generar la clau, crear
+<code>database/database.sqlite</code>, executar
+<code>php artisan migrate:fresh --seed</code> i arrancar amb
+<code>php artisan serve --host=0.0.0.0 --port=8086</code>. Després cal
+executar <code>php artisan test --compact</code>; la variant Docker ha
+de seguir l’orde específic del README. Com a evidència, convé guardar
+les ordres i la seua eixida, el catàleg amb les dades demo, un login,
+una publicació vàlida i una rebutjada, una sol·licitud i una
+finalització, un <code>403</code> sense canvis, els saldos abans i
+després, i el correu únic al destinatari correcte. La prova d’un cas
+desfet o denegat ha de mostrar també que no s’envia cap correu.</p></li>
+</ol>
+<h2 id="django--trasllat-del-mateix-cas-de-la-roda">Django · trasllat
+del mateix cas de La Roda</h2>
+<ol type="1">
+<li><p><strong>Del navegador al catàleg.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M1</code> Com seguiries
+<code>GET /</code> des de l’URLconf fins a la plantilla del catàleg?
+Quines dades passaria la vista per mostrar els servicis actius,
+l’oferent i, si hi ha sessió, els intercanvis de la persona actual? On
+canviaries el títol visible del catàleg?</p>
+<p><strong>Resposta orientativa.</strong> L’URLconf del projecte
+inclouria les URL de l’aplicació i registraria
+<code>path("", views.cataleg, name="cataleg")</code> o una vista de
+classe equivalent. La vista consultaria els servicis actius, podria usar
+<code>select_related("oferent")</code> i, si
+<code>request.user.is_authenticated</code>, obtindria els intercanvis en
+què participa. Passaria estes dades a una plantilla com
+<code>roda/cataleg.html</code>. El text fix del títol es canviaria en la
+plantilla; si fora una variable, es canviaria en el context que prepara
+la vista.</p></li>
+<li><p><strong>Arrancada i dades demo.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA6 · R3M2</code> Django arranca amb
+una base de dades buida, però no apareixen Aina, Biel, Carla ni
+«Conversa en anglés». Com distingiries un problema de connexió, unes
+migracions pendents i unes dades demo no carregades? Quin mecanisme
+documentaries per carregar-les de manera reproduïble?</p>
+<p><strong>Resposta orientativa.</strong> Primer cal revisar
+<code>DATABASES</code> i les variables d’entorn per saber quina base de
+dades s’està usant. <code>python manage.py showmigrations</code> mostra
+si hi ha migracions pendents i <code>python manage.py migrate</code>
+crea o actualitza l’esquema. Si les taules existixen però no hi ha
+files, falta carregar les dades demo o el filtre les exclou. La càrrega
+ha de ser reproduïble, per exemple amb una <em>fixture</em> versionada i
+<code>python manage.py loaddata roda_demo</code>, o amb una ordre pròpia
+de gestió idempotent que cree Aina, Biel, Carla i els servicis.</p></li>
+<li><p><strong>Relacions i claus foranes.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA6 · R3M2</code> Com modelaries que
+cada <code>Servei</code> pertany a un usuari oferent i que un
+<code>Intercanvi</code> referencia el servici i la persona sol·licitant?
+Què permet consultar cada <code>ForeignKey</code> i quin
+<code>on_delete</code> triaries per conservar o eliminar les dades
+relacionades?</p>
+<p><strong>Resposta orientativa.</strong> <code>Servei</code> tindria
+una <code>ForeignKey</code> a l’usuari amb un <code>related_name</code>
+com <code>serveis</code>, i <code>Intercanvi</code> tindria claus
+foranes a <code>Servei</code> i a l’usuari sol·licitant. Això permet
+navegar de servici a oferent, d’usuari als servicis, d’intercanvi a
+servici i d’usuari als intercanvis sol·licitats.
+<code>on_delete=models.CASCADE</code> reproduïx el comportament de la
+implementació Laravel: en eliminar l’objecte referenciat, elimina els
+dependents. <code>PROTECT</code> impedix l’eliminació si cal conservar
+l’historial; la tria s’ha d’explicar i mantindre coherent amb el
+producte.</p></li>
+<li><p><strong>Un formulari per a dues accions.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> Com reutilitzaries
+el mateix <code>ModelForm</code> i una plantilla parcial per a l’alta i
+l’edició d’un servici? Què faria la vista en <code>GET</code> i en
+<code>POST</code> en cada cas? Per a què servix
+<code>{% csrf_token %}</code> i com plantejaries l’eliminació?</p>
+<p><strong>Resposta orientativa.</strong> Un <code>ServeiForm</code> pot
+validar els mateixos camps en alta i edició. En l’alta, <code>GET</code>
+crea un formulari sense instància i <code>POST</code> el vincula a
+<code>request.POST</code>; en l’edició, els dos casos usen
+<code>instance=servei</code>. Si és vàlid, la vista assigna l’oferent o
+actualitza la instància i redirigix. Una plantilla parcial pot
+renderitzar el mateix formulari i rebre l’acció i l’etiqueta del botó.
+<code>{% csrf_token %}</code> protegix cada <code>POST</code>. Django no
+necessita simular <code>PUT</code> o <code>DELETE</code> per seguir les
+seues convencions habituals: l’edició i l’eliminació es poden resoldre
+amb rutes diferenciades que processen <code>POST</code>, sempre amb
+autorització al servidor.</p></li>
+<li><p><strong>Validació, cost i resposta.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M3</code> Aina envia 241
+minuts i després 120. On validaries els límits i els blocs de 15 minuts?
+On calcularies el cost sense confiar en un valor enviat pel navegador?
+Què mostraria el formulari invàlid i què comprovaries després del
+guardat vàlid?</p>
+<p><strong>Resposta orientativa.</strong> Els límits poden expressar-se
+amb validadors del camp i la regla de múltiple de 15 en
+<code>clean_duracio_minuts()</code> o <code>Form.clean()</code>. El cost
+s’ha de calcular al servidor en una funció de domini o servici, no
+acceptar-lo des del navegador. Amb 241, el formulari vinculat s’ha de
+tornar a mostrar amb el missatge, les dades enviades i cap
+<code>Servei</code> nou. Amb 120, la vista pot usar
+<code>form.save(commit=False)</code>, assignar
+<code>request.user</code>, calcular 2 tokens, guardar i redirigir al
+catàleg. La prova ha de verificar la fila i el cost.</p></li>
+<li><p><strong>Plantilla parcial i conservació dels valors.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> Com faries que el
+mateix formulari mostre camps buits o valors inicials en una alta, dades
+del model en una edició i les dades enviades amb els errors en un
+reintent? Explica quin paper tenen el formulari no vinculat,
+<code>instance</code> i el formulari vinculat.</p>
+<p><strong>Resposta orientativa.</strong> En una alta, un formulari no
+vinculat mostra els <code>initial</code> definits, com 60 minuts. En una
+edició, <code>ServeiForm(instance=servei)</code> mostra les dades del
+model. Després d’un error, s’ha de renderitzar el mateix formulari
+vinculat creat amb <code>request.POST</code> i, si és una edició, també
+amb <code>instance=servei</code>; així conserva les dades enviades i els
+errors tenen prioritat sobre els valors guardats. Crear un formulari nou
+després de fallar perdria eixa informació.</p></li>
+<li><p><strong>Sessió i permisos.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M5</code> Què resol
+<code>login_required</code> o <code>LoginRequiredMixin</code> i on
+comprovaries que només l’oferent pot editar, eliminar o completar?
+Quines respostes esperes per a una persona visitant i per a una persona
+autenticada sense permís?</p>
+<p><strong>Resposta orientativa.</strong> <code>login_required</code> o
+<code>LoginRequiredMixin</code> exigix una sessió i normalment redirigix
+la persona visitant al login. La vista, un <em>mixin</em> propi o una
+funció de domini ha de comprovar a més que <code>request.user</code> és
+l’oferent del servici per editar-lo o eliminar-lo, i l’oferent del
+servici associat per completar l’intercanvi. Una persona autenticada
+sense permís ha de rebre <code>403</code>, no una modificació
+silenciosa. Ocultar botons en la plantilla no evita una petició directa
+i no és una mesura d’autorització suficient.</p></li>
+<li><p><strong>Transferència transaccional de tokens.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA8 · R3M4</code> Aina té 3 tokens,
+Biel en té 2 i el servici costa 1. Com implementaries que la sol·licitud
+quede pendent sense moure tokens i que la finalització reste a Aina,
+sume a Biel i marque l’intercanvi completat com una única operació? Què
+garantix <code>transaction.atomic()</code>?</p>
+<p><strong>Resposta orientativa.</strong> La sol·licitud crea un
+<code>Intercanvi</code> pendent i deixa els saldos en 3 i 2. La
+finalització s’ha d’executar dins de <code>transaction.atomic()</code>:
+bloqueja o actualitza de forma segura les files necessàries, comprova
+estat, oferent i saldo, resta 1 a Aina, suma 1 a Biel i marca
+l’intercanvi completat. En acabar queden 2 i 3. Si qualsevol escriptura
+llança una excepció que ix del bloc, Django desfà totes les
+modificacions i conserva 3, 2 i l’estat pendent. Davant concurrència, és
+raonable usar <code>select_for_update()</code> o actualitzacions
+condicionades.</p></li>
+<li><p><strong>Correu després del <em>commit</em>.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M6</code> En completar
+l’intercanvi, com separaries l’operació de domini de la preparació i
+l’enviament del correu? A qui s’ha d’avisar? Quina diferència hi ha
+entre enviar-lo dins del bloc atòmic i registrar-lo amb
+<code>transaction.on_commit()</code>?</p>
+<p><strong>Resposta orientativa.</strong> L’operació de domini ha de
+confirmar l’intercanvi i preparar les dades de l’avís; una funció o
+servici separat compon i envia el correu a Aina, la persona
+sol·licitant. Si s’envia dins del bloc atòmic, podria arribar encara que
+una escriptura posterior provoque <em>rollback</em>.
+<code>transaction.on_commit()</code> registra l’enviament perquè
+s’execute només quan es confirme la transacció exterior i el descarta si
+es desfà. La prova ha de comprovar un correu en l’èxit i zero en error o
+denegació.</p></li>
+<li><p><strong>Proves de regressió.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M7</code> Quines assercions
+faries amb el client de proves per cobrir una alta vàlida, una alta amb
+241 minuts, una finalització per Biel i un intent de finalització per
+Aina? Inclou resposta, base de dades, saldos i correu.</p>
+<p><strong>Resposta orientativa.</strong> En una alta vàlida, el client
+ha de comprovar la redirecció i que existix un <code>Servei</code> de
+120 minuts, cost 2 i oferent Aina. Amb 241, ha de comprovar l’error de
+<code>duracio_minuts</code> en el formulari i que no hi ha cap fila
+nova. Quan Biel completa, ha de comprovar la redirecció, l’estat
+completat, els saldos 2 i 3 i un correu a Aina. Quan Aina intenta
+completar, ha d’esperar <code>403</code>, estat pendent, saldos 3 i 2 i
+la bústia de proves buida. S’accepten <code>assertRedirects</code>,
+<code>assertFormError</code>, consultes amb l’ORM,
+<code>refresh_from_db()</code> i les assercions de la bústia de Django o
+equivalents.</p></li>
+<li><p><strong>Clon net i demostració reproduïble.</strong></p>
+<p><strong>Enunciat.</strong> <code>RA5 · R3M7</code> En quin orde
+prepararies un entorn virtual nou, instal·laries dependències,
+configuraries la base de dades, aplicaries migracions, carregaries les
+dades demo, arrancaries Django i executaries les proves? Quines
+evidències guardaries dels fluxos, les denegacions i el correu?</p>
+<p><strong>Resposta orientativa.</strong> L’orde habitual és crear i
+activar un entorn virtual nou, instal·lar el fitxer de dependències,
+copiar o definir les variables d’entorn, executar
+<code>python manage.py migrate</code>, carregar les dades demo amb el
+mecanisme documentat, arrancar amb
+<code>python manage.py runserver</code> i executar
+<code>python manage.py test</code>. Les ordres exactes i la versió de
+Python han d’estar en el README. L’evidència ha d’incloure l’eixida de
+la suite, el catàleg amb les dades demo, els dos fluxos, una visita
+redirigida al login, un <code>403</code> sense canvis, els saldos i
+l’estat abans i després, i el correu només després de l’operació
+confirmada.</p></li>
+</ol>
+</main>
+</body>
+</html>

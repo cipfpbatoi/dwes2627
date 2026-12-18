@@ -1,0 +1,4673 @@
+
+<!doctype html>
+<html lang="ca" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cipfpbatoi.github.io/dwes2627/02_reptes/repte_04/la_roda.html">
+      
+      
+        <link rel="prev" href="r4m5.html">
+      
+      
+        <link rel="next" href="../repte_05.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../imagenes/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Pràctica integral - Programació web en Entorn Servidor 2026-2027</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-X6D0LR7TC8"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-X6D0LR7TC8",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-X6D0LR7TC8",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="Teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#practica-integral-del-repte-4-api-de-la-roda" class="md-skip">
+          Salta el contingut
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Capçalera">
+    <a href="../../index.html" title="Programació web en Entorn Servidor 2026-2027" class="md-header__button md-logo" aria-label="Programació web en Entorn Servidor 2026-2027" data-md-component="logo">
+      
+  <img src="../../imagenes/logofp.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Programació web en Entorn Servidor 2026-2027
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Pràctica integral
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="light-blue" data-md-color-accent="Teal"  aria-label="Canviar a mode nit"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Canviar a mode nit" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="light-blue" data-md-color-accent="Teal"  aria-label="Canviar a mode dia"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Canviar a mode dia" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Cerca" placeholder="Cerca" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Cerca">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Neteja" aria-label="Neteja" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicialitzant cerca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navegació" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Programació web en Entorn Servidor 2026-2027" class="md-nav__button md-logo" aria-label="Programació web en Entorn Servidor 2026-2027" data-md-component="logo">
+      
+  <img src="../../imagenes/logofp.png" alt="logo">
+
+    </a>
+    Programació web en Entorn Servidor 2026-2027
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🏠 Inici
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📘 Com funciona el curs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📘 Com funciona el curs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01_com_funciona_el_curs/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧭 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01_com_funciona_el_curs/si_acabes_abans.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⏩ Si acabes abans
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ampliacions-excellencia.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🌟 Ampliacions 9→10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/guia_us_verificable_ia.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🤖 Ús verificable de la IA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05_projecte_base/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧱 Projectes base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 Reptes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🧩 Reptes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guia_presentacio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧭 Guia de presentació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_01.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1️⃣ Repte 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_02.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2️⃣ Repte 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3️⃣ Repte 3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3️⃣ Repte 3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M1. Arrencada del nou projecte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M2. Persistència mínima
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M3. Primer cas d'ús complet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M4. Components i manteniment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M5. Autenticació i autorització
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M6. Esdeveniments i correu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_03/r3m7.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M7. Estabilització i tancament tècnic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4️⃣ Repte 4
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4️⃣ Repte 4
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_04.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_2" id="__nav_4_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 Itinerari 1 · Projecte propi
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🧩 Itinerari 1 · Projecte propi
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="r4m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M1. Contracte del servei
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="r4m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M2. Primer endpoint funcional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="r4m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M3. Protecció de l'API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="r4m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M4. Consum real del servei
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="r4m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M5. Documentació i prova
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_3" id="__nav_4_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛞 Itinerari 2 · La Roda
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    🛞 Itinerari 2 · La Roda
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pràctica integral
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="la_roda.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pràctica integral
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Taula de continguts">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Taula de continguts
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#lencarrec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        L'encàrrec
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#organitzacio-del-treball" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organització del treball
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punt-de-partida-i-dades-minimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punt de partida i dades mínimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contracte-obligatori-de-lapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contracte obligatori de l'API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contracte obligatori de l&#39;API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mapa-doperacions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mapa d'operacions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ampliacio-opcional-paginacio-dels-resultats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ampliació opcional: paginació dels resultats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentacio-generada-des-del-codi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentació generada des del codi
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#autenticacio-i-perfil" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Autenticació i perfil
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cataleg-public-de-servicis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catàleg públic de servicis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#publicacio-i-manteniment-de-servicis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publicació i manteniment de servicis
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Publicació i manteniment de servicis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#publicar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Publicar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#actualitzar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Actualitzar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eliminar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eliminar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consulta-dintercanvis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consulta d'intercanvis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sollicitud-i-finalitzacio-dun-intercanvi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sol·licitud i finalització d'un intercanvi
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sol·licitud i finalització d&#39;un intercanvi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sollicitar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sol·licitar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#completar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Completar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#significat-dels-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Significat dels errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requisits-dimplementacio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requisits d'implementació
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consum-obligatori" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consum obligatori
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proves-minimes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Proves mínimes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentacio-i-entrega" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentació i entrega
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#definicio-de-fet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definició de fet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suport-i-criteris-davaluacio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suport i criteris d'avaluació
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../repte_05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5️⃣ Repte 5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fase_final.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🎓 Tancament i defensa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📚 Guies de suport
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📚 Guies de suport
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/consolidacio/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fitxes després de classe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/guia_pujar_treball_autocorreccio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Repositori, branques i entrega
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/guia_traduir_web_castella.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🌐 Traduir la web al castellà
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📏 Com s'avalua
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📋 Guies d'avaluació
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📋 Guies d'avaluació
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r1m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R1M1. Model client/servidor i stack
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r1m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R1M2. Entorn executable i tancament
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M1. Entrada de dades i validació bàsica
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M2. Processament, reintent i confirmació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M3. Lògica del flux i regles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M4. Estat, sessió i cookies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M5. Autenticació i funcionalitat protegida
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M6. Mini API d'autenticació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m7.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M7. Flux HTTP, depuració i checkpoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m8.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M8. Peça testable amb POO i dependències
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r2m9.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M9. Persistència mínima amb BBDD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M1. Arrencada del nou projecte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M2. Persistència mínima
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M3. Primer cas d'ús complet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M4. Components i manteniment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M5. Autenticació, autorització i middleware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m6.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M6. Esdeveniments i correu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r3m7.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R3M7. Estabilització i tancament tècnic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r4m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M1. Contracte del servei
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r4m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M2. Primer endpoint funcional
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r4m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M3. Protecció de l'API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r4m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M4. Consum real del servei
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r4m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R4M5. Documentació i prova
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r5m1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R5M1. Font externa i disseny
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r5m2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R5M2. Connexió amb font externa
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r5m3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R5M3. Mapping i transformació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r5m4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R5M4. Funcionalitat híbrida
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03_com_s_avalua/rubriques/r5m5.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R5M5. Prova i documentació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1️⃣ Suport Repte 1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1️⃣ Suport Repte 1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_01/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_01/fitxa_r1s0_mapa_producte.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R1S0. Fitxa inicial del producte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/fitxa_exploracio_tecnica_inicial.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📝 Fitxa d'exploració tècnica inicial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_8" id="__nav_5_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2️⃣ Suport Repte 2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2️⃣ Suport Repte 2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/practica_php_html.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PHP i HTML: pràctica R2S0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/practica_python_html.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python i HTML: pràctica R2S0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/r2m7_flux_http.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2M7. Automatitzar el flux HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/r2s10_contracte_autenticacio_dwec.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R2S10. Contracte d'autenticació per a DWEC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/guia_python_microreptes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python en els microreptes R2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m1_formularis_validacio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M1. Formularis i validació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m2_reintent_guardat.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M2. Reintent i confirmació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m3_logica_funcions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M3. Lògica i funcions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m4_sessio_cookies.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M4. Sessió i cookies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m5_autenticacio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M5. Autenticació
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m6_api_auth_json.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M6. API i JSON
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m7_proves_debug.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M7. Proves i depuració
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m8_poo_proves.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M8. POO i proves
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_02/python/r2m9_bbdd.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python R2M9. BBDD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_9" id="__nav_5_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3️⃣ Suport Repte 3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3️⃣ Suport Repte 3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/guia_rapida_laravel_django.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia ràpida de Laravel i Django
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/manual_laravel_django.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manual de Laravel i Django
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/preguntes_practica_control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cas pràctic de La Roda per al control de R3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/mini_apunts_frameworks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📘 Miniapunts de frameworks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/manteniment_components.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 Teoria R3M4. Components i manteniment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/autenticacio_autoritzacio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🔐 Orientació R3M5. Autenticació i autorització
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/esdeveniments_i_correu.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ✉️ Orientació R3M6. Esdeveniments i correu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/localitzacio_i_regressio.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🌐 Orientació R3M7. Localització i regressió
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_03/suport_tecnic.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ Suport tècnic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4️⃣ Suport Repte 4
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4️⃣ Suport Repte 4
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/api_hort_escolar.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apunts d’API amb Laravel i Django
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/documentar_api_openapi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentar l’API amb OpenAPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/demo_api_hort_escolar.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo de l’API de l’hort escolar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/api_laravel.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Itinerari Laravel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_04/api_django.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Itinerari Django
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_11" id="__nav_5_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5️⃣ Suport Repte 5
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    5️⃣ Suport Repte 5
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04_materials/repte_05/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    👀 Visió general
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../recursos/tallers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🛠️ Tallers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06_recursos_rapid/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ⚡ Recursos ràpids
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="practica-integral-del-repte-4-api-de-la-roda">Pràctica integral del Repte 4. API de La Roda<a class="headerlink" href="#practica-integral-del-repte-4-api-de-la-roda" title="Permanent link">&para;</a></h1>
+<h2 id="lencarrec">L'encàrrec<a class="headerlink" href="#lencarrec" title="Permanent link">&para;</a></h2>
+<p>La Roda és el banc del temps treballat en R3. Aina, Biel i Carla publiquen habilitats, sol·liciten servicis i transferixen tokens quan un intercanvi es completa.</p>
+<p>Ara una aplicació externa necessita consumir estes funcionalitats. Has de publicar una API que permeta consultar el catàleg, gestionar els servicis propis, consultar els intercanvis relacionats amb la persona autenticada, sol·licitar un servici i completar l'intercanvi de manera segura.</p>
+<p>Desenvolupa l'API en <strong>Laravel o Django REST framework</strong>, connectada a les dades reals de La Roda. El contracte funcional que trobaràs més avall és l'encàrrec del client: no has d'inventar rutes diferents, sinó implementar-lo, provar-lo i generar-ne la documentació a partir del codi amb l'eina del framework.</p>
+<div class="admonition warning">
+<p class="admonition-title">Continua el treball d'R3</p>
+<p>Reutilitza models, regles, autenticació, policies i servicis de domini que ja funcionen. No dupliques la lògica de cost ni la transferència de tokens dins dels controladors de l'API. La versió docent de La Roda servix per consultar el domini, però l'entrega ha de ser pròpia i defensable.</p>
+</div>
+<h2 id="organitzacio-del-treball">Organització del treball<a class="headerlink" href="#organitzacio-del-treball" title="Permanent link">&para;</a></h2>
+<p>La pràctica té un únic resultat final: una API completa, protegida, provada, consumida i documentada. No hi ha entregues parcials ni un ordre obligatori d'implementació. Organitza les tasques al teu ritme i fes commits menuts que permeten seguir el procés.</p>
+<p>Pots començar per les rutes que et resulten més clares, però no dones una operació per acabada fins que funcione amb BBDD real, tinga proves i aparega correctament en Scramble o drf-spectacular. Revisa sovint la documentació generada; no la deixes per al final.</p>
+<h2 id="punt-de-partida-i-dades-minimes">Punt de partida i dades mínimes<a class="headerlink" href="#punt-de-partida-i-dades-minimes" title="Permanent link">&para;</a></h2>
+<p>L'API reutilitza estes entitats persistents d'R3:</p>
+<table>
+<thead>
+<tr>
+<th>Entitat</th>
+<th>Camps rellevants</th>
+<th>Regla principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usuari</td>
+<td><code>id</code>, nom, email, contrasenya i <code>saldo_tokens</code></td>
+<td>La identitat sempre ix del token.</td>
+</tr>
+<tr>
+<td>Servici</td>
+<td><code>id</code>, oferent, títol, descripció, categoria, duració, cost i <code>actiu</code></td>
+<td>El cost el calcula el servidor a partir de la duració.</td>
+</tr>
+<tr>
+<td>Intercanvi</td>
+<td><code>id</code>, servici, sol·licitant, estat i data de finalització</td>
+<td>Naix <code>pendent</code>; en completar-se transferix tokens de manera atòmica.</td>
+</tr>
+</tbody>
+</table>
+<p>Prepara migracions i dades demo reproduïbles. Com a mínim:</p>
+<table>
+<thead>
+<tr>
+<th>Nom</th>
+<th>Correu</th>
+<th>Contrasenya local</th>
+<th style="text-align: right;">Saldo inicial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aina</td>
+<td><code>aina@example.test</code></td>
+<td><code>demo-password</code></td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>Biel</td>
+<td><code>biel@example.test</code></td>
+<td><code>demo-password</code></td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>Carla</td>
+<td><code>carla@example.test</code></td>
+<td><code>demo-password</code></td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Carrega també un servici actiu de cada persona. Les credencials són didàctiques i exclusives de l'entorn local. No versions cap contrasenya real, token generat ni fitxer <code>.env</code> amb secrets.</p>
+<h2 id="contracte-obligatori-de-lapi">Contracte obligatori de l'API<a class="headerlink" href="#contracte-obligatori-de-lapi" title="Permanent link">&para;</a></h2>
+<p>La URL base és:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>/api/v1
+</code></pre></div>
+<p>Totes les peticions envien <code>Accept: application/json</code>. Les peticions amb cos envien també <code>Content-Type: application/json</code>. Les operacions protegides reben:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="err">Authorization: Bearer &lt;token&gt;</span>
+</code></pre></div>
+<h3 id="mapa-doperacions">Mapa d'operacions<a class="headerlink" href="#mapa-doperacions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mètode i ruta</th>
+<th>Accés</th>
+<th>Èxit</th>
+<th>Errors previstos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/v1/login</code></td>
+<td>Públic</td>
+<td><code>200</code> i token dins de <code>data</code></td>
+<td><code>401</code>, <code>422</code></td>
+</tr>
+<tr>
+<td><code>POST /api/v1/logout</code></td>
+<td>Autenticat</td>
+<td><code>204</code>, sense cos, i token revocat</td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/me</code></td>
+<td>Autenticat</td>
+<td><code>200</code> amb identitat i saldo</td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/serveis</code></td>
+<td>Públic</td>
+<td><code>200</code> amb servicis actius dins de <code>data</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/serveis/{id}</code></td>
+<td>Públic</td>
+<td><code>200</code> amb un servici actiu</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td><code>POST /api/v1/serveis</code></td>
+<td>Autenticat</td>
+<td><code>201</code> amb el servici publicat</td>
+<td><code>401</code>, <code>422</code></td>
+</tr>
+<tr>
+<td><code>PATCH /api/v1/serveis/{id}</code></td>
+<td>Oferent del servici</td>
+<td><code>200</code> amb el servici actualitzat</td>
+<td><code>401</code>, <code>403</code>, <code>404</code>, <code>422</code></td>
+</tr>
+<tr>
+<td><code>DELETE /api/v1/serveis/{id}</code></td>
+<td>Oferent del servici</td>
+<td><code>204</code>, sense cos</td>
+<td><code>401</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/intercanvis</code></td>
+<td>Autenticat</td>
+<td><code>200</code> amb els intercanvis relacionats</td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td><code>GET /api/v1/intercanvis/{id}</code></td>
+<td>Sol·licitant o oferent</td>
+<td><code>200</code> amb l'intercanvi</td>
+<td><code>401</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td><code>POST /api/v1/serveis/{id}/intercanvis</code></td>
+<td>Autenticat, no oferent</td>
+<td><code>201</code> amb l'intercanvi pendent</td>
+<td><code>401</code>, <code>404</code>, <code>409</code></td>
+</tr>
+<tr>
+<td><code>PATCH /api/v1/intercanvis/{id}/completar</code></td>
+<td>Oferent del servici</td>
+<td><code>200</code> amb l'intercanvi completat</td>
+<td><code>401</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les dotze operacions són el <strong>mínim obligatori</strong>. Escriu les rutes sense barra final. La taula fixa què ha de fer l'API, però no és la documentació que entregaràs: eixa documentació l'has de generar des de la implementació real amb Scramble en Laravel o drf-spectacular en Django.</p>
+<h2 id="ampliacio-opcional-paginacio-dels-resultats">Ampliació opcional: paginació dels resultats<a class="headerlink" href="#ampliacio-opcional-paginacio-dels-resultats" title="Permanent link">&para;</a></h2>
+<p>Quan el nucli obligatori estiga complet, pots paginar els dos endpoints de col·lecció:</p>
+<ul>
+<li><code>GET /api/v1/serveis</code>;</li>
+<li><code>GET /api/v1/intercanvis</code>.</li>
+</ul>
+<p>Admet els paràmetres de consulta <code>page</code> i <code>per_page</code>. Usa <code>1</code> com a pàgina inicial, <code>15</code> elements per defecte i un màxim de <code>50</code> per pàgina. Un valor no enter, menor que <code>1</code> o superior al màxim obté <code>422</code>.</p>
+<p>La resposta conserva els recursos dins de <code>data</code> i afig la informació necessària per recórrer les pàgines:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="p">{</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="nt">"current_page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="nt">"per_page"</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="w">    </span><span class="nt">"last_page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="w">  </span><span class="p">},</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="w">  </span><span class="nt">"links"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos" data-linenos="10 "></span><span class="w">    </span><span class="nt">"first"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:8000/api/v1/serveis?page=1"</span><span class="p">,</span>
+<span class="linenos" data-linenos="11 "></span><span class="w">    </span><span class="nt">"last"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:8000/api/v1/serveis?page=1"</span><span class="p">,</span>
+<span class="linenos" data-linenos="12 "></span><span class="w">    </span><span class="nt">"prev"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="linenos" data-linenos="13 "></span><span class="w">    </span><span class="nt">"next"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="linenos" data-linenos="14 "></span><span class="w">  </span><span class="p">}</span>
+<span class="linenos" data-linenos="15 "></span><span class="p">}</span>
+</code></pre></div>
+<p>Mantín l'ordenació definida en el contracte perquè un mateix registre no salte entre pàgines. En els intercanvis, filtra primer els registres relacionats amb la persona autenticada i pagina després: la paginació no pot revelar intercanvis d'altres membres.</p>
+<p>Perquè compte com a ampliació:</p>
+<ul>
+<li>documenta <code>page</code>, <code>per_page</code>, <code>meta</code> i <code>links</code> amb el generador del framework;</li>
+<li>prova la primera pàgina, una pàgina posterior, l'última pàgina i una pàgina buida;</li>
+<li>comprova el límit de <code>per_page</code> i almenys un <code>422</code>;</li>
+<li>afig al consumidor una petició que navegue entre dues pàgines;</li>
+<li>explica en el <code>README.md</code> els valors per defecte i el màxim admés.</li>
+</ul>
+<p>La paginació no compensa cap endpoint, permís, prova o documentació pendent del nucli obligatori.</p>
+<h2 id="documentacio-generada-des-del-codi">Documentació generada des del codi<a class="headerlink" href="#documentacio-generada-des-del-codi" title="Permanent link">&para;</a></h2>
+<p>Tria una de les dues vies segons el framework de la teua implementació. No es pot substituir per un OpenAPI escrit manualment.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Laravel · Scramble</label><label for="__tabbed_1_2">Django REST framework · drf-spectacular</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Instal·la Scramble i mantín-lo com a dependència:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>composer<span class="w"> </span>require<span class="w"> </span>dedoc/scramble
+</code></pre></div>
+<p>Amb l'aplicació arrancada, publica el visor en <code>/docs/api</code> i l'especificació en <code>/docs/api.json</code>. Abans d'entregar, exporta una còpia reproduïble:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>mkdir<span class="w"> </span>-p<span class="w"> </span>docs
+<span class="linenos" data-linenos="2 "></span>php<span class="w"> </span>artisan<span class="w"> </span>scramble:export<span class="w"> </span>--path<span class="o">=</span>docs/openapi.json
+</code></pre></div>
+<p>Si el resultat és incomplet, corregix rutes, Form Requests, API Resources, tipus de retorn, PHPDoc o atributs i torna a exportar-lo.</p>
+</div>
+<div class="tabbed-block">
+<p>Instal·la drf-spectacular i mantín-lo en les dependències:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>drf-spectacular
+</code></pre></div>
+<p>Afig <code>drf_spectacular</code> a <code>INSTALLED_APPS</code> i configura DRF:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="n">REST_FRAMEWORK</span> <span class="o">=</span> <span class="p">{</span>
+<span class="linenos" data-linenos="2 "></span>    <span class="s2">"DEFAULT_SCHEMA_CLASS"</span><span class="p">:</span> <span class="s2">"drf_spectacular.openapi.AutoSchema"</span><span class="p">,</span>
+<span class="linenos" data-linenos="3 "></span><span class="p">}</span>
+</code></pre></div>
+<p>Publica l'esquema i Swagger UI en l'<code>urls.py</code> principal:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="kn">from</span><span class="w"> </span><span class="nn">django.urls</span><span class="w"> </span><span class="kn">import</span> <span class="n">path</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="kn">from</span><span class="w"> </span><span class="nn">drf_spectacular.views</span><span class="w"> </span><span class="kn">import</span> <span class="n">SpectacularAPIView</span><span class="p">,</span> <span class="n">SpectacularSwaggerView</span>
+<span class="linenos" data-linenos=" 3 "></span>
+<span class="linenos" data-linenos=" 4 "></span><span class="n">urlpatterns</span> <span class="o">+=</span> <span class="p">[</span>
+<span class="linenos" data-linenos=" 5 "></span>    <span class="n">path</span><span class="p">(</span><span class="s2">"api/schema/"</span><span class="p">,</span> <span class="n">SpectacularAPIView</span><span class="o">.</span><span class="n">as_view</span><span class="p">(),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"api-schema"</span><span class="p">),</span>
+<span class="linenos" data-linenos=" 6 "></span>    <span class="n">path</span><span class="p">(</span>
+<span class="linenos" data-linenos=" 7 "></span>        <span class="s2">"api/docs/"</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 8 "></span>        <span class="n">SpectacularSwaggerView</span><span class="o">.</span><span class="n">as_view</span><span class="p">(</span><span class="n">url_name</span><span class="o">=</span><span class="s2">"api-schema"</span><span class="p">),</span>
+<span class="linenos" data-linenos=" 9 "></span>        <span class="n">name</span><span class="o">=</span><span class="s2">"api-docs"</span><span class="p">,</span>
+<span class="linenos" data-linenos="10 "></span>    <span class="p">),</span>
+<span class="linenos" data-linenos="11 "></span><span class="p">]</span>
+</code></pre></div>
+<p>Abans d'entregar, genera i valida una còpia reproduïble:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span>mkdir<span class="w"> </span>-p<span class="w"> </span>docs
+<span class="linenos" data-linenos="2 "></span>python<span class="w"> </span>manage.py<span class="w"> </span>spectacular<span class="w"> </span>--file<span class="w"> </span>docs/openapi.yaml<span class="w"> </span>--validate
+</code></pre></div>
+<p>Si el resultat és incomplet, corregix serializers, views, ViewSets, tipus i permisos. Usa <code>@extend_schema</code> només per descriure allò que no es puga inferir correctament i torna a generar el fitxer.</p>
+</div>
+</div>
+</div>
+<p>No escrigues ni retoques manualment <code>docs/openapi.json</code> o <code>docs/openapi.yaml</code>. En el visor corresponent han d'aparéixer les dotze operacions amb:</p>
+<ul>
+<li>mètode, ruta, resum i finalitat;</li>
+<li>paràmetres de ruta i cos JSON, amb camps, tipus i regles;</li>
+<li>resposta correcta amb el codi i l'esquema reals;</li>
+<li>errors <code>401</code>, <code>403</code>, <code>404</code>, <code>409</code> i <code>422</code> que corresponguen;</li>
+<li>autenticació Bearer en les operacions protegides i absència d'eixa exigència en les públiques;</li>
+<li>exemples suficients per entendre login, publicació i intercanvis.</li>
+</ul>
+<p>Usa <strong>Try it out</strong> o un client equivalent per contrastar almenys una operació pública i una de protegida. Que una ruta aparega en el visor no demostra que funcione: la resposta observada, les proves i la BBDD han de coincidir amb el que mostra la documentació.</p>
+<h2 id="autenticacio-i-perfil">Autenticació i perfil<a class="headerlink" href="#autenticacio-i-perfil" title="Permanent link">&para;</a></h2>
+<p>Petició a <code>POST /api/v1/login</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="p">{</span><span class="nt">"email"</span><span class="p">:</span><span class="s2">"aina@example.test"</span><span class="p">,</span><span class="nt">"password"</span><span class="p">:</span><span class="s2">"demo-password"</span><span class="p">}</span>
+</code></pre></div>
+<p>Resposta <code>200 OK</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="p">{</span><span class="nt">"data"</span><span class="p">:{</span><span class="nt">"token"</span><span class="p">:</span><span class="s2">"token-generat"</span><span class="p">,</span><span class="nt">"token_type"</span><span class="p">:</span><span class="s2">"Bearer"</span><span class="p">}}</span>
+</code></pre></div>
+<p>Credencials incorrectes retornen <code>401</code>; camps absents o amb format invàlid, <code>422</code>. <code>POST /api/v1/logout</code> revoca només el token actual i retorna <code>204</code>. Reutilitzar-lo ha de produir <code>401</code>.</p>
+<p><code>GET /api/v1/me</code> permet comprovar la identitat i el saldo sense exposar l'email:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="p">{</span><span class="nt">"data"</span><span class="p">:{</span><span class="nt">"id"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"nom"</span><span class="p">:</span><span class="s2">"Aina"</span><span class="p">,</span><span class="nt">"saldo_tokens"</span><span class="p">:</span><span class="mi">3</span><span class="p">}}</span>
+</code></pre></div>
+<h2 id="cataleg-public-de-servicis">Catàleg públic de servicis<a class="headerlink" href="#cataleg-public-de-servicis" title="Permanent link">&para;</a></h2>
+<p><code>GET /api/v1/serveis</code> retorna només servicis actius, del més recent al més antic. Si dos tenen la mateixa data, usa l'<code>id</code> descendent. Un catàleg buit retorna <code>200</code> amb <code>{"data":[]}</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="p">{</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="p">{</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="w">      </span><span class="nt">"titol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Conversa en anglés"</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="w">      </span><span class="nt">"descripcio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Una sessió pràctica per parlar en situacions quotidianes."</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">      </span><span class="nt">"categoria"</span><span class="p">:</span><span class="w"> </span><span class="s2">"idiomes"</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="w">      </span><span class="nt">"duracio_minuts"</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="w">      </span><span class="nt">"cost_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos" data-linenos="10 "></span><span class="w">      </span><span class="nt">"oferent"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nt">"nom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Biel"</span><span class="p">}</span>
+<span class="linenos" data-linenos="11 "></span><span class="w">    </span><span class="p">}</span>
+<span class="linenos" data-linenos="12 "></span><span class="w">  </span><span class="p">]</span>
+<span class="linenos" data-linenos="13 "></span><span class="p">}</span>
+</code></pre></div>
+<p><code>GET /api/v1/serveis/8</code> usa el mateix esquema. Un identificador absent o un servici inactiu retorna <code>404</code>. La resposta no publica l'email, el saldo ni altres dades internes de l'oferent.</p>
+<h2 id="publicacio-i-manteniment-de-servicis">Publicació i manteniment de servicis<a class="headerlink" href="#publicacio-i-manteniment-de-servicis" title="Permanent link">&para;</a></h2>
+<h3 id="publicar">Publicar<a class="headerlink" href="#publicar" title="Permanent link">&para;</a></h3>
+<p><code>POST /api/v1/serveis</code> rep:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="p">{</span>
+<span class="linenos" data-linenos="2 "></span><span class="w">  </span><span class="nt">"titol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ajuda amb fulls de càlcul"</span><span class="p">,</span>
+<span class="linenos" data-linenos="3 "></span><span class="w">  </span><span class="nt">"descripcio"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Preparem fórmules i gràfics a partir d'un cas pràctic."</span><span class="p">,</span>
+<span class="linenos" data-linenos="4 "></span><span class="w">  </span><span class="nt">"categoria"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tecnologia"</span><span class="p">,</span>
+<span class="linenos" data-linenos="5 "></span><span class="w">  </span><span class="nt">"duracio_minuts"</span><span class="p">:</span><span class="w"> </span><span class="mi">90</span>
+<span class="linenos" data-linenos="6 "></span><span class="p">}</span>
+</code></pre></div>
+<p>Regles de validació:</p>
+<ul>
+<li><code>titol</code>: text obligatori, màxim 80 caràcters;</li>
+<li><code>descripcio</code>: text obligatori, entre 20 i 500 caràcters;</li>
+<li><code>categoria</code>: <code>reparacions</code>, <code>idiomes</code>, <code>artesania</code>, <code>tecnologia</code> o <code>benestar</code>;</li>
+<li><code>duracio_minuts</code>: enter entre 15 i 240 i múltiple de 15.</li>
+</ul>
+<p>El client no envia <code>oferent_id</code>, <code>cost_tokens</code> ni <code>actiu</code>. El servidor obté l'oferent del token, publica el servici com a actiu i calcula el cost:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Duració</th>
+<th style="text-align: right;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">15–60 minuts</td>
+<td style="text-align: right;">1 token</td>
+</tr>
+<tr>
+<td style="text-align: right;">75–120 minuts</td>
+<td style="text-align: right;">2 tokens</td>
+</tr>
+<tr>
+<td style="text-align: right;">135–240 minuts</td>
+<td style="text-align: right;">3 tokens</td>
+</tr>
+</tbody>
+</table>
+<p>La resposta <code>201 Created</code> usa el mateix esquema públic del servici i retorna l'<code>id</code> assignat per la BBDD.</p>
+<h3 id="actualitzar">Actualitzar<a class="headerlink" href="#actualitzar" title="Permanent link">&para;</a></h3>
+<p><code>PATCH /api/v1/serveis/{id}</code> permet canviar un o més dels quatre camps d'entrada. Si canvia la duració, el servidor recalcula el cost. Un cos buit obté <code>422</code>. Només l'oferent pot actualitzar: una altra persona obté <code>403</code> i la fila queda intacta.</p>
+<h3 id="eliminar">Eliminar<a class="headerlink" href="#eliminar" title="Permanent link">&para;</a></h3>
+<p><code>DELETE /api/v1/serveis/{id}</code> només està permés a l'oferent. Retorna <code>204</code> si el servici no té intercanvis. Si ja en té algun, retorna <code>409 Conflict</code> i conserva tant el servici com els intercanvis.</p>
+<h2 id="consulta-dintercanvis">Consulta d'intercanvis<a class="headerlink" href="#consulta-dintercanvis" title="Permanent link">&para;</a></h2>
+<p><code>GET /api/v1/intercanvis</code> retorna només els intercanvis on la persona autenticada és sol·licitant o oferent del servici, del més recent al més antic. <code>GET /api/v1/intercanvis/{id}</code> està permés als mateixos dos participants; qualsevol altra persona rep <code>403</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos=" 1 "></span><span class="p">{</span>
+<span class="linenos" data-linenos=" 2 "></span><span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos" data-linenos=" 3 "></span><span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 4 "></span><span class="w">    </span><span class="nt">"servei"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="nt">"titol"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Conversa en anglés"</span><span class="p">,</span><span class="w"> </span><span class="nt">"cost_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="linenos" data-linenos=" 5 "></span><span class="w">    </span><span class="nt">"sollicitant"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"nom"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Aina"</span><span class="p">},</span>
+<span class="linenos" data-linenos=" 6 "></span><span class="w">    </span><span class="nt">"estat"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pendent"</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 7 "></span><span class="w">    </span><span class="nt">"creat_el"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-17T09:30:00Z"</span><span class="p">,</span>
+<span class="linenos" data-linenos=" 8 "></span><span class="w">    </span><span class="nt">"completat_el"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="linenos" data-linenos=" 9 "></span><span class="w">  </span><span class="p">}</span>
+<span class="linenos" data-linenos="10 "></span><span class="p">}</span>
+</code></pre></div>
+<p>No exposes l'email ni el saldo dels participants dins d'un intercanvi.</p>
+<h2 id="sollicitud-i-finalitzacio-dun-intercanvi">Sol·licitud i finalització d'un intercanvi<a class="headerlink" href="#sollicitud-i-finalitzacio-dun-intercanvi" title="Permanent link">&para;</a></h2>
+<h3 id="sollicitar">Sol·licitar<a class="headerlink" href="#sollicitar" title="Permanent link">&para;</a></h3>
+<p><code>POST /api/v1/serveis/{id}/intercanvis</code> no rep cos. El servidor usa el servici de l'URL i la identitat del token. Retorna <code>201</code> amb l'intercanvi en estat <code>pendent</code> i <strong>encara no mou tokens</strong>.</p>
+<p>Retorna <code>409 Conflict</code> i no crea cap fila quan:</p>
+<ul>
+<li>el servici està inactiu;</li>
+<li>l'usuari intenta sol·licitar el seu propi servici;</li>
+<li>no té saldo suficient;</li>
+<li>ja havia sol·licitat eixe servici.</li>
+</ul>
+<p>Un servici inexistent retorna <code>404</code>.</p>
+<h3 id="completar">Completar<a class="headerlink" href="#completar" title="Permanent link">&para;</a></h3>
+<p><code>PATCH /api/v1/intercanvis/{id}/completar</code> no rep cos. Només l'oferent del servici pot completar l'intercanvi; el sol·licitant i qualsevol altra persona reben <code>403</code>.</p>
+<p>En una única transacció, el servidor ha de:</p>
+<ol>
+<li>comprovar que l'intercanvi continua <code>pendent</code>;</li>
+<li>comprovar de nou que el sol·licitant té saldo suficient;</li>
+<li>restar el cost al sol·licitant;</li>
+<li>sumar el mateix cost a l'oferent;</li>
+<li>canviar l'estat a <code>completat</code> i guardar <code>completat_el</code>;</li>
+<li>retornar <code>200</code> amb l'estat confirmat.</li>
+</ol>
+<p>Si ja estava completat o el saldo ha deixat de ser suficient, retorna <code>409</code> i no aplica cap canvi parcial. El correu o esdeveniment d'R3 només s'emet després del <code>commit</code> correcte.</p>
+<h2 id="significat-dels-errors">Significat dels errors<a class="headerlink" href="#significat-dels-errors" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Estat</th>
+<th>Ús en este contracte</th>
+<th>Garantia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401 Unauthorized</code></td>
+<td>Falta token, és invàlid o està revocat.</td>
+<td>No executa l'operació protegida.</td>
+</tr>
+<tr>
+<td><code>403 Forbidden</code></td>
+<td>La identitat és vàlida, però no és propietària ni participant autoritzat.</td>
+<td>No canvia cap fila ni saldo.</td>
+</tr>
+<tr>
+<td><code>404 Not Found</code></td>
+<td>El recurs de la ruta no existix o no és públic.</td>
+<td>No crea recursos relacionats.</td>
+</tr>
+<tr>
+<td><code>409 Conflict</code></td>
+<td>L'estat actual contradiu la regla de negoci.</td>
+<td>No deixa canvis parcials.</td>
+</tr>
+<tr>
+<td><code>422 Unprocessable Content</code></td>
+<td>El JSON és llegible, però els camps no passen la validació.</td>
+<td>Retorna els errors per camp i no guarda.</td>
+</tr>
+</tbody>
+</table>
+<p>Els <code>422</code> inclouen un objecte <code>errors</code>, per exemple:</p>
+<div class="highlight"><pre><span></span><code><span class="linenos" data-linenos="1 "></span><span class="p">{</span><span class="nt">"errors"</span><span class="p">:{</span><span class="nt">"duracio_minuts"</span><span class="p">:[</span><span class="s2">"La duració ha de ser múltiple de 15."</span><span class="p">]}}</span>
+</code></pre></div>
+<p>Documenta també el codi real que retorna el teu framework per JSON mal format i <code>Content-Type</code> no admés.</p>
+<h2 id="requisits-dimplementacio">Requisits d'implementació<a class="headerlink" href="#requisits-dimplementacio" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Usa l'ORM, els models, les migracions i API Resources o serializers del framework.</li>
+<li>Reutilitza la calculadora de cost i el servici transaccional d'intercanvis d'R3.</li>
+<li>Centralitza validació i autorització en peces adequades del framework.</li>
+<li>Mantín el format <code>{"data": ...}</code> en totes les respostes correctes amb cos.</li>
+<li>No acceptes identificadors d'usuari, costos, saldos o estats decidits pel client.</li>
+<li>No retornes camps personals que no apareixen al contracte.</li>
+<li>Fes que <code>401</code>, <code>403</code>, <code>404</code>, <code>409</code> i <code>422</code> no deixen canvis persistents.</li>
+<li>Usa Sanctum en Laravel o un mecanisme Bearer compatible amb Django REST framework.</li>
+<li>Estructura el codi perquè Scramble o drf-spectacular puga deduir entrades i respostes; documenta explícitament només allò que no puga inferir correctament.</li>
+</ul>
+<h2 id="consum-obligatori">Consum obligatori<a class="headerlink" href="#consum-obligatori" title="Permanent link">&para;</a></h2>
+<p>Prepara un script, una col·lecció o un client configurable que execute, com a mínim:</p>
+<ol>
+<li>catàleg i detall públics, inclòs un <code>404</code>;</li>
+<li>login d'Aina i consulta de <code>/me</code>;</li>
+<li>publicació i actualització d'un servici d'Aina;</li>
+<li>intent de Carla d'actualitzar-lo amb <code>403</code>;</li>
+<li>eliminació d'un servici sense intercanvis i conflicte <code>409</code> en un que en té;</li>
+<li>login d'Aina i sol·licitud d'un servici de Biel amb <code>201</code>;</li>
+<li>consulta de l'intercanvi per Aina i per Biel;</li>
+<li>intent de completar-lo per Aina amb <code>403</code>;</li>
+<li>finalització per Biel amb <code>200</code>;</li>
+<li>comparació de <code>/me</code> abans i després per comprovar els dos saldos;</li>
+<li>segon intent de completar amb <code>409</code> i saldos inalterats;</li>
+<li>logout i reutilització del token revocat amb <code>401</code>.</li>
+</ol>
+<p>El consumidor ha de comprovar codis i JSON i reutilitzar els identificadors retornats. No és suficient una col·lecció de captures. No publiques tokens en el repositori ni en les evidències.</p>
+<h2 id="proves-minimes">Proves mínimes<a class="headerlink" href="#proves-minimes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Bloc</th>
+<th>Casos que has de comprovar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autenticació</td>
+<td>Login correcte i incorrecte, <code>/me</code>, logout i token revocat.</td>
+</tr>
+<tr>
+<td>Catàleg</td>
+<td>Dades reals, només actius, ordre, llista buida, detall i <code>404</code>.</td>
+</tr>
+<tr>
+<td>Publicació</td>
+<td><code>201</code>, oferent del token, cost calculat i <code>422</code> sense inserció.</td>
+</tr>
+<tr>
+<td>Actualització</td>
+<td>Canvi i recàlcul correctes; <code>403</code>, <code>404</code> i <code>422</code> sense modificar.</td>
+</tr>
+<tr>
+<td>Eliminació</td>
+<td><code>204</code> sense intercanvis; <code>403</code>, <code>404</code> i <code>409</code> amb files conservades.</td>
+</tr>
+<tr>
+<td>Llistat d'intercanvis</td>
+<td>Només mostra els relacionats amb l'usuari autenticat.</td>
+</tr>
+<tr>
+<td>Sol·licitud</td>
+<td><code>201</code> pendent sense moure tokens; servici propi, duplicat, inactiu o saldo insuficient amb <code>409</code>.</td>
+</tr>
+<tr>
+<td>Detall d'intercanvi</td>
+<td>Sol·licitant i oferent obtenen <code>200</code>; tercera persona, <code>403</code>; absent, <code>404</code>.</td>
+</tr>
+<tr>
+<td>Finalització</td>
+<td>Oferent autoritzat, transferència exacta i estat completat.</td>
+</tr>
+<tr>
+<td>Atomicitat</td>
+<td>Error de saldo o segon intent amb <code>409</code>, sense estat ni saldos parcials ni correu.</td>
+</tr>
+</tbody>
+</table>
+<p>Les proves d'escriptura han de comprovar resposta i BBDD. Prepara les seues pròpies dades o partix d'un estat reproduïble; no han de dependre de l'ordre d'execució.</p>
+<h2 id="documentacio-i-entrega">Documentació i entrega<a class="headerlink" href="#documentacio-i-entrega" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Contingut mínim</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>Preparació, BBDD, dades demo, arrencada, proves i consumidor.</td>
+</tr>
+<tr>
+<td>Documentació generada</td>
+<td>Visor operatiu i <code>docs/openapi.json</code> amb Scramble o <code>docs/openapi.yaml</code> amb drf-spectacular, sense edició manual.</td>
+</tr>
+<tr>
+<td>Codi de l'API</td>
+<td>Rutes, tokens, serialització, validació, policies i reutilització del domini.</td>
+</tr>
+<tr>
+<td>Proves automàtiques</td>
+<td>Èxits, denegacions, conflictes, persistència i atomicitat.</td>
+</tr>
+<tr>
+<td>Consumidor</td>
+<td>Flux complet amb URL i credencials configurables.</td>
+</tr>
+<tr>
+<td>Evidències</td>
+<td>Eixida reproduïble de proves i consumidor, sense secrets.</td>
+</tr>
+<tr>
+<td>Incidències</td>
+<td>Resultat esperat, observat, canvi i segona comprovació.</td>
+</tr>
+<tr>
+<td>Registre d'IA</td>
+<td>Ajuda rebuda, decisió pròpia i verificació, si n'has usat.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="definicio-de-fet">Definició de fet<a class="headerlink" href="#definicio-de-fet" title="Permanent link">&para;</a></h2>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> una altra persona reconstruïx l'entorn només amb el <code>README.md</code>;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Scramble o drf-spectacular mostra les dotze operacions amb cossos, respostes, errors i seguretat reals;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> el fitxer OpenAPI entregat es pot regenerar des del codi i no s'ha editat a mà;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> el catàleg i els intercanvis provenen de la BBDD;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> el token determina identitat, propietat i saldo;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> cost, oferent, sol·licitant, estat i saldos no depenen del client;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> només els participants consulten un intercanvi;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> només l'oferent modifica el servici i completa l'intercanvi;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> la transferència és atòmica i no es pot repetir;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> cap error modifica BBDD, saldos ni envia correu;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> consumidor i proves recorren èxits i errors de forma repetible;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> no hi ha tokens ni secrets reals versionats;</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> pots explicar ruta → autenticació → policy → domini → transacció → resposta.</li>
+</ul>
+<h2 id="suport-i-criteris-davaluacio">Suport i criteris d'avaluació<a class="headerlink" href="#suport-i-criteris-davaluacio" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../04_materials/repte_04/documentar_api_openapi.html#laravel-amb-scramble">Generar la documentació amb Scramble</a></li>
+<li><a href="../../04_materials/repte_04/documentar_api_openapi.html#django-rest-framework-amb-drf-spectacular">Generar la documentació amb drf-spectacular</a></li>
+<li><a href="../../04_materials/repte_04/api_laravel.html">Orientació tècnica Laravel</a></li>
+<li><a href="../../04_materials/repte_04/api_django.html">Orientació tècnica Django</a></li>
+</ul>
+<p>Es valorarà el resultat complet: correspondència amb el contracte, control d'accés, regles de negoci, proves, consum reproduïble, documentació generada des del codi i capacitat d'explicar les decisions.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      2026-2027 Ignasi Gomis  - Licencia CC BY-NC-SA
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="mailto:<i.gomismullor@edu.gva.es>" target="_blank" rel="noopener" title="" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 12.13c-.15.01-.29.06-.39.17l-1 1 2.05 2 1-1c.22-.21.22-.56 0-.77l-1.24-1.23a.56.56 0 0 0-.38-.17m-2 1.75L13 19.94V22h2.06l6.06-6.07M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7v-.89l8.24-8.22c.47-.49 1.12-.76 1.8-.76.34 0 .68.06 1 .19V6c0-1.12-.92-2-2.04-2m0 4-8 5-8-5V6l8 5 8-5"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["header.autohide", "toc.integrate", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiat al porta-retalls", "clipboard.copy": "C\u00f2pia al porta-retalls", "search.result.more.one": "1 m\u00e9s en aquesta p\u00e0gina", "search.result.more.other": "# m\u00e9s en aquesta p\u00e0gina", "search.result.none": "Cap document coincideix", "search.result.one": "1 document coincident", "search.result.other": "# documents coincidents", "search.result.placeholder": "Escriu per a comen\u00e7ar a cercar", "search.result.term.missing": "Desaparegut", "select.version": "Selecciona la versi\u00f3"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

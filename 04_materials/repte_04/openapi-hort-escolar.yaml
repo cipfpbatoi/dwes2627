@@ -1,0 +1,357 @@
+openapi: 3.1.1
+info:
+  title: API de l'hort escolar
+  description: Autenticació, catàleg públic i creació, actualització i eliminació de regs per a les persones responsables.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Entorn local de proves
+paths:
+  /login:
+    post:
+      operationId: iniciaSessio
+      summary: Obté un token Bearer amb email i contrasenya
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginEntrada'
+            example:
+              email: responsable@example.test
+              password: hort-demo-2026
+      responses:
+        '200':
+          description: Credencials correctes i token preparat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResposta'
+              example:
+                data:
+                  token: token-de-prova
+                  token_type: Bearer
+        '400':
+          description: El cos no es pot llegir com a JSON.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '401':
+          description: L'email o la contrasenya no són correctes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '415':
+          description: El format del cos no és JSON.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '422':
+          description: Falta algun camp o no té el format esperat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacio'
+  /logout:
+    post:
+      operationId: tancaSessio
+      summary: Revoca el token Bearer actual
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Token revocat. La resposta no té cos.
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+  /parcelles:
+    get:
+      operationId: llistaParcelles
+      summary: Consulta el catàleg públic de parcel·les
+      security: []
+      responses:
+        '200':
+          description: Parcel·les ordenades per identificador. El catàleg pot estar buit.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Parcella'
+              examples:
+                ambDades:
+                  value:
+                    data:
+                      - {id: 3, nom: Aromàtiques}
+                      - {id: 7, nom: Hortalisses d’hivern}
+                buit:
+                  value: {data: []}
+  /parcelles/{id}/regs:
+    post:
+      operationId: registraReg
+      summary: Registra un reg en una parcel·la
+      description: La parcel·la ha d'existir i l'usuari autenticat n'ha de ser responsable.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          example: 3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntradaReg'
+            example: {litres: 12}
+      responses:
+        '201':
+          description: Reg creat i guardat a la base de dades.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Reg'
+              example:
+                data: {id: 21, parcella_id: 3, litres: 12}
+        '400':
+          description: El cos no es pot llegir com a JSON. Resposta del parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '403':
+          description: L'usuari autenticat no és responsable de la parcel·la.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '404':
+          description: La parcel·la no existix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '415':
+          description: Format de cos no admés pel parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '422':
+          description: Les dades del cos no passen la validació.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacio'
+              example:
+                errors:
+                  litres:
+                    - Els litres han d’estar entre 1 i 100.
+  /parcelles/{parcellaId}/regs/{regId}:
+    parameters:
+      - name: parcellaId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        example: 3
+      - name: regId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+        example: 21
+    patch:
+      operationId: actualitzaReg
+      summary: Actualitza parcialment un reg
+      description: La parcel·la i el reg han d'existir, i l'usuari autenticat ha de ser responsable de la parcel·la.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntradaReg'
+            example: {litres: 18}
+      responses:
+        '200':
+          description: Reg actualitzat.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Reg'
+              example:
+                data: {id: 21, parcella_id: 3, litres: 18}
+        '400':
+          description: El cos no es pot llegir com a JSON. Resposta del parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '403':
+          description: L'usuari autenticat no és responsable de la parcel·la.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '404':
+          description: La parcel·la o el reg no existix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '415':
+          description: Format de cos no admés pel parser de Django REST framework.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '422':
+          description: Les dades del cos no passen la validació.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacio'
+    delete:
+      operationId: eliminaReg
+      summary: Elimina un reg
+      description: La parcel·la i el reg han d'existir, i l'usuari autenticat ha de ser responsable de la parcel·la.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Reg eliminat. La resposta no té cos.
+        '401':
+          description: Falta una credencial vàlida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '403':
+          description: L'usuari autenticat no és responsable de la parcel·la.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+        '404':
+          description: La parcel·la o el reg no existix.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorHTTP'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    LoginEntrada:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    LoginResposta:
+      type: object
+      required: [data]
+      additionalProperties: false
+      properties:
+        data:
+          type: object
+          required: [token, token_type]
+          additionalProperties: false
+          properties:
+            token: {type: string}
+            token_type: {type: string, const: Bearer}
+    Parcella:
+      type: object
+      required: [id, nom]
+      additionalProperties: false
+      properties:
+        id: {type: integer}
+        nom: {type: string}
+    EntradaReg:
+      type: object
+      required: [litres]
+      properties:
+        litres:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Envia un enter JSON sense cometes ni part decimal.
+    Reg:
+      type: object
+      required: [id, parcella_id, litres]
+      additionalProperties: false
+      properties:
+        id: {type: integer}
+        parcella_id: {type: integer}
+        litres: {type: integer, minimum: 1, maximum: 100}
+    ErrorHTTP:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Missatge enviat per Laravel.
+        detail:
+          type: string
+          description: Missatge enviat per Django REST framework.
+      anyOf:
+        - required: [message]
+        - required: [detail]
+    ErrorValidacio:
+      type: object
+      required: [errors]
+      properties:
+        message:
+          type: string
+          description: Resum opcional de Laravel.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
